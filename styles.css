@@ -470,7 +470,6 @@ body:has(.tour) .update-bar { display: none; }
 
  
 
-.subactions { display: flex; gap: 8px; flex-wrap: wrap; margin: -4px 0 10px; }
 
 /* workflow */
 .pill.st-quoted { color: var(--accent); border-color: var(--accent); } .pill.st-prepped { color: var(--ok); border-color: var(--ok); } .pill.st-in-post { color: var(--blue); border-color: var(--blue); } .pill.st-archived { color: var(--muted); }

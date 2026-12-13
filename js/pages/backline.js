@@ -7,6 +7,7 @@ import { GEAR_CATS, PEOPLE_GROUPS, fmtMoney, currency, bookingTitle, kindIcon, s
 import { openForm } from '../form.js';
 import { printElement, docPage, saveFile, fileName, csv } from '../print.js';
 import { sheetTutorial } from '../tour.js';
+import { moreButton } from '../more-menu.js';
 import { sectionName } from '../roles.js';
 import { gateWork, mayOpen } from '../licence-state.js'; // the working boxes and paid records a free role reaches (the build spec [S-3])
 import { formerlyNote } from '../model.js'; // "formerly The Night Owls": a booking from before its act changed its name
@@ -90,7 +91,13 @@ function head(draw) {
     onclick: () => { if (S.view !== id) { S.view = id; draw(); } } }, label);
   return [
     h('div', { class: 'page-head bl-head' }, h('h1', null, sectionName('backline', 'Backline')),
-      h('button', { type: 'button', class: 'btn primary', id: 'bl-add', onclick: () => (packs ? editKit({}) : editGear({})) }, packs ? '+ New pack' : '+ Add')),
+      h('div', { class: 'more-head' },
+        // More, on Items with at least one item: the inventory for an insurer or a carnet, and the spreadsheet.
+        !packs && db.gear.length > 0 && moreButton([
+          { ico: '🖨', label: 'Inventory', sub: 'Print or save the list with serials and values', id: 'bl-inv', onclick: () => openInventory() },
+          { ico: '⤓', label: 'CSV', sub: 'Everything as a spreadsheet file', id: 'bl-csv', onclick: () => saveCsv('') },
+        ], { name: 'More backline tools', fk: 'bl-more' }),
+        h('button', { type: 'button', class: 'btn primary', id: 'bl-add', onclick: () => (packs ? editKit({}) : editGear({})) }, packs ? '+ New pack' : '+ Add'))),
     h('div', { class: 'seg bl-seg', role: 'tablist', 'aria-label': 'Items or stage packs' }, tab('items', `Items (${units})`), tab('packs', `Stage packs (${db.kits.length})`)),
   ];
 }
@@ -112,9 +119,6 @@ function itemsView(draw) {
     ...head(draw),
     all.length > 0 && h('div', { class: 'stats bl-stats' }, stat(units, units === 1 ? 'item' : 'items'), stat(fmtMoney(total), 'total value', 'bl-total'), stat(booked, 'booked ahead')),
     noValue > 0 && h('p', { class: 'note small bl-novalue' }, `${plural(noValue, 'item has', 'items have')} no value yet, so the total leaves ${noValue === 1 ? 'it' : 'them'} out.`),
-    all.length > 0 && h('div', { class: 'subactions bl-docs' },
-      h('button', { type: 'button', class: 'btn ghost small', id: 'bl-inv', onclick: () => openInventory() }, '🖨 Inventory'),
-      h('button', { type: 'button', class: 'btn ghost small', id: 'bl-csv', onclick: () => saveCsv('') }, '⤓ CSV')),
     owners.length > 0 && h('div', { class: 'chips bl-owners', role: 'group', 'aria-label': 'Whose gear' },
       chip('', 'Everyone'), chip('band', '🎸 Band-owned', all.filter(g => !ownerOf(g)).length),
       owners.map(p => chip(p.id, p.name || 'Unnamed', all.filter(g => g.owner === p.id).length))),
@@ -558,7 +562,7 @@ const ITEM_STEPS = [
   { title: 'Your backline', text: 'Every guitar, amp, mic, DI and cable the band owns, with make, model, serial, value and whose it is. + Add logs an item.', target: ['.bl-head'] },
   { title: 'Items and stage packs', text: 'Items is everything you own. Stage packs are named sets of it for the gigs you play most.', target: ['.bl-seg'] },
   { title: 'What it is worth', text: 'How many pieces, their total replacement value, and how many are booked ahead.', target: ['.bl-stats'] },
-  { title: 'Inventory', text: 'Print or save the list with serials and values for your insurer, customs or a carnet. CSV opens in a spreadsheet.', target: ['.bl-docs'] },
+  { title: 'Inventory', text: 'Under More: print or save the list with serials and values for your insurer, customs or a carnet. CSV opens in a spreadsheet.', target: ['.bl-head .more-btn'] },
   { title: 'Whose is it?', text: 'Show one person’s gear, or what the band owns together.', target: ['.bl-owners'] },
   { title: 'Find something', text: 'Search by name, make, model, serial number or where it is.', target: ['#bl-search'] },
   { title: 'An item', text: 'Tap one for its details and bookings, with a warning if it’s needed in two places on one day.', target: ['.bl-card'] },
