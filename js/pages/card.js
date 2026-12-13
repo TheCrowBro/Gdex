@@ -6,6 +6,7 @@
 // saveCard and editProfile from js/pages/settings.js), so the two never differ. Nothing is sent anywhere: a phone that
 // scans the code reads it off the screen, and Share hands the card to the device.
 import { h, toast, safeUrl } from '../util.js';
+import { moreButton } from '../more-menu.js';
 import { db } from '../store.js';
 import { sectionName, cardAudience } from '../roles.js';
 import { fileName } from '../print.js';
@@ -134,6 +135,11 @@ export const card = {
       return cleanup;
     }
     const sub = subOf(p), lines = linesOf(p);
+    // Show big and Edit your details stay on the page; Share and the .vcf file are under ⋯ More in the head.
+    head.append(moreButton([
+      canShare() && { ico: '↗', label: 'Share', sub: 'With your phone’s own share sheet', id: 'cd-share', onclick: shareCard },
+      { ico: '⤓', label: 'Save .vcf', sub: 'The card as a file any phone or address book opens', id: 'cd-vcf', onclick: () => saveCard() },
+    ], { name: 'More card tools', fk: 'cd-more' }));
     root.append(head, h('div', { class: 'cd-wrap' },
       h('p', { class: 'small muted cd-lead' }, `Show it to ${who}: they scan it with their phone camera, and your details go straight into their contacts.`),
       h('div', { class: 'card cd-card' },
@@ -145,8 +151,6 @@ export const card = {
             h('span', { class: 'cd-ico', 'aria-hidden': 'true' }, icon), h('span', { class: 'sr-only' }, label + ': '), h('span', { class: 'cd-val' }, label === 'Email' || label === 'Website' ? breakable(value) : value)))))),
       h('div', { class: 'actions cd-actions' },
         h('button', { type: 'button', class: 'btn primary', id: 'cd-big', 'data-fk': 'cd-big', 'aria-haspopup': 'dialog', onclick: showBig }, '⛶ Show big'),
-        canShare() && h('button', { type: 'button', class: 'btn ghost', id: 'cd-share', onclick: shareCard }, '↗ Share'),
-        h('button', { type: 'button', class: 'btn ghost', id: 'cd-vcf', onclick: () => saveCard() }, '⤓ Save as a file (.vcf)'),
         edit(false)),
       h('p', { class: 'small muted cd-note' }, 'Everything under the code is in it. Nothing is sent anywhere: a phone reads it off your screen. Same card as in Settings → Your details.')));
     return cleanup;
@@ -162,8 +166,7 @@ export const card = {
       { title: 'The code', text: 'Your contact card as a QR code. Most phone cameras offer to save it as a contact as soon as they see it, with no app and no internet.', target: ['.cd-qr'] },
       { title: 'What it holds', text: 'Your name and the details under the code, and nothing else. Change them with Edit your details and the code follows.', target: ['.cd-who'] },
       { title: 'Show big', text: 'The code alone on a plain white screen, as big as will fit, to scan from across a table or in a dark room. The screen stays on. Tap anywhere, press Escape or go Back to close it.', target: ['#cd-big'] },
-      { title: 'Share', text: 'Sends the card with your phone’s own share sheet: a message, an email, AirDrop or whatever it offers.', target: ['#cd-share'] },
-      { title: 'Save as a file', text: 'The card as a .vcf file, which any phone, address book or email program opens.', target: ['#cd-vcf'] },
+      { title: 'Under More', text: (canShare() ? 'Share sends the card with your phone’s own share sheet: a message, an email, AirDrop or whatever it offers. ' : '') + 'Save .vcf saves the card as a file, which any phone, address book or email program opens.', target: ['#page .page-head .more-btn'] },
       { title: 'Edit your details', text: 'The same details as Settings → Your details: change them here or there.', target: ['#cd-edit'] },
     ];
   },
