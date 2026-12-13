@@ -11,7 +11,7 @@
 // Nothing depends on the day, the hour or the time zone of the run: block 1 uses fixed dates; elsewhere every day is
 // counted from today in the page, at least two days from any day that decides a result, and a date on screen is
 // compared with the same formatter run in the page.
-const { open, ok: say, sleep, go, topSheet } = require('../helpers.cjs');
+const { open, ok: say, sleep, go, topSheet, moreTool } = require('../helpers.cjs');
 
 // A check prints what it found only when it fails, on one line.
 const ok = (name, cond, extra = '') => say(name, cond, cond ? '' : String(extra ?? '').replace(/\s+/g, ' ').slice(0, 400));
@@ -580,7 +580,7 @@ const OLD = /Night Owls|The Owls|formerly|Owlets/i; // nothing sent to other peo
     file = await dl(() => page.click('#ac-save-rider'));
     ok('the tech rider saved as a web page: the current name only', file.name === 'Tech rider - Owl Parliament.html' && file.text.includes('Owl Parliament') && !OLD.test(file.text), file.name);
     await openB(page, 'b-50');
-    file = await dl(() => page.locator('.bk-actions button', { hasText: 'Add to calendar' }).click());
+    file = await dl(() => moreTool(page, 'Add to calendar', '.bk-page > .page-head'));
     ok('Add to calendar on a show from before the change: the current name only', /SUMMARY:Owl Parliament @ The Crown/.test(file.text) && !OLD.test(file.text) && !OLD.test(file.name), file.name);
     await go(page, 'money');
     await page.waitForSelector('#mn-csv-shows');
