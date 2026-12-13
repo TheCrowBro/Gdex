@@ -37,13 +37,13 @@ on the calendar, the first track on every menu:
 
 | Role | Menu (Side A, then Side B) | What changes |
 |---|---|---|
-| 🧰 Jack of Trades (Master of None) | Bookings · Acts · People · Songs · Studio log · Backline · Venues · Money · Tools · Insurance | Every section on the menu and every box on a booking's page, as Tourbook has always been. Close the question without picking and this is what you get. |
-| 🎛️ Producer | Bookings · Studio log · Songs · Artists · Backline · Money · People · Venues · Tools | + New starts a studio session; a session opens with the clock and take log; Tools opens on tap tempo. |
-| 💼 Manager | Bookings · Roster · Backline · Money · People · Venues · Insurance | A show opens with the deal and the advance checklist; new people start as industry contacts. |
-| 🥁 Band | Bookings · Songs · Backline · Tools · Bands · Money · People · Venues | A show opens with the running order and setlist; Songs opens on your setlists. |
-| 🎤 Solo artist | Bookings · Songs · Money · My act · Venues · People · Tools | A show opens with the deal and setlist; private gigs (weddings, parties) are shows too. |
-| 🔭 Scout | Shows · Acts · People · Venues | Acts sorted by your latest score; after a show Tourbook asks if you saw them and takes your score; no fees or settlements. |
-| 🎧 Audiophile | Gigs · Bands · Venues · Tools | Bands you've seen, most recent first; after a gig Tourbook asks if you saw them and takes your score; Tools opens on the sound meter; no fees. Free, for personal use, not for work. |
+| 🧰 Jack of Trades (Master of None) | Bookings · Acts · People · Songs · Studio log · Backline · Venues · Money · Merch · Tools · Insurance | Every section on the menu and every box on a booking's page, as Tourbook has always been. Close the question without picking and this is what you get. |
+| 🎛️ Producer | Bookings · Studio log · Songs · Artists · Backline · Money · Merch · People · Venues · Tools | + New starts a studio session; a session opens with the clock and take log; Tools opens on tap tempo; each artist's merch is counted apart. |
+| 💼 Manager | Bookings · Roster · Backline · Money · Merch · People · Venues · Insurance | A show opens with the deal and the advance checklist; new people start as industry contacts; each act's merch is counted apart. |
+| 🥁 Band | Bookings · Songs · Backline · Tools · Bands · Money · Merch · People · Venues | A show opens with the running order and setlist; Songs opens on your setlists. |
+| 🎤 Solo artist | Bookings · Songs · Money · Merch · My act · Venues · People · Tools | A show opens with the deal and setlist; private gigs (weddings, parties) are shows too. |
+| 🔭 Scout | Shows · Acts · People · Venues · Merch | Acts sorted by your latest score; after a show Tourbook asks if you saw them and takes your score; no fees or settlements. |
+| 🎧 Audiophile | Gigs · Bands · Venues · Tools | Bands you've seen, most recent first; after a gig Tourbook asks if you saw them and takes your score; Tools opens on the sound meter; no fees and no merch. Free, for personal use, not for work. |
 
 **Every role starts with its first booking.** The first time Tourbook opens on a phone or computer with nothing in it
 yet, it walks you through three things for the role you pick, each with its own form, then a short tour of the app:
@@ -81,6 +81,7 @@ slim digital player with every section one tap away in a row under it? Tap **Aa*
 | 🎛️ **Backline** | Instruments, amps, mics and cables with serial numbers and values; stage packs for the gigs you do often. |
 | 📍 **Venues** | Venues, studios, rehearsal rooms and festivals: capacity, stage, PA, curfew, noise limit, load-in, map, and the house rules (cameras, age limit, bags…) that appear on every show there. |
 | 💰 **Money** | What you've earned, what's unpaid, deposits due, settlements and each person's share. |
+| 👕 **Merch** | The merch you take to shows: T-shirts and hoodies counted by size (S to XXL), records, tapes, posters or anything of your own, each with its price. Tap as each sale is made and it comes off the stock; sales in a show's Merch box count in its settlement. A producer and a manager keep each act's merch apart. Not for the Audiophile. |
 | 🎚️ **Tools** | A tuner, a metronome, tap tempo with delay times, a sound level meter and a set timer. |
 | 🛡️ **Insurance** | Your policies and renewals, and whether your cover matches your backline. |
 | 🪪 **My card** | Your contact card as a big QR code, with your name and details under it: someone scans it with their phone camera to save your number and email. **Show big** puts the code alone on a white screen, as big as it fits, and keeps the screen on; **Share** sends the card with your phone's share sheet; **Save as a file** gives you a .vcf; **Edit your details** changes them. |

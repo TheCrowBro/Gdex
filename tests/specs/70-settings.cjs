@@ -277,7 +277,7 @@ const sheetOf = title => `.sheet[aria-label="${title}"]`;
   await openSec(page, 'help');
   await tap(page, '#se-tutorials');
   await page.waitForSelector(sheetOf('Tutorials'), { timeout: 10000 });
-  ok('Help opens the tutorials chooser', (await page.locator(`${sheetOf('Tutorials')} .card.tap`).count()) === 12);
+  ok('Help opens the tutorials chooser', (await page.locator(`${sheetOf('Tutorials')} .card.tap`).count()) === 13);
   await page.keyboard.press('Escape');
   await sleep(200);
   await run(page, () => window.logiHelp());
