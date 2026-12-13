@@ -8,7 +8,7 @@
 // IndexedDB, a wrong clock and the server's time, the pause).
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const { passStart, searchFor } = require('../helpers.cjs');
+const { passStart, searchFor, moreTool } = require('../helpers.cjs');
 const BASE = process.env.TOURBOOK_URL || 'http://localhost:8124/';
 const ok = (name, cond, extra = '') => console.log((cond ? 'PASS ' : 'FAIL ') + name + (extra ? ' — ' + extra : ''));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -323,7 +323,7 @@ const sampleIn = async page => { await page.evaluate(() => import('./js/store.js
       const ids = () => page.evaluate(() => import('./js/store.js').then(s => s.db.bookings.map(b => b.id)));
       const ids0 = await ids();
       await page.evaluate(() => import('./js/pages/bookings.js').then(m => m.openBooking('s-show1'))); await sleep(500);
-      await page.click('.bk-actions .btn:has-text("Duplicate")'); await page.waitForSelector('#bk-dup-date');
+      await moreTool(page, 'Duplicate', '.bk-page > .page-head'); await page.waitForSelector('#bk-dup-date');
       await page.click('.sheet form button[type=submit]'); await sleep(600);
       const copy = await page.evaluate(ids0 => import('./js/store.js').then(s => s.db.bookings.find(b => !ids0.includes(b.id)) || null), ids0);
       const kept = copy && ['deal', 'setlistId', 'guestList', 'guestCap', 'runningOrder', 'budget', 'hospitality', 'accommodation', 'parking'].filter(k => copy[k] != null && copy[k] !== '');
@@ -337,7 +337,7 @@ const sampleIn = async page => { await page.evaluate(() => import('./js/store.js
       ok('…a diary entry’s form has no Fee, and what it keeps saves (its fee left as it was)', fee === 0 && other.title === 'Radio session, live' && other.fee === 250, JSON.stringify({ fee, other }));
       const n1 = (await ids()).length;
       await page.evaluate(() => import('./js/pages/bookings.js').then(m => m.openBooking('t-other'))); await sleep(500);
-      await page.click('.bk-actions .btn:has-text("Duplicate")'); await sleep(500);
+      await moreTool(page, 'Duplicate', '.bk-page > .page-head'); await sleep(500);
       const sh = await sheets(page);
       ok('…Duplicate on a diary entry offers the licence and makes nothing (+ New makes only shows)', sh.join() === 'The working boxes need a licence' && (await ids()).length === n1, JSON.stringify(sh));
       await ctx.close();
@@ -834,9 +834,11 @@ const sampleIn = async page => { await page.evaluate(() => import('./js/store.js
       const seen = {};
       for (const [kind, id] of [['session', ids[0]], ['rehearsal', ids[1]]]) for (const label of ['✎ Edit', 'Delete', 'Duplicate', 'Confirmed', 'Get a licence…']) {
         await page.evaluate(id => import('./js/pages/bookings.js').then(m => m.openBooking(id)), id); await sleep(500);
+        const more = { Delete: 'Delete…', Duplicate: 'Duplicate' }[label]; // under the page's ⋯ More
         const btn = page.locator('#page button', { hasText: label }).first();
-        if (!(await btn.count())) { seen[`${kind} ${label}`] = 'no button'; continue; }
-        await btn.click(); await sleep(500);
+        if (more) await moreTool(page, more, '.bk-page > .page-head');
+        else { if (!(await btn.count())) { seen[`${kind} ${label}`] = 'no button'; continue; } await btn.click(); }
+        await sleep(500);
         seen[`${kind} ${label}`] = [(await sheets(page)).join(), (await page.textContent('.sheet.licence-needed .lic-offer p').catch(() => '')).slice(0, 200)];
         for (let i = 0; i < 3; i++) { await page.keyboard.press('Escape'); await sleep(150); }
       }

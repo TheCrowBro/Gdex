@@ -16,7 +16,12 @@ const hook = page => page.evaluate(() => Promise.all([import('./js/store.js'), i
 const rec = (page, list, id) => page.evaluate(([l, i]) => { const r = window.__s.byId(l, i); return r ? JSON.parse(JSON.stringify(r)) : null; }, [list, id]);
 const put = async (page, list, r) => { await page.evaluate(([l, x]) => { window.__s.upsert(l, x); }, [list, r]); await sleep(200); };
 const dayFromNow = (page, n) => page.evaluate(n => import('./js/util.js').then(u => { const d = new Date(); d.setDate(d.getDate() + n); return u.ymd(d); }), n);
-const openB = async (page, id) => { await page.evaluate(x => import('./js/pages/bookings.js').then(m => m.openBooking(x)), id); await page.waitForSelector('.bk-page'); await sleep(350); };
+// A show's page; its house rules are a one-line fold (#bk-rules), opened here so the full rules can be read (its open
+// state is then remembered on the device for every show, as a person's would be).
+const openB = async (page, id, { unfold = true } = {}) => {
+  await page.evaluate(x => import('./js/pages/bookings.js').then(m => m.openBooking(x)), id); await page.waitForSelector('.bk-page'); await sleep(350);
+  if (unfold && (await page.locator('#bk-rules:not([open])').count())) { await page.click('#bk-rules > summary'); await sleep(200); }
+};
 const setRole = async (page, id) => { await page.evaluate(x => import('./js/roles.js').then(m => m.setRole(x)), id); await sleep(400); };
 const wide = page => page.evaluate(() => document.documentElement.scrollWidth);
 // To the calendar with Coming up under it (Bookings keeps an open booking open within a visit).
@@ -206,7 +211,9 @@ const all = []; // every console error of every browser below
     await page.mouse.move(1, 1); await sleep(300); // the pointer off the card, so its hover border doesn't read as the edge
     const edge = await page.$eval('.bk-agenda .bk-card[data-id="cw1"]', c => ({ edge: getComputedStyle(c).borderLeftColor, tag: c.tagName, direct: !!c.querySelector('.bk-card-main > .vn-chip') }));
     ok('…the card’s left edge is still the act’s colour, and the chip is a line of the card (a span in a button)', edge.edge === 'rgb(138, 92, 255)' && edge.tag === 'BUTTON' && edge.direct, JSON.stringify(edge));
-    await openB(page, 'cw1');
+    await openB(page, 'cw1', { unfold: false });
+    ok('the show’s page has the rules as a closed one-line fold, the chip on it', (await page.locator('.bk-hero details#bk-rules:not([open])').count()) === 1 && same(await chip(page, '#bk-rules > summary'), want));
+    await page.click('#bk-rules > summary'); await sleep(200);
     let f = await full(page, '.bk-hero');
     ok('the show’s page has the rules in full: not allowed, allowed', !!f && f.show && f.head === 'House rules at The Church' && f.headShown && f.chips === 1 && same(f.rows, [['Not allowed', 'Pro cameras'], ['Allowed', 'Point-and-shoots · Phones']]), JSON.stringify(f));
     ok('…with the same chip, and nothing to press inside', same(await chip(page, '.bk-hero .vn-rules'), want) && f.controls === 0);
@@ -450,7 +457,7 @@ const all = []; // every console error of every browser below
     ok('the show’s page lists Not allowed, Allowed and Good to know', !!f && f.show && same(f.rows, [['Not allowed', 'Pro cameras · Flash'], ['Allowed', 'Point-and-shoots · Phones'], ['Good to know', 'Earplugs advised']]), JSON.stringify(f));
     ok('…headed “House rules at The Lantern Rooms”, with the chip', f.head === 'House rules at The Lantern Rooms' && f.headShown && same(await chip(page, '.bk-hero .vn-rules'), LANTERN));
     ok('…and the page’s header carries the act’s colour on its left edge, as the card does', (await page.evaluate(() => getComputedStyle(document.querySelector('.bk-hero')).borderLeftColor)) === 'rgb(255, 92, 138)', await page.evaluate(() => getComputedStyle(document.querySelector('.bk-hero')).borderLeftColor));
-    const where = await page.evaluate(() => { const r = document.querySelector('.bk-hero .vn-rules'), kids = [...r.parentElement.children]; const i = kids.indexOf(r); return { parent: r.parentElement.className, before: kids.slice(0, i).map(k => k.className).filter(c => /bk-venue/.test(c)), after: kids.slice(i + 1).map(k => k.className) }; });
+    const where = await page.evaluate(() => { const r = document.querySelector('.bk-hero #bk-rules'), kids = [...r.parentElement.children]; const i = kids.indexOf(r); return { parent: r.parentElement.className, before: kids.slice(0, i).map(k => k.className).filter(c => /bk-venue/.test(c)), after: kids.slice(i + 1).map(k => k.className) }; });
     ok('…under the venue and its checks, above the act', /bk-hero/.test(where.parent) && where.before.includes('bk-venue') && where.before.some(c => /bk-venue-info/.test(c)) && /bk-act-row/.test(where.after[0] || ''), JSON.stringify(where));
     ok('…with no control inside (the header is press-and-hold)', f.controls === 0);
     ok('the venue’s own checks are as they were: one line for this show', (await page.evaluate(() => window.__v.venueWarnings(window.__s.byId('bookings', 's-show1')).length)) === 1);
@@ -531,7 +538,7 @@ const all = []; // every console error of every browser below
     await page.evaluate(() => { window.__s.patch('bookings', 'r-typed', { venueId: '', venueName: 'A Friend’s Barn' }); }); await sleep(300);
     ok('…and go again when the venue is typed instead', (await page.locator('.bk-page .vn-rules').count()) === 0 && (await page.locator('.bk-hero').count()) === 1);
     await openB(page, 'r-two');
-    ok('a show over two days has one set of rules on its page', (await page.locator('.bk-page .vn-rules').count()) === 1 && (await page.locator('.bk-page .vn-chip').count()) === 1);
+    ok('a show over two days has one set of rules on its page', (await page.locator('.bk-page .vn-rules').count()) === 1 && (await page.locator('.bk-page #bk-rules').count()) === 1 && (await page.locator('.bk-page .vn-rules .vn-chip').count()) === 1);
 
     /* ---------------- nothing leaves ---------------- */
     await page.evaluate(() => { window.__s.patch('venues', 's-lantern', { rulesNote: 'No zebras in the pit' }); }); await sleep(250);
@@ -679,7 +686,7 @@ const all = []; // every console error of every browser below
     await openB(page, 'c91');
     fit = await inside('.bk-hero');
     const box = await page.evaluate(() => { const r = document.querySelector('.bk-hero .vn-rules'), h = document.querySelector('.bk-hero'), a = r.getBoundingClientRect(), b = h.getBoundingClientRect(); return { in: a.left >= b.left && a.right <= b.right, over: r.scrollWidth > r.clientWidth + 1, dd: [...r.querySelectorAll('dd')].every(d => d.scrollWidth <= d.clientWidth + 1), size: parseFloat(getComputedStyle(r.querySelector('dd')).fontSize), rem: parseFloat(getComputedStyle(document.documentElement).fontSize) }; });
-    ok(`${scheme}, 320px: a show’s page with long rules does not scroll sideways, and the rules stay in the header`, (await wide(page)) <= 320 && fit.length === 1 && fit[0] && box.in && !box.over && box.dd, `${await wide(page)} ${JSON.stringify(box)}`);
+    ok(`${scheme}, 320px: a show’s page with long rules does not scroll sideways, and the rules stay in the header`, (await wide(page)) <= 320 && fit.length === 2 && fit.every(Boolean) && box.in && !box.over && box.dd, `${await wide(page)} ${JSON.stringify(box)}`);
     ok(`${scheme}, 320px: the rules follow the Text size setting`, Math.abs(box.size - box.rem) < 0.5, JSON.stringify(box));
     await openB(page, 's-show1');
     ok(`${scheme}, 320px: the page of the sample show does not scroll sideways`, (await wide(page)) <= 320 && (await page.locator('.bk-hero .vn-rules').count()) === 1, String(await wide(page)));

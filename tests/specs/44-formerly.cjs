@@ -580,7 +580,7 @@ const OLD = /Night Owls|The Owls|formerly|Owlets/i; // nothing sent to other peo
     file = await dl(() => page.click('#ac-save-rider'));
     ok('the tech rider saved as a web page: the current name only', file.name === 'Tech rider - Owl Parliament.html' && file.text.includes('Owl Parliament') && !OLD.test(file.text), file.name);
     await openB(page, 'b-50');
-    file = await dl(() => page.locator('.bk-actions button', { hasText: 'Add to calendar' }).click());
+    file = await dl(() => moreTool(page, 'Add to calendar', '.bk-page > .page-head'));
     ok('Add to calendar on a show from before the change: the current name only', /SUMMARY:Owl Parliament @ The Crown/.test(file.text) && !OLD.test(file.text) && !OLD.test(file.name), file.name);
     await go(page, 'money');
     await page.waitForSelector('#page .page-head .more-btn');

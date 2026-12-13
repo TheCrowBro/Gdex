@@ -3,7 +3,7 @@
 // every one. Only the view buttons save the view on the device.
 // No date word is typed here: a day is read from data-date / data-day, and a title is compared with the same formatter
 // run in the page. Every seeded day is counted from today in whole days, so nothing depends on the hour of the run.
-const { open, ok, sleep, go, licenceAt, menuRow } = require('../helpers.cjs');
+const { open, ok, sleep, go, licenceAt, menuRow, moreTool } = require('../helpers.cjs');
 
 const dayFromNow = (page, n) => page.evaluate(n => import('./js/util.js').then(u => { const d = new Date(); d.setDate(d.getDate() + n); return u.ymd(d); }), n);
 const plus = (page, iso, n) => page.evaluate(([iso, n]) => import('./js/util.js').then(u => { const d = u.parseISO(iso); d.setDate(d.getDate() + n); return u.ymd(d); }), [iso, n]);
@@ -560,7 +560,7 @@ async function press(page, loc, ms) {
   const shortOne = await page.evaluate(T => { const b = document.getElementById(`bk-ev-c-Z-${T}`), w = b.querySelector('.bk-block-where'), cs = getComputedStyle(w); return { h: b.offsetHeight, oneLine: getComputedStyle(b.querySelector('.bk-block-in')).display === 'flex', where: [w.textContent, cs.display !== 'none', w.getBoundingClientRect().width <= 1.5], time: b.querySelector('.bk-block-sub').getBoundingClientRect().width > 20 }; }, T);
   ok('in the Day view a 20-minute set’s block is a button tall, with room for its name and, under it, its time and where', shortOne.h === hit && !shortOne.oneLine && same(shortOne.where, [' · The Crown', true, false]) && shortOne.time, JSON.stringify(shortOne));
   await page.click(`#bk-ev-c-Z-${T}`); await page.waitForSelector('.bk-page .bk-hero');
-  await page.locator('.bk-actions .bk-delete').click(); await sheetNamed(page, 'Delete this booking?').waitFor();
+  await moreTool(page, 'Delete…', '.bk-page > .page-head'); await sheetNamed(page, 'Delete this booking?').waitFor();
   await page.locator('.sheet button', { hasText: 'Delete booking' }).click(); await sleep(400);
   ok('Delete on a booking’s page lands in the Day view on its day', (await page.locator('.bk-dayview').count()) === 1 && (await page.locator(`.bk-col[data-day="${T}"]`).count()) === 1 && (await page.locator(`#bk-ev-c-Z-${T}`).count()) === 0 && (await page.locator(`#bk-ev-c-P-${T}`).count()) === 1);
   // The steps for the lines a card can carry come after Coming up, each only when one is on screen.

@@ -8,6 +8,13 @@ const rec = (page, id) => page.evaluate(id => import('./js/store.js').then(s => 
 const byVenueName = (page, n) => page.evaluate(n => import('./js/store.js').then(s => { const b = s.db.bookings.find(x => x.venueName === n); return b ? JSON.parse(JSON.stringify(b)) : null; }), n);
 const dayFromNow = (page, n) => page.evaluate(n => import('./js/util.js').then(u => { const d = new Date(); d.setDate(d.getDate() + n); return u.ymd(d); }), n);
 const compact = iso => iso.replace(/-/g, '');
+const HEAD = '.bk-page > .page-head'; // the booking page's ⋯ More is in its head
+// Open a box (its fold is remembered on the device per kind, so it may be open already); fresh: closed first, so its body is drawn now.
+async function openBox(page, id, { fresh = false } = {}) {
+  const sum = page.locator(`#blk-${id} > summary`);
+  if (fresh && (await page.locator(`#blk-${id}[open]`).count())) { await sum.click(); await sleep(150); }
+  if (!(await page.locator(`#blk-${id}[open]`).count())) await sum.click();
+}
 const sheetNamed = (page, title) => page.locator(`.sheet[aria-label="${title}"]`);
 async function download(page, click) {
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 10000 }), click()]);
@@ -111,10 +118,11 @@ const unfold = t => t.replace(/\r\n /g, '');
   ok('the times run in order, off stage is worked out, and times after midnight are marked +1', times.some(t => /OFF STAGE\s*00:30\s*\+1/i.test(t)) && times.some(t => /CURFEW\s*00:30\s*\+1/i.test(t)) && times.some(t => /ON STAGE\s*23:30/i.test(t) && /60 min set/.test(t)) && !times.some(t => /LOAD-IN[\s\S]*\+1/i.test(t)), times.join(' | ').replace(/\n/g, ' '));
   ok('the contact has call, text and email buttons', (await page.locator('.bk-contact a[href^="tel:"]').count()) === 1 && (await page.locator('.bk-contact a[href^="sms:"]').count()) === 1 && (await page.locator('.bk-contact a[href="mailto:rosa@example.com"]').count()) === 1);
   ok('the typed venue has map buttons', (await page.locator('.bk-venue a', { hasText: 'Directions' }).count()) === 1);
-  const showBlocks = await page.evaluate(() => import('./js/blocks/index.js').then(m => m.blocksFor('show').map(b => 'blk-' + b.id)));
-  const onPage = await page.locator('.bk-blocks > details.blk').evaluateAll(els => els.map(e => e.id));
-  ok('every box for a show is listed in order, closed', JSON.stringify(showBlocks) === JSON.stringify(onPage) && (await page.locator('.bk-blocks > details.blk[open]').count()) === 0, onPage.join(','));
-  await page.locator('#blk-advance > summary').click(); await sleep(200);
+  // Under their headings (js/blocks/index.js GROUPS, in Jack of Trades' default order), each group's boxes in block order.
+  const showBlocks = await page.evaluate(() => import('./js/blocks/index.js').then(m => m.GROUPS.flatMap(([g]) => m.blocksFor('show').filter(b => b.group === g).map(b => 'blk-' + b.id))));
+  const onPage = await page.locator('.bk-blocks > .bk-group > details.blk').evaluateAll(els => els.map(e => e.id));
+  ok('every box for a show is listed in order under its heading, closed', JSON.stringify(showBlocks) === JSON.stringify(onPage) && (await page.locator('.bk-blocks details.blk[open]').count()) === 0, onPage.join(','));
+  await openBox(page, 'advance'); await sleep(200);
   ok('tapping a box opens it and draws its body', (await page.locator('#blk-advance .blk-body .checklist').count()) === 1);
 
   // calendar, Coming up and the day
@@ -169,7 +177,7 @@ const unfold = t => t.replace(/\r\n /g, '');
   ok('…and asks about everything still blank', ['soundcheck', 'parking', 'PA and backline', 'hospitality or a buyout', 'guest list allowance', 'Merch: who sells', 'cash or transfer', 'Wi-Fi'].every(q => mailBody.includes(q)) && !/What time is load-in/.test(mailBody) && !/What is the curfew/.test(mailBody), mailBody.replace(/\r?\n/g, ' / ').slice(0, 300));
 
   /* ---- line-up & gear ---- */
-  await page.locator('#blk-lineup > summary').click(); await sleep(200);
+  await openBox(page, 'lineup'); await sleep(200);
   ok('the line-up lists the four members, with call and text', (await page.locator('#blk-lineup .bk-person').count()) === 4 && (await page.locator('#blk-lineup a[aria-label="Call Leo Grant"]').count()) === 1 && (await page.locator('#blk-lineup a[aria-label="Text Leo Grant"]').count()) === 1);
   ok('its summary counts people and items', /4 people · 0 items/.test(await page.locator('#blk-lineup > summary').innerText()));
   await page.locator('#blk-lineup [aria-label="Take Leo Grant off this booking"]').click(); await sleep(250);
@@ -197,7 +205,7 @@ const unfold = t => t.replace(/\r\n /g, '');
   ok('the summary now says 5 people · 10 items, with no clash yet', /5 people · 10 items/.test(await page.locator('#blk-lineup > summary').innerText()) && (await page.locator('#blk-lineup .warn').count()) === 0);
 
   /* ---- notes ---- */
-  await page.locator('#blk-notes > summary').click(); await sleep(150);
+  await openBox(page, 'notes'); await sleep(150);
   await page.fill('#bk-notes-text', 'Bring the spare snare\nAsk about the rider');
   ok('typing does not save on every key', !(await rec(page, SID)).notes);
   await page.locator('#bk-notes-text').press('Tab'); await sleep(300);
@@ -206,7 +214,7 @@ const unfold = t => t.replace(/\r\n /g, '');
 
   /* ---- the calendar file ---- */
   await page.evaluate(id => import('./js/store.js').then(s => s.patch('bookings', id, { deal: { type: 'guarantee', fee: 777, deposit: 123 } })), SID); await sleep(200);
-  const one = await download(page, () => page.locator('.bk-actions button', { hasText: 'Add to calendar' }).click());
+  const one = await download(page, () => moreTool(page, 'Add to calendar', HEAD));
   const lines1 = one.text.split('\r\n');
   ok('Add to calendar downloads an .ics file with CRLF line ends', /\.ics$/.test(one.name) && one.text.endsWith('\r\n') && !/[^\r]\n/.test(one.text) && one.text.startsWith('BEGIN:VCALENDAR\r\nVERSION:2.0'), one.name);
   const u1 = unfold(one.text);
@@ -241,7 +249,7 @@ const unfold = t => t.replace(/\r\n /g, '');
 
   /* ---- duplicate, and clashes ---- */
   await page.evaluate(id => import('./js/store.js').then(s => s.update(d => { const x = d.bookings.find(b => b.id === id); x.settlement = { tickets: 100, received: 500 }; x.quote = { n: 'Q1' }; x.invoice = { n: 'I1' }; x.guestList = [{ id: 'g1', name: 'Ivy', plus: 1, in: true }]; x.deal.depositPaid = true; x.checks = { ...x.checks, 'show-deposit': true }; x.updatedAt = Date.now(); })), SID); await sleep(200);
-  await page.locator('.bk-actions button', { hasText: 'Duplicate' }).click();
+  await moreTool(page, 'Duplicate', HEAD);
   await sheetNamed(page, 'Duplicate booking').waitFor();
   ok('Duplicate asks for the new date (a week on to start with)', (await page.inputValue('#bk-dup-date')) === D7);
   await page.fill('#bk-dup-date', D);
@@ -253,7 +261,7 @@ const unfold = t => t.replace(/\r\n /g, '');
   ok('the copy has no settlement, quote, invoice or ticks, nobody marked in and the deposit not paid', copy && !copy.settlement && !copy.quote && !copy.invoice && Object.keys(copy.checks || {}).length === 0 && copy.guestList[0].in === false && copy.guestList[0].name === 'Ivy' && copy.deal.depositPaid === false && copy.deal.fee === 777);
   ok('the copy keeps the people and gear', copy && copy.people.length === 5 && copy.gearQty['s-sm58'] === 3);
   ok('the copy opens on its page', (await page.locator('.bk-hero').count()) === 1 && /Hold/.test(await page.locator('.bk-status').innerText()));
-  await page.locator('#blk-lineup > summary').click(); await sleep(200);
+  await openBox(page, 'lineup'); await sleep(200);
   const lineupText = await page.locator('#blk-lineup').innerText();
   ok('a clash: someone on two bookings on the same day is named', lineupText.includes('Leo is also on The Moth Club that day'), lineupText.slice(0, 200).replace(/\n/g, ' | '));
   ok('a clash: more SM58s needed than owned', lineupText.includes('6 needed, 4 owned: also on The Moth Club that day'));
@@ -275,7 +283,7 @@ const unfold = t => t.replace(/\r\n /g, '');
 
   /* ---- delete: from the page, and by press and hold ---- */
   await page.evaluate(id => import('./js/pages/bookings.js').then(m => m.openBooking(id)), copy.id); await sleep(300);
-  await page.locator('.bk-actions .bk-delete').click();
+  await moreTool(page, 'Delete…', HEAD);
   await sheetNamed(page, 'Delete this booking?').waitFor();
   ok('Delete asks first and says what goes with it', /cannot be undone/.test(await page.locator('.sheet').innerText()) && (await page.locator('.sheet button', { hasText: 'Keep it' }).count()) === 1);
   await page.locator('.sheet button', { hasText: 'Delete booking' }).click(); await sleep(400);
@@ -342,7 +350,7 @@ const unfold = t => t.replace(/\r\n /g, '');
   const ses = await page.evaluate(() => import('./js/store.js').then(s => JSON.parse(JSON.stringify(s.db.bookings.find(b => b.client === 'Juno')))));
   ok('the session is stored with its client, studio, rate (a decimal) and unit, and nobody added', ses && ses.kind === 'session' && !ses.actId && ses.venueId === 's-echo' && ses.rate === 52.5 && ses.rateUnit === 'day' && ses.people.length === 0 && ses.status === 'hold');
   ok('its page is titled with the client and studio, and shows the client', (await page.locator('.bk-title').innerText()).includes('Juno @ Echo Chamber Studios') && /Juno/.test(await page.locator('.bk-act-row').innerText()));
-  await page.locator('#blk-advance > summary').click(); await sleep(150);
+  await openBox(page, 'advance'); await sleep(150);
   ok('the session gets the studio email in its checklist box', (await page.locator('#blk-advance a.bk-mail', { hasText: 'Email the studio' }).count()) === 1);
   await page.evaluate(() => import('./js/pages/bookings.js').then(m => m.newBooking({ kind: 'show', actId: 's-owls', venueId: 's-lantern', date: '2027-01-15' })));
   const pform = sheetNamed(page, 'New show'); await pform.waitFor();
@@ -360,7 +368,7 @@ const unfold = t => t.replace(/\r\n /g, '');
   ok('its boxes are the ones for every kind (line-up and notes)', (await page.locator('#blk-lineup').count()) === 1 && (await page.locator('#blk-notes').count()) === 1 && (await page.locator('#blk-advance').count()) === 0);
   // a box that fails shows a line instead of breaking the page
   await page.evaluate(() => import('./js/blocks/index.js').then(m => { const n = m.BLOCKS.find(x => x.id === 'notes'); n._render = n.render; n.render = () => { throw new Error('boom'); }; }));
-  await page.locator('#blk-notes > summary').click(); await sleep(200);
+  await openBox(page, 'notes', { fresh: true }); await sleep(200);
   ok('a box whose drawing fails shows a small error line and the page carries on', /could not be shown \(boom\)/.test(await page.locator('#blk-notes .blk-body').innerText()) && (await page.locator('.bk-hero').count()) === 1);
   await page.evaluate(() => import('./js/blocks/index.js').then(m => { const n = m.BLOCKS.find(x => x.id === 'notes'); n.render = n._render; delete n._render; }));
 
@@ -407,7 +415,7 @@ const unfold = t => t.replace(/\r\n /g, '');
 
   /* ---- “Deposit received” in the checklist is the deal's deposit ---- */
   await page.evaluate(() => import('./js/pages/bookings.js').then(m => m.openBooking('s-show2'))); await sleep(300);
-  if (!(await page.locator('#blk-advance[open]').count())) { await page.locator('#blk-advance > summary').click(); await sleep(200); }
+  if (!(await page.locator('#blk-advance[open]').count())) { await openBox(page, 'advance'); await sleep(200); }
   const owed = () => page.evaluate(() => Promise.all([import('./js/store.js'), import('./js/model.js')]).then(([s, m]) => m.settle(s.byId('bookings', 's-show2')).owedOnNight));
   await page.locator('#blk-advance .check-item[data-line="show-deposit"] input').check(); await sleep(300);
   let s2 = await rec(page, 's-show2');
@@ -419,7 +427,7 @@ const unfold = t => t.replace(/\r\n /g, '');
   /* ---- a copy of a session whose day sheet was sent has not been sent ---- */
   await page.evaluate(() => import('./js/daysheet.js').then(m => m.markSent('s-sess1'))); await sleep(200);
   await page.evaluate(() => import('./js/pages/bookings.js').then(m => m.openBooking('s-sess1'))); await sleep(300);
-  await page.locator('.bk-actions button', { hasText: 'Duplicate' }).click();
+  await moreTool(page, 'Duplicate', HEAD);
   await sheetNamed(page, 'Duplicate booking').waitFor();
   await page.fill('#bk-dup-date', '2027-01-20');
   await page.locator('.sheet button[type="submit"]').click();
@@ -438,7 +446,8 @@ const unfold = t => t.replace(/\r\n /g, '');
 
   /* ---- the walkthrough ---- */
   await page.evaluate(() => import('./js/pages/bookings.js').then(m => m.openBooking('s-show1'))); await sleep(300);
-  await page.locator('#blk-advance > summary').click(); await sleep(150);
+  await openBox(page, 'advance'); await sleep(150);
+  if (await page.locator('#blk-notes[open]').count()) { await page.locator('#blk-notes > summary').click(); await sleep(150); } // remembered open from above: a closed box adds no steps
   const steps = await page.evaluate(() => window.tourbookPages().find(p => p.id === 'bookings').page.tutorial().map(s => s.title));
   ok('the booking page’s walkthrough includes the open boxes’ steps', steps.includes('Status') && steps.includes('Checklist') && steps.includes('Your own lines') && !steps.includes('Notes'), steps.join(', '));
   await menuRow(page, 'helpBtn'); await page.waitForSelector('.tour-card'); await sleep(400);

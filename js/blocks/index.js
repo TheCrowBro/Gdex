@@ -28,3 +28,17 @@ export const blocksFor = kind => BLOCKS.filter(x => (x.kinds || []).includes(kin
 export const foldedFor = kind => BLOCKS.filter(x => (x.kinds || []).includes(kind) && blockFolded(x.id));
 // Every box for a kind that is not among the shown ones: the folded ones and the ones left off.
 export const hiddenFor = kind => BLOCKS.filter(x => (x.kinds || []).includes(kind) && !blockShown(x.id));
+
+// The headings a booking's boxes go under (Vdex's foldGroup look, quiet h3s that do not fold), in the default order
+// (Jack of Trades'): a role may put them in its own order (js/roles.js pages.bookings.groups) or have none (false).
+// Each block's group is set here, by its id, so the block files stay as they are; a block of its own may carry one.
+export const GROUPS = [['day', 'The day'], ['music', 'Music'], ['people', 'People & gear'], ['delivery', 'Delivery'], ['money', 'Money'], ['notes', 'Notes & tickets']];
+const GROUP_OF = {
+  advance: 'day', running: 'day', daysheet: 'day', clock: 'day',
+  setlist: 'music', worksongs: 'music', takes: 'music',
+  lineup: 'people', guests: 'people',
+  deliverables: 'delivery',
+  deal: 'money', settlement: 'money', merch: 'money', budget: 'money', money: 'money',
+  tickets: 'notes', notes: 'notes',
+};
+for (const x of BLOCKS) if (!x.group) x.group = GROUP_OF[x.id] || 'notes';
