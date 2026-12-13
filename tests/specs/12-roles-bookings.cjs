@@ -25,7 +25,7 @@ const MONEY = /\$|\bpaid\b|\bpay\b|\bmoney\b|\bfees?\b|\bdeal\b|settle|invoice|d
 // What a role should show for a kind, worked out from its data in js/roles.js (not from the helpers under test).
 const expected = (page, kind) => page.evaluate(k => Promise.all([import('./js/roles.js'), import('./js/blocks/index.js')]).then(([r, b]) => {
   const rl = r.role(), money = rl.money !== false, hide = rl.hide || [];
-  const all = b.BLOCKS.filter(x => (x.kinds || []).includes(k)), left = x => !money && r.MONEY_BLOCKS.includes(x.id);
+  const all = b.BLOCKS.filter(x => (x.kinds || []).includes(k)), left = x => (!money && r.MONEY_BLOCKS.includes(x.id)) || (x.id === 'merch' && rl.merch === false);
   const folded = all.filter(x => hide.includes(x.id) && !left(x));
   const open = (((rl.pages || {}).bookings || {}).open || {})[k] || [];
   return { money, all: all.map(x => x.id), shown: all.filter(x => !hide.includes(x.id) && !left(x)).map(x => x.id), folded: folded.map(x => x.id), titles: folded.map(x => x.title), open };

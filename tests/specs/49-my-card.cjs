@@ -73,7 +73,7 @@ async function tourTitles(page) {
   const menus = await page.evaluate(() => import('./js/roles.js').then(m => Object.fromEntries([...m.ROLES, m.EVERYTHING].map(r => [r.id, { menu: m.menuSections(r), off: m.offMenu(r) }]))));
   ok('every role has My card on its menu, just before Settings, and never as a bonus track (Audiophile and Everything too)', Object.keys(WHO).every(id => menus[id] && menus[id].menu.slice(-2).join() === 'card,settings' && !menus[id].off.includes('card')) && Object.keys(menus).length === 7, JSON.stringify(Object.fromEntries(Object.entries(menus).map(([k, v]) => [k, v.menu.slice(-3).join()]))));
   const pages = await page.evaluate(() => window.tourbookPages().map(p => `${p.id}:${p.label}:${p.icon}`));
-  ok('Everything: My card is the eleventh of twelve sections, with the card icon', pages.length === 12 && pages[10] === 'card:My card:🪪' && pages[11].startsWith('settings:'), pages.join(' | '));
+  ok('Everything: My card is the twelfth of thirteen sections, with the card icon', pages.length === 13 && pages[11] === 'card:My card:🪪' && pages[12].startsWith('settings:'), pages.join(' | '));
 
   /* ---------------- no details yet: what to add, and Edit your details ---------------- */
   await toCard(page);

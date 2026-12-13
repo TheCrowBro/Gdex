@@ -11,6 +11,7 @@
 .mc-sizes { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; margin-top: 8px; }
 .mc-sell { display: grid; justify-items: center; gap: 0; min-height: calc(var(--hit) + 8px); padding: 6px 4px; min-width: 0; line-height: 1.15; }
 .mc-sell b { font-size: 1rem; overflow-wrap: anywhere; }
+.mc-sell:only-child { grid-column: 1 / -1; justify-self: start; min-width: min(100%, 150px); padding-inline: 16px; }
 .mc-sell small { font-size: .75rem; color: var(--muted); overflow-wrap: anywhere; }
 .mc-sell.mc-low small { color: var(--amber); font-weight: 700; }
 .mc-sell.mc-out { border-style: dashed; }

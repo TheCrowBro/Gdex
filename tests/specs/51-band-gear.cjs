@@ -80,16 +80,16 @@ const seed = page => page.evaluate(extra => import('./js/store.js').then(s => s.
 
   /* ---------------- the menus ---------------- */
   const menus = await page.evaluate(() => import('./js/roles.js').then(m => Object.fromEntries([...m.ROLES, m.EVERYTHING].map(r => [r.id, m.menuSections(r)]))));
-  ok('the producer’s menu has Backline right after Artists, and My card last before Settings', same(menus.producer, ['bookings', 'sessions', 'songs', 'acts', 'backline', 'money', 'people', 'venues', 'tools', 'card', 'settings']), menus.producer.join(','));
-  ok('the manager’s menu has Backline right after Roster, and My card last before Settings', same(menus.manager, ['bookings', 'acts', 'backline', 'money', 'people', 'venues', 'insurance', 'card', 'settings']), menus.manager.join(','));
-  ok('every other role’s menu is as it was, My card last before Settings', same(menus.band, ['bookings', 'songs', 'backline', 'tools', 'acts', 'money', 'people', 'venues', 'card', 'settings']) && same(menus.solo, ['bookings', 'songs', 'money', 'acts', 'venues', 'people', 'tools', 'card', 'settings'])
-    && same(menus.scout, ['bookings', 'acts', 'people', 'venues', 'card', 'settings']) && same(menus.audiophile, ['bookings', 'acts', 'venues', 'tools', 'card', 'settings']) && menus.all.length === 12 && same(menus.all.slice(-2), ['card', 'settings']), JSON.stringify(menus));
+  ok('the producer’s menu has Backline right after Artists, and My card last before Settings', same(menus.producer, ['bookings', 'sessions', 'songs', 'acts', 'backline', 'money', 'merch', 'people', 'venues', 'tools', 'card', 'settings']), menus.producer.join(','));
+  ok('the manager’s menu has Backline right after Roster, and My card last before Settings', same(menus.manager, ['bookings', 'acts', 'backline', 'money', 'merch', 'people', 'venues', 'insurance', 'card', 'settings']), menus.manager.join(','));
+  ok('every other role’s menu is as it was (Merch added, owner list 27 Nov, item 1), My card last before Settings', same(menus.band, ['bookings', 'songs', 'backline', 'tools', 'acts', 'money', 'merch', 'people', 'venues', 'card', 'settings']) && same(menus.solo, ['bookings', 'songs', 'money', 'merch', 'acts', 'venues', 'people', 'tools', 'card', 'settings'])
+    && same(menus.scout, ['bookings', 'acts', 'people', 'venues', 'merch', 'card', 'settings']) && same(menus.audiophile, ['bookings', 'acts', 'venues', 'tools', 'card', 'settings']) && menus.all.length === 13 && same(menus.all.slice(-2), ['card', 'settings']), JSON.stringify(menus));
 
   /* ---------------- a producer, before any item is for a band ---------------- */
   await page.evaluate(() => import('./js/store.js').then(s => s.update(d => { d.gear = d.gear.filter(g => g.id !== 'x-junk'); })));
   await role(page, 'producer');
   let tour = await welcome(page);
-  ok('the producer’s welcome tour counts eleven tracks, Backline and My card among them: six on Side A, five on Side B', /^11 tracks: 6 on Side A, 5 on Side B; the rest are bonus tracks\./.test(tour.tracks), tour.tracks);
+  ok('the producer’s welcome tour counts twelve tracks, Backline and My card among them: six on Side A, six on Side B', /^12 tracks: 6 on Side A, 6 on Side B; the rest are bonus tracks\./.test(tour.tracks), tour.tracks);
   ok('…and its last card no longer names Backline among the bonus tracks', /Not on your menu: /.test(tour.last) && !/Backline/.test(tour.last), tour.last);
   await go(page, 'backline');
   await page.waitForSelector('#page .bl-head');
@@ -288,7 +288,7 @@ const seed = page => page.evaluate(extra => import('./js/store.js').then(s => s.
   // A manager: Roster's word, act.
   await role(page, 'manager');
   tour = await welcome(page);
-  ok('the manager’s welcome tour counts nine tracks, Backline and My card among them: five on Side A, four on Side B', /^9 tracks: 5 on Side A, 4 on Side B; the rest are bonus tracks\./.test(tour.tracks) && !/Backline/.test(tour.last), tour.tracks);
+  ok('the manager’s welcome tour counts ten tracks, Backline and My card among them: five on Side A, five on Side B', /^10 tracks: 5 on Side A, 5 on Side B; the rest are bonus tracks\./.test(tour.tracks) && !/Backline/.test(tour.last), tour.tracks);
   await go(page, 'backline');
   await page.waitForSelector('#page .bl-band-head');
   ok('Backline is the manager’s third track, right after Roster', /^A3 · Side A/.test(await page.textContent('#deck .dk-meta')), await page.textContent('#deck .dk-meta'));
