@@ -244,9 +244,10 @@ html[data-contrast=high] .bk-block, html[data-contrast=high] .bk-ev-any { border
 .bk-group-head { margin: 12px 2px 0; font-size: .95rem; color: color-mix(in srgb, var(--muted) 80%, var(--text)); } /* the muted alone is too faint on the light page */
 .bk-blocks > .bk-group:first-child > .bk-group-head { margin-top: 4px; }
 /* The house rules in the header: one line that opens onto the full rules. */
-.bk-rules > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-height: var(--hit); padding: 2px 0; }
+.bk-rules > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; min-height: var(--hit); padding: 2px 0; }
+.bk-rules-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; }
 .bk-rules > summary::-webkit-details-marker { display: none; }
-.bk-rules > summary::after { content: '›'; content: '›' / ''; color: var(--muted); font-size: 1.2rem; margin-inline-start: auto; transition: transform .15s ease; }
+.bk-rules > summary::after { content: '›'; content: '›' / ''; color: var(--muted); font-size: 1.2rem; transition: transform .15s ease; }
 .bk-rules[open] > summary::after { transform: rotate(90deg); }
 .bk-rules > summary:focus-visible { outline: 3px solid var(--focus); border-radius: 8px; }
 .bk-rules-word { font-weight: 700; }

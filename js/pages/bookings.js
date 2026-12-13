@@ -822,7 +822,7 @@ function rulesFold(b) {
   try { rv = model.showRulesVenue(b); full = rv && rulesFull(rv, { where: 'show' }); } catch (e) { console.warn('house rules', e); }
   if (!full) return null;
   const det = h('details', { class: 'bk-rules', id: 'bk-rules', open: openSet(b.kind).has('rules') },
-    h('summary', { 'data-fk': 'bk-rules' }, h('span', { class: 'bk-rules-word', 'aria-hidden': 'true' }, 'House rules:'), ' ', venueChip(rv)),
+    h('summary', { 'data-fk': 'bk-rules' }, h('span', { class: 'bk-rules-line' }, h('span', { class: 'bk-rules-word', 'aria-hidden': 'true' }, 'House rules:'), ' ', venueChip(rv))),
     full);
   det.addEventListener('toggle', () => keepOpen(b.kind, 'rules', det.open));
   return det;
