@@ -1,7 +1,7 @@
 // The day sheet: the booking's box, the sheet with its preview and ways to send it, the text version, the link and the
 // band's page (daysheet.html), the order of the day past midnight, and that no money ever shows.
 // The box is drawn on its own here (the booking page is another feature), exactly as the booking page draws it.
-const { open, ok, sleep, BASE } = require('../helpers.cjs');
+const { open, ok, sleep, BASE, moreTool, moreNames } = require('../helpers.cjs');
 const fs = require('fs');
 const path = require('path');
 const OUT = process.env.S || path.join(__dirname, '..', 'output');
@@ -40,7 +40,8 @@ const LINEUP = ['Maya Brooks', 'Leo Grant', 'Priya Shah', 'Jonah Reyes', 'Dee Ok
   const blkText = await page.locator('#ds-test').innerText();
   ok('the box has the key lines: venue, line-up, setlist, guest count', /The Lantern Rooms/.test(blkText) && /5 on the line-up: Maya, Leo, Priya, Jonah, Dee/.test(blkText) && /Club set · 8 songs/.test(blkText) && /Guest list: 3 of 6/.test(blkText), blkText.replace(/\n/g, ' / ').slice(0, 300));
   ok('the box says it has not been sent and shows no money', /Not sent to the band yet/.test(blkText) && MONEY(blkText.replace(/Never on it:[^\n]*/, '')).length === 0, MONEY(blkText).join());
-  ok('the box has Open, Share link, Email the band and Print', (await page.locator('#ds-test .ds-blk-actions .btn').allInnerTexts()).join('|') === '📋 Open sheet|📤 Share link|✉ Email (5)|🖨 Print');
+  ok('the box has Open, Email the band, Print and More', (await page.locator('#ds-test .ds-blk-actions .btn').allInnerTexts()).map(t => t.replace(/\s+/g, ' ').trim()).join('|') === '📋 Open sheet|✉ Email (5)|🖨 Print|⋯ More', (await page.locator('#ds-test .ds-blk-actions .btn').allInnerTexts()).join('|'));
+  ok('More (“More day sheet tools”) holds Share link and What goes on it', JSON.stringify(await moreNames(page, '#ds-test')) === JSON.stringify(['Share link', 'What goes on it']) && (await page.locator('#ds-test .more-btn').getAttribute('aria-label')) === 'More day sheet tools');
   await page.waitForFunction(() => /^mailto:/.test(document.querySelector('#ds-test a.btn[aria-label^="Email the day sheet to the band"]').getAttribute('href') || ''));
 
   /* ---------------- the sheet ---------------- */
@@ -178,7 +179,7 @@ const LINEUP = ['Maya Brooks', 'Leo Grant', 'Priya Shah', 'Jonah Reyes', 'Dee Ok
   const notesIn = u => page.evaluate(async x => { if (!x) return 'no link'; const m = await import('./js/link-pack.js'); return (await m.unpack(x.split('#')[1])).notes || ''; }, u);
   const mailOf = async sel => { await page.waitForFunction(s => /^mailto:/.test((document.querySelector(s) || { getAttribute() {} }).getAttribute('href') || ''), sel); const body = new URLSearchParams((await page.locator(sel).getAttribute('href')).split('?')[1]).get('body') || ''; return { body, link: (body.match(/https?:\/\/\S*daysheet\.html#\S+/) || [''])[0] }; };
   const setChoices = c => page.evaluate(x => localStorage.setItem('tourbook-daysheet', JSON.stringify(x)), c);
-  const shareFrom = async sel => { await page.evaluate(() => navigator.clipboard.writeText('')); await page.locator(sel).click(); await page.waitForFunction(() => navigator.clipboard.readText().then(t => /^http\S*daysheet\.html#\S+$/.test(t)).catch(() => false)); return clip(); };
+  const shareFrom = async scope => { await page.evaluate(() => navigator.clipboard.writeText('')); await moreTool(page, 'Share link', scope); await page.waitForFunction(() => navigator.clipboard.readText().then(t => /^http\S*daysheet\.html#\S+$/.test(t)).catch(() => false)); return clip(); };
   const stubPrint = () => page.evaluate(() => { window.__printedText = null; window.print = () => { window.__printedText = document.getElementById('print-root').textContent; window.dispatchEvent(new Event('afterprint')); }; });
   const BOX = '#blk-daysheet', boxMail = `${BOX} a.btn[aria-label^="Email the day sheet to the band"]`;
   await page.evaluate(() => { document.getElementById('ds-test')?.remove(); return import('./js/pages/bookings.js').then(m => m.openBooking('s-show1')); });
@@ -195,12 +196,12 @@ const LINEUP = ['Maya Brooks', 'Leo Grant', 'Priya Shah', 'Jonah Reyes', 'Dee Ok
   ok('notes taken off in the sheet: the booking’s box follows at once and says they are left off', /Your booking notes are left off/.test(await page.locator(BOX).innerText()));
   const m1 = await mailOf(boxMail);
   ok('… its Email no longer carries the notes, in the text or the link', !!m1.link && !/Sample show\./.test(m1.body) && (await notesIn(m1.link)) === '', (await notesIn(m1.link)).slice(0, 40));
-  ok('… and the first Share link from the box leaves them off', (await notesIn(await shareFrom(`${BOX} button[aria-label="Share the day sheet link"]`))) === '');
+  ok('… and the first Share link from the box leaves them off', (await notesIn(await shareFrom(BOX))) === '');
 
   // A box drawn before the change and never redrawn (another tab, a redraw held off) still sends what is chosen now.
   const stale = async () => { await setChoices({ guestNames: false, notes: true }); await drawBlock('s-show1'); await mailOf('#ds-test a.btn[aria-label^="Email the day sheet to the band"]'); await setChoices({ guestNames: false, notes: false }); };
   await stale();
-  ok('a box drawn before the notes were taken off: Share link leaves them off', (await notesIn(await shareFrom('#ds-test button[aria-label="Share the day sheet link"]'))) === '');
+  ok('a box drawn before the notes were taken off: Share link leaves them off', (await notesIn(await shareFrom('#ds-test'))) === '');
   await stale(); await stubPrint();
   await page.locator('#ds-test button[aria-label="Print the day sheet"]').click();
   await page.waitForFunction(() => window.__printedText != null);
@@ -215,7 +216,7 @@ const LINEUP = ['Maya Brooks', 'Leo Grant', 'Priya Shah', 'Jonah Reyes', 'Dee Ok
   // A private window cannot store the choice: it still holds while the app is open.
   await setChoices({ guestNames: false, notes: true });
   await page.evaluate(() => { const set = Storage.prototype.setItem; window.__setItem = set; Storage.prototype.setItem = function (k, v) { if (k === 'tourbook-daysheet') throw new Error('private window'); return set.call(this, k, v); }; });
-  await page.locator('#ds-test button[aria-label="Choose what goes on the day sheet"]').click(); await doc.waitFor();
+  await moreTool(page, 'What goes on it', '#ds-test'); await doc.waitFor();
   ok('“What goes on it” on the box opens the sheet at those choices', await sheet.locator('.ds-parts').evaluate(d => d.open));
   await sheet.getByLabel('Booking notes').uncheck();
   await page.waitForFunction(() => !/Sample show\./.test(document.querySelector('.ds-preview').textContent));
@@ -230,7 +231,7 @@ const LINEUP = ['Maya Brooks', 'Leo Grant', 'Priya Shah', 'Jonah Reyes', 'Dee Ok
   await page.evaluate(() => { window.__shared = null; Object.defineProperty(Navigator.prototype, 'share', { configurable: true, value: function (d) { window.__shared = d; return Promise.resolve(); } }); });
   await drawBlock('s-show2');
   await page.waitForFunction(() => /^mailto:/.test(document.querySelector('#ds-test a.btn[aria-label^="Email the day sheet to the band"]').getAttribute('href') || ''));
-  await page.locator('#ds-test button[aria-label="Share the day sheet link"]').click();
+  await moreTool(page, 'Share link', '#ds-test');
   await page.waitForFunction(() => window.__shared);
   const viaShare = await page.evaluate(() => window.__shared);
   ok('Share link uses the phone’s share sheet where there is one, with the link and a title', /daysheet\.html#1\./.test(viaShare.url) && viaShare.title === 'Day sheet – The Night Owls @ Harbour Hall', JSON.stringify(viaShare).slice(0, 120));

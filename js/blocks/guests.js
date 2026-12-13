@@ -2,6 +2,7 @@
 // names, heads (with the +1s) and who is in; warns when the list is over the cap. Copy it as text for the promoter or
 // print the door list.
 import { h, toast, uid } from '../util.js';
+import { moreButton } from '../more-menu.js';
 import { byId } from '../store.js';
 import { openForm } from '../form.js';
 import { sheetTutorial } from '../tour.js';
@@ -129,15 +130,18 @@ export default {
       list.length >= 8 && h('input', { id: 'sh-g-find', type: 'search', class: 'search', placeholder: 'Find a name', 'aria-label': 'Find a guest', value: finds[b.id] || '', autocomplete: 'off',
         oninput: e => { finds[b.id] = e.target.value; drawRows(); } }),
       list.length ? rowsBox : h('p', { class: 'muted small' }, 'No guests yet. Add names and their +1s; tick them in at the door on the night.'),
-      list.length > 0 && h('div', { class: 'actions' },
-        h('button', { type: 'button', class: 'btn ghost small', id: 'sh-g-copy', onclick: () => copyText(guestText(fresh(b)), 'Guest list copied') }, '📋 Copy as text'),
-        h('button', { type: 'button', class: 'btn ghost small', id: 'sh-g-print', onclick: () => printDoc(doorList(fresh(b)), DOOR_CSS) }, '🖨 Print door list'),
-        c.in > 0 && h('button', { type: 'button', class: 'btn ghost small', id: 'sh-g-reset', onclick: () => { if (confirm('Untick everyone at the door?') && saveBooking(b.id, x => { x.guestList = listOf(x).map(g => ({ ...g, in: false })); })) toast('Door ticks cleared'); } }, 'Clear door ticks')));
+      // The door list's less-used tools under ⋯ More; + Add stays on the box.
+      list.length > 0 && h('div', { class: 'actions sh-g-tools' }, moreButton([
+        { ico: '🖨', label: 'Print door list', sub: 'Names and +1s with a box to tick', id: 'sh-g-print', onclick: () => printDoc(doorList(fresh(b)), DOOR_CSS) },
+        { ico: '📋', label: 'Copy as text', sub: 'To send the promoter', id: 'sh-g-copy', onclick: () => copyText(guestText(fresh(b)), 'Guest list copied') },
+        c.in > 0 && { ico: '☐', label: 'Untick everyone', sub: 'Clear the door ticks', id: 'sh-g-reset', onclick: () => { if (confirm('Untick everyone at the door?') && saveBooking(b.id, x => { x.guestList = listOf(x).map(g => ({ ...g, in: false })); })) toast('Door ticks cleared'); } },
+      ], { name: 'More guest list tools', fk: 'sh-g-more' })));
   },
   tutorial: [
     { title: 'Guest list', text: 'Names, their +1s and a note. Heads, +1s included, count against the places the promoter allows.', target: ['#blk-guests .sh-g-stats', '#blk-guests'] },
     { title: 'Add a guest', text: 'Type the name, the number of +1s and a note, then Add. Enter works too.', target: ['#blk-guests .sh-g-add'] },
-    { title: 'At the door', text: 'Tick each guest in as they arrive. Print the door list for the venue, or copy it into a message to the promoter.', target: ['#blk-guests .sh-g-list'] },
+    { title: 'At the door', text: 'Tick each guest in as they arrive.', target: ['#blk-guests .sh-g-list'] },
+    { title: 'Under More', text: 'Print the door list for the venue, copy the list into a message to the promoter, or untick everyone.', target: ['#blk-guests .sh-g-tools .more-btn'] },
   ],
 };
 

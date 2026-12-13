@@ -3,6 +3,7 @@
 // show's budget; the band's profit and each person's payout, weighted if not everyone takes an equal share. Every
 // figure comes from model.settle(b), so the money page and the settlement agree. Print, copy or save the sheet.
 import { h, toast, fmtShort, todayISO, ymd } from '../util.js';
+import { moreButton } from '../more-menu.js';
 import { byId } from '../store.js';
 import { sheetTutorial } from '../tour.js';
 import { settle, currency, markCheck, dealSummary, bookingTitle } from '../model.js';
@@ -213,28 +214,32 @@ export default {
                 h('input', { id, type: 'number', min: 0, step: 0.5, inputMode: 'decimal', value: weightOf(b, p.id), 'aria-label': `Share for ${p.name || 'this person'}`, onchange: e => setShare(b, p.id, e.target.value) })),
               h('b', { class: 'sh-pay-amt' }, m(out.amount)));
           })),
-          !equal && h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn ghost small', id: 'sh-st-equal', onclick: () => { if (setS(b, { shares: {} })) toast('Everyone back to an equal share'); } }, 'Equal shares again'))]);
+        ]);
 
     const notes = h('div', { class: 'field sh-st-notes' }, h('label', { for: 'sh-st-notes' }, 'Notes from the night'),
       h('textarea', { id: 'sh-st-notes', rows: 2, placeholder: 'Who counted the door, what was agreed, what is still owed…', value: s.notes || '', onchange: e => { if (setS(b, { notes: e.target.value.trim() })) toast('Notes saved'); } }));
 
     const doc = () => settlementDoc(fresh(b), sym);
     return h('div', { class: 'sh-block sh-settle' + (done ? ' settled' : '') },
-      done ? h('div', { class: 'sh-st-status card-row' }, h('div', null, h('span', { class: 'pill st-settled' }, 'Settled'), s.settledAt ? h('span', { class: 'small muted' }, ` on ${fmtShort(ymd(new Date(s.settledAt)))}`) : null),
-        h('button', { type: 'button', class: 'btn ghost small', id: 'sh-st-reopen', onclick: () => reopen(b) }, 'Reopen'))
+      done ? h('div', { class: 'sh-st-status card-row' }, h('div', null, h('span', { class: 'pill st-settled' }, 'Settled'), s.settledAt ? h('span', { class: 'small muted' }, ` on ${fmtShort(ymd(new Date(s.settledAt)))}`) : null))
         : future && !hasFigures(b) && h('p', { class: 'muted small' }, 'After the show, fill this in with the promoter to see what you’re owed, the merch and each share.'),
       door, merchSec, costSec, totals, pay, notes,
+      // Mark settled (or Reopen) on the box; the sheet's other tools under ⋯ More.
       h('div', { class: 'actions sh-st-actions' },
-        !done && h('button', { type: 'button', class: 'btn primary', id: 'sh-st-settle', onclick: () => markSettled(b) }, '✓ Mark settled'),
-        h('button', { type: 'button', class: 'btn ghost small', id: 'sh-st-print', onclick: () => printDoc(doc()) }, '🖨 Print'),
-        h('button', { type: 'button', class: 'btn ghost small', id: 'sh-st-copy', onclick: () => copyText(settlementText(fresh(b), sym), 'Settlement copied') }, '📋 Copy'),
-        h('button', { type: 'button', class: 'btn ghost small', id: 'sh-st-save', onclick: () => saveDoc(`Settlement – ${bookingTitle(fresh(b))}`, doc()) }, '⬇ Save')));
+        done ? h('button', { type: 'button', class: 'btn ghost', id: 'sh-st-reopen', onclick: () => reopen(b) }, 'Reopen')
+          : h('button', { type: 'button', class: 'btn primary', id: 'sh-st-settle', onclick: () => markSettled(b) }, '✓ Mark settled'),
+        moreButton([
+          { ico: '🖨', label: 'Print', sub: 'The settlement sheet for the promoter and the band', id: 'sh-st-print', onclick: () => printDoc(doc()) },
+          { ico: '⬇', label: 'Save', sub: 'The sheet as a file to keep or send', id: 'sh-st-save', onclick: () => saveDoc(`Settlement – ${bookingTitle(fresh(b))}`, doc()) },
+          { ico: '📋', label: 'Copy text', sub: 'To paste into a message', id: 'sh-st-copy', onclick: () => copyText(settlementText(fresh(b), sym), 'Settlement copied') },
+          ppl.length > 0 && !equal && { ico: '⚖', label: 'Equal shares again', sub: 'Everyone back to a share of 1', id: 'sh-st-equal', onclick: () => { if (setS(b, { shares: {} })) toast('Everyone back to an equal share'); } },
+        ], { name: 'More settlement tools', fk: 'sh-st-more' })));
   },
   tutorial: [
     { title: 'The door', text: 'Type the ticket count, comps and what the promoter handed over. Tourbook works out what the deal pays, takes off the deposit and shows anything still owed.', target: ['#blk-settlement .sh-st-inputs', '#blk-settlement'] },
     { title: 'Merch and costs', text: 'Count each merch item in and out, and add the night’s costs. The show’s budget lines count too.', target: ['#sh-st-merch'] },
     { title: 'Payouts', text: 'The profit split between everyone on the show. Make a share 2 for a double share, or 0 to leave someone out.', target: ['#blk-settlement .sh-pay', '#blk-settlement .sh-st-totals'] },
-    { title: 'Settle up', text: 'Mark settled when it’s done; print, copy or save the sheet for the promoter and the band.', target: ['#blk-settlement .sh-st-actions'] },
+    { title: 'Settle up', text: 'Mark settled when it’s done. Under More: print, save or copy the sheet for the promoter and the band, and put everyone back to an equal share.', target: ['#blk-settlement .sh-st-actions'] },
   ],
 };
 

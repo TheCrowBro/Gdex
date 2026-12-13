@@ -100,7 +100,7 @@ async function logFromCard(page, id, score) {
     await role(page, 'all');
     ok('Everything: the tabs come back, on the Overview, without the times seen', (await page.locator('.ac-tabs [role=tab]').count()) === 3 && (await page.getAttribute('#ac-tab-about', 'aria-selected')) === 'true' && (await page.locator('#ac-seen').count()) === 0);
     titles = await steps(page);
-    ok('Everything: the act’s tour is as it was', titles.join('|') === 'The act|Three parts|Coming up|Members|Songs & setlists|Press kit|QR code|Input list|Stage plot|Riders|Print the tech rider', titles.join(' › '));
+    ok('Everything: the act’s tour is as it was', titles.join('|') === 'The act|Under More|Three parts|Coming up|Members|Songs & setlists|Press kit|QR code|Input list|Stage plot|Riders|Print the tech rider', titles.join(' › '));
     await page.click('.ac-view .back-btn');
     await page.waitForSelector('.ac-card');
     ids = await order(page);

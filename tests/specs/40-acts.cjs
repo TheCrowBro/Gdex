@@ -1,7 +1,7 @@
 // Acts: the empty page, making an act, its links, members, the press kit with its QR code, the input list (presets,
 // renumber, move, add), the stage plot (drag with the mouse, nudge with the keys), the printed tech rider, editing,
 // and deleting an act (its songs and bookings stay, without an act).
-const { open, ok, sleep, go, topSheet, menuRow } = require('../helpers.cjs');
+const { open, ok, sleep, go, topSheet, menuRow, moreTool, moreNames } = require('../helpers.cjs');
 
 // The sample's two acts are in two main genres (item 12), so its list starts in folded groups: open these, as a tap does.
 const openGroups = async (page, ...ids) => { for (const g of ids) { await page.waitForSelector('#ac-grp-' + g); if ((await page.getAttribute('#ac-grp-' + g, 'aria-expanded')) !== 'true') { await page.click('#ac-grp-' + g); await page.waitForSelector(`#ac-grp-${g}[aria-expanded="true"]`); } } };
@@ -87,7 +87,11 @@ const printed = async (page, click) => {
   ok('members are stored on the act, in order', JSON.stringify(a.members) === '["s-maya","s-dee"]', JSON.stringify(a.members));
   const membersText = await page.textContent('#ac-members');
   ok('members show with their role', /Maya Brooks/.test(membersText) && /FOH engineer/.test(membersText));
-  ok('two members with email give Email the band', /maya@example\.com,dee@example\.com/.test(await page.getAttribute('#ac-mailband', 'href')));
+  ok('the head: More beside ✎ Edit, Delete last', (await page.locator('.ac-view .page-head .more-head > *').evaluateAll(els => els.map(e => e.id || e.className).join('|'))).endsWith('|ac-edit') && (await moreNames(page, '.ac-view .page-head')).slice(-1)[0] === 'Delete this act');
+  await page.evaluate(() => { window.__mailto = null; const click = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (/^mailto:/.test(this.href)) { window.__mailto = this.href; return; } return click.call(this); }; });
+  ok('two members with email: Email the band is under More', (await moreNames(page, '.ac-view .page-head'))[0] === 'Email the band');
+  await moreTool(page, 'Email the band', '.ac-view .page-head');
+  ok('…and opens an email to them both', /maya@example\.com,dee@example\.com/.test(await page.evaluate(() => window.__mailto || '')), await page.evaluate(() => window.__mailto));
   await page.click('button[aria-label="Take Dee Okafor out of The Test Pilots"]');
   await sleep(250);
   a = await actNamed(page, 'The Test Pilots');
@@ -130,6 +134,11 @@ const printed = async (page, click) => {
   await page.waitForSelector('.sheet[aria-label="QR code"] .ac-qr-full svg', { timeout: 15000 });
   const big = await page.locator('.ac-qr-full').boundingBox();
   ok('Show it big opens a bigger QR code in a sheet', big.width > (await page.locator('.ac-qr').boundingBox()).width, big.width);
+  await page.keyboard.press('Escape');
+  await sleep(200);
+  await moreTool(page, 'Show QR big', '.ac-view .page-head');
+  await page.waitForSelector('.sheet[aria-label="QR code"] .ac-qr-full svg', { timeout: 15000 });
+  ok('Show QR big under the head’s More opens the same sheet', (await page.locator('.sheet[aria-label="QR code"]').count()) === 1);
   await page.keyboard.press('Escape');
   await sleep(200);
 
@@ -294,8 +303,8 @@ const printed = async (page, click) => {
 
   /* delete an act: its songs and bookings stay, without an act */
   await page.evaluate(() => import('./js/pages/acts.js').then(m => m.openAct('s-owls')));
-  await page.waitForSelector('#ac-delete');
-  await page.click('#ac-delete');
+  await page.waitForSelector('.ac-view .page-head .more-btn');
+  await moreTool(page, 'Delete this act', '.ac-view .page-head');
   await page.waitForSelector('.ac-page');
   await sleep(200);
   const after = await page.evaluate(() => import('./js/store.js').then(s => ({ act: !!s.byId('acts', 's-owls'), songs: s.db.songs.filter(x => x.actId === 's-owls').length, sets: s.db.setlists.filter(x => x.actId === 's-owls').length,
