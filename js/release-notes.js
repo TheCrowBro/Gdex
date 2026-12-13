@@ -5,6 +5,26 @@
 //   { id, date: 'YYYY-MM-DD', bullets: ['…'], more: ['…'] }
 export const NOTES = [
   {
+    id: 2, date: '2026-12-13',
+    bullets: [
+      'New Merch section: keep your stock and sell at shows. Each sale comes off your stock.',
+      'Clothing is counted by size, from S to XXL.',
+      'Producers and managers keep separate merch for each act.',
+      'Audiophiles can add their ticket to a gig, as a photo or a file.',
+      'A simpler top bar: 🔍 to search, and ☰ for the menu.',
+      'Send us feedback from the menu or from Settings.',
+    ],
+    more: [
+      'Presets for things usually sold at shows: T-shirts, hoodies, vinyl, CDs, tote bags, posters and more.',
+      'Sales from a show’s Merch box are added to that show’s settlement.',
+      'A show’s page is tidier: its tools are under ⋯ More, and its boxes sit under short headings.',
+      'Tourbook remembers which boxes you leave open on a show’s page.',
+      'Less-used tools on many pages and boxes are now under ⋯ More.',
+      'Tickets go into your backups and Google Drive with everything else.',
+      'What’s new appears after each update, and stays in the menu and in Settings.',
+    ],
+  },
+  {
     id: 1, date: '2026-12-03',
     bullets: [
       'Every role now starts with a short walkthrough: add your first act, venue and show.',
