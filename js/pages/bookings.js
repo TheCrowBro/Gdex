@@ -98,6 +98,13 @@ function keepOpen(kind, k, on) {
   openMem = { ...savedOpen(), [kind]: [...set] };
   try { localStorage.setItem(OPEN_KEY, JSON.stringify(openMem)); openMemOnly = false; } catch { openMemOnly = true; /* blocked storage: for this visit only */ }
 }
+// Boxes a jump opened (the search, a walkthrough, a start: openBooking's box): open on that booking's page without being
+// remembered, so a search changes nothing kept on the device (spec 46). Closing one forgets it here and is remembered.
+const JUMP = { id: null, boxes: new Set() };
+const jumped = (b, k) => JUMP.id === b.id && JUMP.boxes.has(k);
+const isOpen = (b, k) => openSet(b.kind).has(k) || jumped(b, k);
+// A fold's toggle: remembered, unless it is a jumped box opening (or the event its own drawing fires).
+const toggled = (b, k, open) => { if (open && jumped(b, k)) return; if (!open) JUMP.boxes.delete(k); keepOpen(b.kind, k, open); };
 const FILL = new WeakMap(); // a box (details element) → fills its body now, if it is not filled yet
 let ROOT = null;
 
@@ -160,7 +167,8 @@ export function openBooking(id, { box = '' } = {}) {
   if (!b) { toast('That booking is not here any more.'); return Promise.resolve(false); }
   Object.assign(S, { view: 'booking', id: b.id, day: isoOk(b.date) ? b.date : S.day });
   const folded = !!box && foldedFor(b.kind).some(x => x.id === box);
-  if (box && (folded || blocksFor(b.kind).some(x => x.id === box))) { keepOpen(b.kind, box, true); if (folded) keepOpen(b.kind, 'more', true); }
+  JUMP.id = b.id; JUMP.boxes = new Set();
+  if (box && (folded || blocksFor(b.kind).some(x => x.id === box))) { JUMP.boxes.add(box); if (folded) JUMP.boxes.add('more'); }
   const toBox = () => { const el = box && document.getElementById('blk-' + box), sum = el && el.querySelector('summary'); if (!sum) return; sum.focus({ preventScroll: true }); el.scrollIntoView({ block: 'start' }); };
   const here = () => window.logiPage && window.logiPage() === 'bookings' && ROOT && ROOT.isConnected;
   if (here()) { draw(true); window.scrollTo({ top: 0 }); toBox(); return Promise.resolve(true); }
@@ -676,12 +684,12 @@ function workNote(b) {
 function moreBoxes(b, ctx) {
   const list = foldedFor(b.kind);
   if (!list.length) return null;
-  const set = openSet(b.kind), titles = list.map(x => x.title || x.id);
+  const titles = list.map(x => x.title || x.id);
   const line = titles.length <= 3 ? andList(titles) : `${titles.slice(0, 2).join(', ')} and ${titles.length - 2} more`;
   // The working boxes, for a free Audiophile without the working roles: the fold says so ("30 days free", "🔒 Licence"),
   // and opening it goes through the licence instead of showing them. Its boxes are not drawn, so ctx.open finds none.
   const mark = workMark();
-  const fold = h('details', { class: 'bk-more', id: 'bk-more', open: !mark && set.has('more') },
+  const fold = h('details', { class: 'bk-more', id: 'bk-more', open: !mark && isOpen(b, 'more') },
     h('summary', { 'aria-label': mark ? `More boxes (${list.length}), ${mark.label}` : null },
       h('span', { class: 'blk-ico', 'aria-hidden': 'true' }, '🗃️'),
       h('span', { class: 'blk-text' }, h('span', { class: 'blk-title' }, `More boxes (${list.length})`), h('span', { class: 'blk-sum' }, line)),
@@ -689,7 +697,7 @@ function moreBoxes(b, ctx) {
     h('div', { class: 'bk-more-blocks' }, mark ? null : list.map(blk => blockBox(b, blk, ctx))));
   fold.addEventListener('toggle', () => {
     if (mark && fold.open) { fold.open = false; gateWork(() => { keepOpen(b.kind, 'more', true); draw(); }); return; } // the free days started: drawn open, with its boxes
-    if (!mark) keepOpen(b.kind, 'more', fold.open);
+    if (!mark) toggled(b, 'more', fold.open);
   });
   return fold;
 }
@@ -848,7 +856,6 @@ function timesStrip(b) {
 }
 
 function blockBox(b, blk, ctx) {
-  const set = openSet(b.kind);
   let sum = '';
   try { sum = blk.summary ? blk.summary(b) || '' : ''; } catch (e) { console.warn(`The ${blk.id} box summary failed`, e); }
   const body = h('div', { class: 'blk-body' });
@@ -860,7 +867,7 @@ function blockBox(b, blk, ctx) {
     try { node = blk.render(byId('bookings', b.id) || b, ctx); } catch (e) { console.warn(`The ${blk.id} box failed`, e); node = h('p', { class: 'warn small' }, `This box could not be shown (${(e && e.message) || e}).`); }
     body.replaceChildren(...nodes(node));
   };
-  const det = h('details', { class: 'blk', id: 'blk-' + blk.id, open: set.has(blk.id) },
+  const det = h('details', { class: 'blk', id: 'blk-' + blk.id, open: isOpen(b, blk.id) },
     h('summary', null,
       h('span', { class: 'blk-ico', 'aria-hidden': 'true' }, blk.icon || '•'),
       h('span', { class: 'blk-text' }, h('span', { class: 'blk-title' }, blk.title || blk.id), sum !== '' && h('span', { class: 'blk-sum' }, String(sum)))),
@@ -868,7 +875,7 @@ function blockBox(b, blk, ctx) {
   if (det.open) fill();
   FILL.set(det, () => { if (!filled) fill(); });
   det.addEventListener('toggle', () => {
-    keepOpen(b.kind, blk.id, det.open);
+    toggled(b, blk.id, det.open);
     if (det.open) { if (!filled) fill(); } else { filled = false; body.replaceChildren(); }
   });
   return det;
