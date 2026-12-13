@@ -2,7 +2,7 @@
 // deal) and the past sample show (a counted door), taps and types what a person would, and checks what shows and what
 // is stored. Uses the real booking page when it draws the blocks (pages/bookings.js openBooking); otherwise it draws
 // them the same way in a stand-in section (a <details id="blk-…"> per block, redrawn after every change).
-const { open, ok, sleep, topSheet } = require('../helpers.cjs');
+const { open, ok, sleep, topSheet, moreTool, moreNames } = require('../helpers.cjs');
 
 const INIT = () => {
   window.__copied = null; window.__printed = null;
@@ -104,6 +104,7 @@ const money = (page, n) => page.evaluate(v => import('./js/model.js').then(m => 
   await page.locator('#sh-deal-edit').click();
   let sh = topSheet(page);
   await sh.locator('#f-7-depositDue').waitFor();
+  ok('deal form: while editing, only Cancel and Done', (await sh.locator('.form-actions .btn').allInnerTexts()).map(t => t.trim()).join('|') === 'Cancel|✓ Done', (await sh.locator('.form-actions .btn').allInnerTexts()).join('|'));
   ok('deal form: opens with the deal filled in', (await sh.locator('#f-0-type').inputValue()) === 'versus' && (await sh.locator('#f-3-ticketPrice').inputValue()) === '12');
   await sh.locator('.sheet-help').click();
   await page.waitForSelector('.tour-card h2');
@@ -147,6 +148,14 @@ const money = (page, n) => page.evaluate(v => import('./js/model.js').then(m => 
   ok('running: the summary counts three acts', (await summary(page, 'running')).includes('Our set 21:15–22:00 · 3 acts'), await summary(page, 'running'));
 
   // Edit: our set runs past curfew, an after-midnight slot, an overlap.
+  ok('running: More holds Add slots and Copy text', JSON.stringify(await moreNames(page, '#blk-running')) === JSON.stringify(['Add slots', 'Copy text']));
+  await moreTool(page, 'Add slots', '#blk-running');
+  sh = topSheet(page);
+  await sh.locator('#sh-r-7-time').waitFor();
+  ok('running: + Add slots opens the editor with a new empty slot at the end, the cursor in it', (await sh.locator('.sh-row').count()) === 8 && (await sh.locator('#sh-r-7-act').inputValue()) === '' && await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'sh-r-7-time', null, { timeout: 3000 }).then(() => true, () => false));
+  ok('running editor: while editing, only Cancel and Done', (await sh.locator('.form-actions .btn').allInnerTexts()).map(t => t.trim()).join('|') === 'Cancel|✓ Done', (await sh.locator('.form-actions .btn').allInnerTexts()).join('|'));
+  await sh.getByRole('button', { name: 'Cancel' }).click();
+  await sh.waitFor({ state: 'detached' });
   await page.locator('#sh-ro-edit').click();
   sh = topSheet(page);
   await sh.locator('#sh-r-5-length').waitFor();
@@ -174,7 +183,7 @@ const money = (page, n) => page.evaluate(v => import('./js/model.js').then(m => 
   await page.evaluate(() => import('./js/store.js').then(s => s.patch('bookings', 's-show1', { soundcheck: '19:45' })));
   await sleep(150);
   ok('running: warns when soundcheck is after doors', /Soundcheck \(19:45\) isn’t before doors \(19:30\)/.test((await page.$$eval('#blk-running .warn', w => w.map(x => x.textContent))).join(' ')));
-  await page.locator('#sh-ro-copy').click();
+  await moreTool(page, 'Copy text', '#blk-running');
   await sleep(100);
   const ro = await page.evaluate(() => window.__copied || '');
   ok('running: copies the order as text', ro.includes('21:15–23:15') && ro.includes('The Night Owls (us)'), ro);
@@ -214,11 +223,13 @@ const money = (page, n) => page.evaluate(v => import('./js/model.js').then(m => 
   await sh.locator('[data-key=plus]').fill('1');
   await sh.locator('button[type=submit]').click();
   ok('guests: the edit sheet changes the +1s', await storeHas(page, 's-show1', b => b.guestList.find(g => g.name === 'Sam (photographer)').plus === 1));
-  await page.locator('#sh-g-copy').click();
+  const gNames = await moreNames(page, '#blk-guests'), gIn = (await booking(page, 's-show1')).guestList.some(g => g.in);
+  ok('guests: + Add stays on the box; More holds Print door list, Copy as text and (with anyone ticked in) Untick everyone', (await page.locator('#blk-guests #sh-g-add').count()) === 1 && JSON.stringify(gNames) === JSON.stringify(['Print door list', 'Copy as text', ...(gIn ? ['Untick everyone'] : [])]), JSON.stringify(gNames));
+  await moreTool(page, 'Copy as text', '#blk-guests');
   await sleep(100);
   const gl = await page.evaluate(() => window.__copied || '');
   ok('guests: copies the list as text', gl.includes('Ivy Chen +1 (Agent)') && gl.includes('Rosa Lind +2 (Promoter)') && gl.includes('cap 10'), gl);
-  await page.locator('#sh-g-print').click();
+  await moreTool(page, 'Print door list', '#blk-guests');
   await until(page, () => !!window.__printed && window.__printed.includes('GUEST LIST'));
   const door = await page.evaluate(() => window.__printed || '');
   ok('guests: prints a door list', door.includes('cs-doc') && door.includes('Rosa Lind') && door.includes('☑'), door.slice(0, 200));
@@ -286,7 +297,7 @@ const money = (page, n) => page.evaluate(v => import('./js/model.js').then(m => 
   const r1 = await page.evaluate(() => Promise.all([import('./js/store.js'), import('./js/model.js')]).then(([s, m]) => m.settle(s.byId('bookings', 's-past')).payouts.map(p => m.fmtMoney(p.amount))));
   const amts2 = await page.$$eval('#blk-settlement .sh-pay-amt', a => a.map(x => x.textContent));
   ok('settle: Maya’s double share is twice the others', amts2.join(' ') === r1.join(' ') && r1[0] === '$769.04' && r1[1] === '$384.52', amts2.join(' '));
-  ok('settle: an "equal shares again" button appears', (await page.locator('#sh-st-equal').count()) === 1);
+  ok('settle: "Equal shares again" appears under More, after Print, Save and Copy text', JSON.stringify(await moreNames(page, '#blk-settlement')) === JSON.stringify(['Print', 'Save', 'Copy text', 'Equal shares again']));
   await page.locator('#sh-st-tickets').fill('250');
   await page.locator('#sh-st-tickets').press('Tab');
   ok('settle: a new ticket count is stored', await storeHas(page, 's-past', b => b.settlement.tickets === 250));
@@ -336,11 +347,12 @@ const money = (page, n) => page.evaluate(v => import('./js/model.js').then(m => 
   await page.locator('#sh-st-settle').click();
   ok('settle: Mark settled sets the status, the time and the checklist line', await storeHas(page, 's-past', b => b.status === 'settled' && b.settlement.settledAt > 0 && b.checks && b.checks['show-settled'] === true));
   ok('settle: the closed box says settled', (await summary(page, 'settlement')).includes('· settled'));
-  await page.locator('#sh-st-print').click();
+  ok('settle: once settled the box has Reopen and More', (await page.locator('#blk-settlement .sh-st-actions > .btn').allInnerTexts()).map(t => t.replace(/\s+/g, ' ').trim()).join('|') === 'Reopen|⋯ More');
+  await moreTool(page, 'Print', '#blk-settlement');
   await until(page, () => !!window.__printed && window.__printed.includes('SETTLEMENT'));
   const doc = await page.evaluate(() => window.__printed || '');
   ok('settle: prints the settlement sheet', doc.includes('cs-doc') && doc.includes('Payouts') && doc.includes('Maya Brooks') && doc.includes('Tote bag'), doc.slice(0, 160));
-  await page.locator('#sh-st-copy').click();
+  await moreTool(page, 'Copy text', '#blk-settlement');
   await sleep(100);
   const tx = await page.evaluate(() => window.__copied || '');
   ok('settle: copies the settlement as text', tx.includes('Profit: ' + r2.profit) && tx.includes('Maya Brooks (share 2)'), tx.slice(0, 300));
