@@ -11,7 +11,7 @@ export const TERMS_SHEET = true;
 // first; before that the date stays. A device agrees only through the one-time sheet, which asks only while licences
 // are on (termsDue below), so while every published build has them off the date stays, even after a publish
 // (docs/developers.md, the legal pages).
-export const TERMS_VERSION = '2026-11-15';
+export const TERMS_VERSION = '2026-12-13';
 const KEY = 'tourbook-terms';
 const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); return v && typeof v === 'object' ? v : null; } catch { return null; } };
 let agreedNow = false; // agreed this visit where storage could not keep it
