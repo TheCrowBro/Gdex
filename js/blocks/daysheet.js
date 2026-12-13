@@ -1,6 +1,7 @@
 // The day sheet box on a show, session or rehearsal: the day's times at a glance, the key lines of the sheet, whether
 // the band has it, and the ways to send it. The full sheet (preview, what goes on it, QR code) opens from here.
 import { h } from '../util.js';
+import { moreButton } from '../more-menu.js';
 import { byId } from '../store.js';
 import { daySheetData, daySheetLink, sentState, stateText, missingBits, listWords, emailButton, emailCount, openDaySheet, shareDaySheet, printDaySheet, choices, sameChoices, TIME_LABELS } from '../daysheet.js';
 
@@ -58,17 +59,18 @@ export default {
       h('p', { class: 'ds-state ' + st }, stateText(b, st)),
       h('div', { class: 'ds-blk-actions' },
         h('button', { class: 'btn primary', type: 'button', 'aria-label': 'Open the day sheet', onclick: () => openDaySheet(b.id) }, '📋 Open sheet'),
-        h('button', { class: 'btn ghost', type: 'button', 'aria-label': 'Share the day sheet link', onclick: () => { const u = link(); shareDaySheet(b.id, made, u); } }, '📤 Share link'),
         email,
-        h('button', { class: 'btn ghost', type: 'button', 'aria-label': 'Print the day sheet', onclick: () => { link(); printDaySheet(b.id, made); } }, '🖨 Print')),
-      h('div', { class: 'ds-onit' },
-        h('p', { class: 'small muted' }, 'Never on it: the deal, fees, ticket price, settlement or budget.'),
-        h('button', { class: 'btn ghost small', type: 'button', 'aria-label': 'Choose what goes on the day sheet', onclick: () => openDaySheet(b.id, { parts: true }) }, '☑ What goes on it')));
+        h('button', { class: 'btn ghost', type: 'button', 'aria-label': 'Print the day sheet', onclick: () => { link(); printDaySheet(b.id, made); } }, '🖨 Print'),
+        moreButton([
+          { ico: '📤', label: 'Share link', sub: 'The sheet’s link, to any app', id: 'ds-share', onclick: () => { const u = link(); shareDaySheet(b.id, made, u); } },
+          { ico: '☑', label: 'What goes on it', sub: 'Notes, guest names and the other parts', id: 'ds-parts', onclick: () => openDaySheet(b.id, { parts: true }) },
+        ], { name: 'More day sheet tools', fk: 'ds-more' })),
+      h('p', { class: 'small muted ds-onit' }, 'Never on it: the deal, fees, ticket price, settlement or budget.'));
   },
 
   tutorial: [
     { title: 'Day sheet', text: 'The band’s sheet for the day: times in order, venue, running order, line-up, setlist and notes. Never the money.', target: ['#blk-daysheet'] },
-    { title: 'Send it to the band', text: 'Share the link, email everyone on the booking or print it. Sending ticks “Day sheet sent to the band” on a show’s checklist. Open sheet shows the preview, the QR code and what goes on it.', target: ['#blk-daysheet .ds-blk-actions'] },
-    { title: 'What goes on it', text: 'Booking notes go on unless you leave them off, and guest names only if you add them. Check before you send.', target: ['#blk-daysheet .ds-onit .btn'] },
+    { title: 'Send it to the band', text: 'Email everyone on the booking or print it. Sending ticks “Day sheet sent to the band” on a show’s checklist. Open sheet shows the preview, the QR code and what goes on it.', target: ['#blk-daysheet .ds-blk-actions'] },
+    { title: 'Under More', text: 'Share link sends the sheet’s link to any app. What goes on it: booking notes go on unless you leave them off, and guest names only if you add them. Check before you send.', target: ['#blk-daysheet .ds-blk-actions .more-btn'] },
   ],
 };
