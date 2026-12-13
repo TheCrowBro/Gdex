@@ -125,8 +125,9 @@ Then:
   overwritten by the empty device. When Drive can't be reached, nothing is erased yet: Tourbook says which changes your Drive
   lacks, with Try again (or Sign in again) and Save a backup, and only **Erase anyway** erases them.
 
-What leaves the device: the whole Tourbook database goes to your own Google Drive (and nowhere else), with your Google
-account's address and name kept on the device to show who is signed in and to skip Google's account chooser. The
+What leaves the device: the whole Tourbook database goes to your own Google Drive (and nowhere else), as do an
+Audiophile's tickets (each picture or PDF in a file of its own). Your Google
+account's address and name are kept on the device to show who is signed in and to skip Google's account chooser. The
 sign-in itself (Google's token) is kept on the device for its hour, and removed the first time Tourbook looks for it after
 that (when Tourbook opens, at the latest).
 
@@ -154,6 +155,10 @@ that (when Tourbook opens, at the latest).
   chooser hands its start over as a backup file does.
 - `tourbook-backup-mon.json` … `tourbook-backup-sun.json` (overwritten each week) and `tourbook-backup-YYYY-MM.json` (written when
   that month has none; monthly files beyond the last 12 are deleted). They carry `freeDaysFrom` too.
+- `tourbook-ticket-<id>.json`: one for each of the Audiophile's tickets (`{ app: 'tourbook', id, type, data }`, the
+  picture or PDF in base64; `docs/developers.md`, "Audiophile tickets"). Made once, by the first device that syncs with
+  the file; read by a device that lacks it; deleted at the next sync after the ticket (or its gig) is deleted. Delete
+  Tourbook's copy deletes them with the rest.
 - `tourbook-db-unreadable-YYYY-MM-DD.json`: a shared copy Tourbook could not read, kept as it was when the person chose Put
   this device's copy in its place (`replaceUnreadable()` in `js/sync.js`). Tourbook never reads it again.
 - Two `tourbook-db.json` files (two devices linking at the same moment): the oldest (`orderBy=createdTime`) is the one
@@ -171,9 +176,9 @@ came from a tap); list and read `tourbook-db.json` (and any extra ones); take `f
 earliest to `adoptFreeDaysFrom` (`js/licence-state.js`); `mergeDb(store.db, remote)`; when that differs from this
 device, `store.adopt(merged)` (no new `updatedAt`, no `afterWrite`, the store's gate not asked: Drive keeps flowing in a
 read-only role); when it differs from Drive, or Drive's `freeDaysFrom` is missing or later than the earliest known,
-write. "Differs" compares both after `normalise`, with every list's records, and every act's times seen and log's
-takes, in id order, so two devices that list the same ones in different orders (two changes to one act in the same
-millisecond end that way) do not write each other's copies all day. Then `tourbook-sync-at`, then the daily copy
+write. "Differs" compares both after `normalise`, with every list's records, and every act's times seen, log's
+takes and gig's tickets, in id order, so two devices that list the same ones in different orders (two changes to one act in the same
+millisecond end that way) do not write each other's copies all day. Then the tickets' files (`syncTickets`: nothing asked when no ticket is new, missing or deleted), then `tourbook-sync-at`, then the daily copy
 (`tourbook-backup-cloud` says whether today's is done). A shared copy that is not a Tourbook file (`parseTourbook` marks the error
 `unreadable`) stops the sync with an error and is left alone, but the daily copy is still written, from this device's
 data, and `driveState().unreadable` puts Put this device's copy in its place… in the card.
@@ -191,7 +196,7 @@ one tab is not undone, or synced back, by the next change in another.
 ### The merge
 
 Every record follows its newer copy (`updatedAt`); a tombstone in `db.deleted` later than a record's `updatedAt` removes
-it. An act's `seen` and a take log's `takes` are joined entry by entry: the newer copy wins and gets every entry of the
+it. An act's `seen`, a take log's `takes` and a gig's `tickets` are joined entry by entry: the newer copy wins and gets every entry of the
 older copy whose id it lacks and that has no tombstone; an entry of the newer copy whose tombstone is later than that
 copy's `updatedAt` goes. Merge from a daily copy or a backup file with Also bring back (`mergeIn(data, { revive: true })`)
 stamps the records it holds that were deleted here since now and drops their tombstones here, so they are newer than
@@ -217,7 +222,8 @@ sample gives a stand-in that had a time a newer one as it clears it, so the clea
 
 `tourbook-drive` (`'1'` while linked), `tourbook-drive-file` (the shared copy's id), `tourbook-google-tokens` (`{ value, exp }`),
 `tourbook-google-email` (Google's `login_hint`), `tourbook-drive-who` ("Name · address"), `tourbook-sync-at` (last good sync),
-`tourbook-backup-cloud` (`{ day, month, at, name }` of the last daily copy). Nothing about Drive is in the database.
+`tourbook-backup-cloud` (`{ day, month, at, name }` of the last daily copy), `tourbook-drive-tickets` (the ids of the
+tickets this device knows are in Drive). Nothing about Drive is in the database.
 
 ### Where Google is contacted
 

@@ -1,5 +1,6 @@
-// The IndexedDB database `tourbook` version 1, store `kv`: the linked file's handle (`fileHandle`, js/backup.js) and the
-// second copy of the free days (`licence-days`, js/licence-state.js). Whoever raises the version changes it here only.
+// The IndexedDB database `tourbook` version 1, store `kv`: the linked file's handle (`fileHandle`, js/backup.js), the
+// second copy of the free days (`licence-days`, js/licence-state.js) and the Audiophile's tickets' files (`ticket:<id>`,
+// js/tickets.js). Whoever raises the version changes it here only.
 // Every call rejects where IndexedDB is missing or blocked (a private window, blocked site data): callers catch.
 
 /* ---- from Gdex (decisions §19; js/from-gdex.js copies localStorage, and says how to drop both) ---- */

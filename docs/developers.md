@@ -75,7 +75,8 @@ Set `ELECTRON_SKIP_BINARY_DOWNLOAD=1` before `npm ci` unless you need the deskto
 | `js/start.js` | The start: every role's first steps (an act, a place, then a booking, in the role's words), taken straight after it is picked on a device with nothing in it ("The start" below). |
 | `js/search.js`, `js/search-dates.js` | The search: the box at the top of every page (in the section menu's bar), the `/` key and the results it opens over the page; the dates it reads. |
 | `js/licence-state.js`, `js/licence.js`, `js/licence-web.js`, `js/licence-note.js`, `js/terms.js`, `js/licence-config.js`, `js/licence-keys.js`, `js/tax.js`, `css/licence.css` | The licence (below): the state every module asks, its sheets, panel and bar, the website's talk with the licence server, the sign-in's signature check, the one-time terms sheet, the owner's switch, the public keys (generated), the price with tax. |
-| `js/drive.js`, `js/sync.js`, `js/cloud-config.js`, `js/kv.js` | Google Drive (below): Google's sign-in and the Drive files, keeping this device and Drive the same, the owner's Google client id; the IndexedDB store both the backup file and the licence use. |
+| `js/drive.js`, `js/sync.js`, `js/cloud-config.js`, `js/kv.js` | Google Drive (below): Google's sign-in and the Drive files, keeping this device and Drive the same, the owner's Google client id; the IndexedDB store the backup file, the licence and the tickets use. |
+| `js/tickets.js`, `js/ticket-view.js`, `js/blocks/tickets.js`, `css/tickets.css` | The Audiophile's tickets ("Audiophile tickets" below): their files in IndexedDB, the full-screen viewer, the Tickets box on a gig. |
 | `cloudflare/` | The licence server: `worker.mjs` (the Worker at tourbook.crowmade.app that also serves the site), `wrangler.jsonc`, its own `package.json` for Wrangler and Miniflare. `docs/licence-server.md`. |
 | `desktop/` | The desktop app (Electron, CommonJS `.cjs`): `main.cjs`, `preload.cjs` (the bridge), `licence.cjs`, `licence-codes.cjs` (the code format, shared with the Worker and the generator), `licence-keys.json`, `licence-on.json` (the desktop's switch), `updater.cjs`. `docs/desktop.md`. |
 | `docs/` | This file; `go-live.md` (the owner's list, in order), `licence-server.md`, `desktop.md`, `drive.md`. |
@@ -161,7 +162,8 @@ venue`, "e.g. The Lantern Rooms").
 | `menuSections(r)`, `offMenu(r)`, `startSection(r)` | The menu (always ending with Settings), the bonus tracks, where a fresh start opens. |
 | `sectionName(id, fallback)`, `actWord()` | The role's name for a section (menu, page heading, tour); one act in its words (artist, band, act): on Acts' add buttons (`#ac-new`, `#ac-new-empty`), the act form's titles and Add (`New band`, `Add band`, `Edit band`), the booking form's act box. |
 | `cardAudience()` | Who the person shows their contact card to, in the role's words ("promoters, venues and fans at the merch desk"): My card's lead line, its empty state and its walkthrough. |
-| `blockShown(id)`, `blockFolded(id)`, `MONEY_BLOCKS` | A booking box shown, under More boxes, or (a money box for a role without money) neither. `blocksFor(kind)` already leaves the others out. |
+| `blockShown(id)`, `blockFolded(id)`, `MONEY_BLOCKS` | A booking box shown, under More boxes, or (a money box for a role without money) neither. `blocksFor(kind)` already leaves the others out. The Tickets box (`'tickets'`) is shown only when `ticketsShown()`, and never folded. |
+| `ticketsShown()` | A gig's page has the Tickets box: a role with `tickets: true`, only the Audiophile's (the owner's list of 27 November, item 3; "Audiophile tickets" below). |
 | `moneyShown()`, `newKind()`, `kindOrder()`, `kindHelp(kind)` | Money on or off; the kinds of booking in the role's order and words. |
 | `gearByBand()` | Backline in a fold per act, with what you put in (item 17): true for a producer, a manager and Jack of Trades (the roles that invest in the acts they work with; Backline is on the producer's and the manager's menus, right after their acts). Kept in a list of its own in `js/roles.js`, so the roles' lines are not touched. |
 | `pageOpt(page, key, fallback)` | A page's default for the role: `bookings.open`, `bookings.score`, `bookings.noActs`, `bookings.ask`, `acts.order`, `acts.seen`, `acts.tabs`, `acts.empty`, `acts.sampleWork`, `people.group`, `songs.view`, `tools.tool`, `money.earned`, `venues.first` (`'studio'`, the producer's: the empty Venues page's button is "Add a studio", and opens the form as a studio, "Add studio"). A default applies only while the person has not chosen otherwise. |
@@ -207,7 +209,7 @@ roles' free days started, which a backup file carries beside the database once l
 | `tourbook-licence` | The website's licence (`js/licence-state.js`, `js/licence-web.js`): `{ on?, statusAt?, first?, seen?, token?, licence?, via?, checked?, tried?, cancelled?, expired? }`. Its second copy of the free days is IndexedDB `tourbook` / `kv` / `licence-days` (`{ first, seen }`), which Erase does not touch either. | **kept** |
 | `tourbook-terms` | The terms agreed at the first working use: `{ v: TERMS_VERSION, at }` (`js/terms.js`). | **kept** |
 | `tourbook-licence-cache` | The desktop app only: the bridge's last licence state, to draw the menu before the bridge answers. | cleared |
-| `tourbook-drive`, `tourbook-drive-file`, `tourbook-google-tokens`, `tourbook-google-email`, `tourbook-drive-who`, `tourbook-sync-at`, `tourbook-backup-cloud` | Google Drive (`js/drive.js`, `js/sync.js`): linked, the file id of `tourbook-db.json`, the hour's token (`drive.appdata` only), the account's address (Google's `login_hint` only), "Name · address" for Signed in as, the last good sync, the last daily copy. | cleared, after Drive is disconnected |
+| `tourbook-drive`, `tourbook-drive-file`, `tourbook-google-tokens`, `tourbook-google-email`, `tourbook-drive-who`, `tourbook-sync-at`, `tourbook-backup-cloud`, `tourbook-drive-tickets` | Google Drive (`js/drive.js`, `js/sync.js`): linked, the file id of `tourbook-db.json`, the hour's token (`drive.appdata` only), the account's address (Google's `login_hint` only), "Name · address" for Signed in as, the last good sync, the last daily copy, the ids of the tickets this device knows are in Drive. | cleared, after Drive is disconnected |
 
 `tourbook-tour`, `tourbook-role-nudged`, `tourbook-settings-open` and `tourbook-settings-left` (Settings' open sections, and
 when Settings was left: "Settings' sections" below), `tourbook-tool-pick` and the like are cleared too.
@@ -359,6 +361,7 @@ import { db, update, upsert, patch, remove, byId, subscribe } from '../store.js'
   quote, invoice,                                  // documents, owned by js/money.js; each with its currency, code, country
   daySheet: { sentAt, sig },                       // when the day sheet was last sent, and a fingerprint of it (daysheet)
   went,                                            // 'no' = "Didn’t go" (shows); the key is absent otherwise: test b.went === 'no'
+  tickets: [{ id, name, type, size, at }],         // the Audiophile's tickets (js/tickets.js); the files are in IndexedDB
   notes, createdAt, updatedAt }
 ```
 `went` is the No to "Did you see them?" (`model.markWent`). A Yes is never stored on the booking: it is the act's
@@ -693,6 +696,7 @@ export default {
 | `budget` (65) | money | all | Our costs: travel, hotel, van, per diems, hire. |
 | `money` (70) | money | show, session, other | Quote and invoice for the booking: lines, tax, numbering, payments, client link. |
 | `notes` (95) | bookings | all | Free notes. |
+| `tickets` (5) | tickets | show | The Audiophile's own tickets to the gig: Take a photo, Add a file (a picture or a PDF), thumbnails, full screen, delete. Only for a role with `ticketsShown()`. |
 
 ## Shared API between features
 
@@ -1624,6 +1628,39 @@ browser kept, a reload either side of 3 minutes, a list with no time, `openSetti
 (drawn open from its first draw), in the background mid-task (typing an IBAN, a sheet up), the view after closing in
 place at 360 × 640 (with and without a focus inside), and Erase.
 
+### Audiophile tickets (`js/tickets.js`, `js/ticket-view.js`, `js/blocks/tickets.js`, `css/tickets.css`)
+
+The owner's list of 27 November, item 3: "Audiophiles can upload their ticket to the show they're seeing within the
+booking", in backups and Google Drive too. Only the Audiophile has it (`tickets: true` in `js/roles.js`, read with
+`ticketsShown()`); every other role, Jack of Trades included, never sees the box, not even under More boxes, and its
+data (a ticket brought in by a backup) is left as it is.
+
+* **The box** (`tickets`, order 5, shows only): "No ticket yet", "1 ticket", "2 tickets" while closed. Open: thumbnails
+  (`button.tk-thumb`, a picture or a PDF tile, with the name; `data-fk` so the focus finds it after a redraw), a 🗑 on each
+  (`.tk-del`, after a confirm), then **📷 Take a photo** (`#tk-photo-btn`: a hidden `input#tk-photo`, `accept="image/*"`,
+  `capture="environment"`) and **🖼️ Add a file** (`#tk-file-btn`: `input#tk-file`, pictures and PDFs, several at once),
+  and a line on where tickets are kept. A tap on a ticket opens the viewer (`openTicket(t)`): a sheet titled Ticket,
+  filling the screen, the name under the title; a picture fitted to the screen (pinch-zoom on a phone, **Zoom in** /
+  **Fit to screen**); a PDF has **Open the PDF** (the browser's own viewer, in a new tab: Tourbook's CSP shows no PDF
+  inside the page) and **Save a copy**. Escape and ✕ close it and give the focus back to the ticket.
+* **Storage.** The booking keeps `tickets: [{ id, name, type, size, at }]`; the file is in IndexedDB (`js/kv.js`, store
+  `kv`) under `ticket:<id>` as `{ type, bytes (ArrayBuffer), at }`. A picture is made smaller (at most 1600 px on its
+  long side, a JPEG of at most 450 KB, smaller still when it has to be; a see-through one on white); a PDF is kept as it
+  is, up to 3 MB, and must start `%PDF-`. At most 6 on a gig, 30 and 15 MB in all (`LIMITS`); each refusal says why in a
+  toast. A ticket's file goes when its ticket leaves the database, however it went (deleted, its gig deleted, a sync, a
+  backup brought back, Erase): `js/tickets.js` watches the store; once a visit, a file no ticket lists and older than a
+  minute is removed.
+* **Deleting.** `deleteTicket(bookingId, id)` writes a tombstone (`db.deleted[id]`); deleting a gig (`store.remove`)
+  tombstones each of its tickets. Google Drive's merge joins a gig's `tickets` entry by entry, as an act's times seen
+  (`store.mergeDb`), so a ticket added on each of two devices stays and a deleted one stays deleted. **Duplicate**
+  (`copyOf`) leaves `tickets` behind: a copy never shares a ticket, or its file, with the original.
+* **Backup files** carry the files after the database's keys (and `freeDaysFrom`): `ticketFiles: { id: { type, data } }`
+  (base64), only when there are any; `normalise` drops the key, so it never enters the database. Bringing a file back
+  (Merge or Replace) puts back the files of the tickets then in the database; one no ticket lists is left out. A backup
+  saved by hand or locked reads the files afresh; the copy kept in a file keeps the ones it has read (a Map by ticket id,
+  the ids gone dropped), so an edit does not read every picture again (`ticketReads()` counts the reads, for 57). A daily
+  copy in Google Drive carries only the list; the files come from the tickets' own files there.
+
 ## The licence (`js/licence-state.js`, `js/licence.js`, `js/licence-web.js`; decisions §9)
 
 The Audiophile is free for good, for personal use: the terms say it is not for work, which needs a working role (decisions
@@ -1752,6 +1789,11 @@ contract is in `docs/licence-server.md` (for the developer).
   ("Backup files carry the free days", under "The licence").
 * Drive's state goes to `onDriveChange(fn)` listeners only (`js/backup.js`: the ☁ button and the panels), never
   through the store's redraw, so a sync never redraws the page or moves the focus.
+* **Tickets** (the Audiophile's, "Audiophile tickets" below): one file each beside the shared copy,
+  `tourbook-ticket-<id>.json` (`{ app: 'tourbook', id, type, data }`, the file in base64), made once by a device that has
+  the file, read by one that lacks it, deleted once the ticket has a tombstone (`syncTickets` in `js/sync.js`, after the
+  shared copy). `tourbook-drive-tickets` keeps the ids this device knows are in Drive, so a sync with nothing new asks
+  Drive nothing more about them. The shared copy and the daily copies carry only the list on the booking.
 * Erase this device first syncs from the tap (`driveBehind()` in `js/backup.js`: `syncNow({ ask: true })`, so a sign-in
   opens when Google's hour is up). When Drive still lacks a change made here (not synced, and `db.updatedAt` after
   `tourbook-sync-at`), nothing is erased: the section says so with Try again or Sign in again and Save a backup, and the
@@ -1937,7 +1979,9 @@ backline, take, comp, stems, split sheet.
   `46-search`, `47-genres` (main genres: the model's table and the list in groups), `48-song-folds` (a song's album
   and the songs list in folds), `49-my-card`, `50-backline`, `50-sample-qr` (an act's sample work: the model's
   reading of the link, the form, the card's code, Show big, Share link, every role, 320 px), `51-band-gear` (each
-  band's gear in a fold, with your investment: the model's sums, the form, the folds, every role, 320 px), `55-venues`,
+  band's gear in a fold, with your investment: the model's sums, the form, the folds, every role, 320 px), `57-tickets`
+  (the Audiophile's tickets: the box, a photo made smaller, a PDF, the limits, the viewer, delete, duplicate and delete a
+  gig, backups and the copy kept in a file, Erase, the merge, Google Drive's files, no other role), `55-venues`,
   `56-rules`, `60-tools`, `62-roles-pages`, `65-insurance`, `70-settings`, `71-settings-folds` (Settings' sections closed
   again after 3 minutes away); the licence's `75-licence-off`,
   `76-licence-roles`, `77-licence-web`, `78-licence-desktop-ui`, `79-licence-e2e` (the real Worker under the real page,
@@ -1976,6 +2020,7 @@ need a change there, describe it in your report instead.
 | licence | `js/licence-state.js`, `js/licence.js`, `js/licence-web.js`, `js/licence-note.js`, `js/terms.js`, `css/licence.css`, and the licence's lines in the pages it gates (the free days in `js/backup.js`'s files and chooser among them); `tests/specs/75`–`79`, `93`. Nobody but the owner's publish changes `js/licence-config.js` or `desktop/licence-on.json`. |
 | server | `cloudflare/*`, `tools/stage-site.mjs`, `tools/build-generator.mjs`, `tools/licence-generator*.html`, `docs/licence-server.md`, `docs/go-live.md`, `.github/workflows/publish.yml`, `terms.html`, `privacy.html`; `tests/specs/80`–`83` |
 | desktop | `desktop/*`, `.github/workflows/desktop.yml` and the tests workflow's `desktop` job, `package.json`, `package-lock.json`, `js/version.js`, `js/update.js`, `js/install.js`, `js/daysheet-page.js`, `download.html`, `docs/desktop.md`, `tests/desktop.mjs`; `tests/specs/85`, `86` |
+| tickets | `js/tickets.js`, `js/ticket-view.js`, `js/blocks/tickets.js`, `css/tickets.css`, and the tickets' lines in `js/backup.js`, `js/sync.js` and `js/drive.js`; `tests/specs/57-tickets.cjs` |
 | drive | `js/drive.js`, `js/sync.js`, `js/cloud-config.js`, the Drive parts of `js/backup.js` and `css/settings.css` (`.se-bk-drive*`, `.se-bk-connect*`, `.se-bk-copy*`), `store.mergeDb`, `docs/drive.md`; `tests/specs/90`–`92` |
 
 A feature may add new files of its own under `js/` (named after the feature) if it needs them.

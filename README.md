@@ -43,7 +43,7 @@ on the calendar, the first track on every menu:
 | 🥁 Band | Bookings · Songs · Backline · Tools · Bands · Money · People · Venues | A show opens with the running order and setlist; Songs opens on your setlists. |
 | 🎤 Solo artist | Bookings · Songs · Money · My act · Venues · People · Tools | A show opens with the deal and setlist; private gigs (weddings, parties) are shows too. |
 | 🔭 Scout | Shows · Acts · People · Venues | Acts sorted by your latest score; after a show Tourbook asks if you saw them and takes your score; no fees or settlements. |
-| 🎧 Audiophile | Gigs · Bands · Venues · Tools | Bands you've seen, most recent first; after a gig Tourbook asks if you saw them and takes your score; Tools opens on the sound meter; no fees. Free, for personal use, not for work. |
+| 🎧 Audiophile | Gigs · Bands · Venues · Tools | Bands you've seen, most recent first; after a gig Tourbook asks if you saw them and takes your score; Tools opens on the sound meter; no fees. A gig keeps your tickets: take a photo of a paper ticket or add the e-ticket (a picture or a PDF), and show it full screen at the door. Free, for personal use, not for work. |
 
 **Every role starts with its first booking.** The first time Tourbook opens on a phone or computer with nothing in it
 yet, it walks you through three things for the role you pick, each with its own form, then a short tour of the app:
@@ -220,11 +220,12 @@ and quotes. Every word must match, in any order; capitals and accents don't matt
   words what leaves your device and when.
 - **Google Drive** (☁ → Backups → Connect Google Drive…) keeps every phone and computer you connect the same, with a
   dated copy for each of the last 7 days and each of the last 12 months, in your own Drive, in a hidden Tourbook
-  folder that only Tourbook can open. It is free, whatever your role. Nothing goes to a Tourbook server.
+  folder that only Tourbook can open. An Audiophile's tickets go there too, one file each. It is free, whatever your
+  role. Nothing goes to a Tourbook server.
 - **The licence**, once it is switched on, is all that Tourbook's own server (tourbook.crowmade.app) ever hears about, and
   only once you use a working role, or once a backup file or Google Drive brings in free days started on another
   device: an Audiophile who does neither sends it nothing.
-- **Save a backup now and then:** tap ☁ at the top → **Save a backup**. Keep the file somewhere safe. To move to a new
+- **Save a backup now and then:** tap ☁ at the top → **Save a backup** (an Audiophile's tickets go in it). Keep the file somewhere safe. To move to a new
   phone or computer, open Tourbook there and import the file. In Chrome or Edge on a computer, Tourbook can also
   keep a copy in a file in your Dropbox, Google Drive, OneDrive or iCloud Drive folder.
 - **Links you send** (a day sheet, an invoice) carry the document inside the link itself, so no server sees them. Send
