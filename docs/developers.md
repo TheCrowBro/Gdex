@@ -1378,6 +1378,30 @@ they put in. Everything lives in one block of `pages/backline.js` ("by band").
   venue: once the page is drawn again, a focus left nowhere goes to the page's `[data-view-head]` (a show's title) or
   to `#page`.
 
+### More (`js/more-menu.js`, `css/more.css`)
+
+A page's less-used tools sit in a small menu under one ghost button, **⋯ More**, beside the page's main button, so a page
+head reads *title · More · main button*. `moreButton(items, { name, fk })` returns the button (or `null` when no item is
+shown); `closeMore(focus)` closes whichever menu is open (the ☰ menu and the search call it through
+`window.tourbookMore`). An item is `{ ico, label, sub, onclick, id, show }`: `label` is its bold name and the whole of
+its accessible name (`aria-labelledby`), `sub` a muted one-line description (`aria-describedby`), `id` goes on the row
+(for specs), and an item with `show: false` (or a falsy item) is left out. `name` is the button's `aria-label` and the
+menu's ("More calendar tools"); `fk` is the button's `data-fk`, so a sheet opened by a tool gives the focus back to the
+button drawn again after a redraw.
+
+* The menu (`div.more-menu[role=menu]`, rows `button.more-item[role=menuitem]` at least 52 px tall) is a card under the
+  button, right-aligned with it, above it when there is no room below, never off a narrow screen.
+* Choosing a row closes the menu and puts the focus on More, then runs the tool. A tap elsewhere, More again, a real
+  scroll (only if the page moved since it opened), a resize, Escape, Tab, a page change, a redraw (its button gone) and
+  a sheet, a walkthrough or the ☰ menu opening close it.
+* Enter or ↓ on More opens it on its first row; ↑ ↓ Home End move (wrapping); every key inside is the menu's, so ← →
+  never turn the section menu under it.
+* Where it is used: the Bookings calendar (`More calendar tools`: 📆 Export calendar), Backline on Items with at least one
+  item (`More backline tools`: 🖨 Inventory, ⤓ CSV), People while anyone is shown (`More people tools`: ⤓ Save everyone
+  as contacts, or Save these N / this one). Walkthrough steps for these tools say "Under More" and light the button.
+* Specs: `moreTool(page, name, scope = '#page')` (`tests/helpers.cjs`) scrolls More into view, waits 300 ms, opens it
+  and clicks the row with that name; `moreNames(page, scope)` lists the rows' names. `94-more-menu` checks the rest.
+
 ### The search (`js/search.js`, `js/search-dates.js`)
 
 The box is at the top of every page, in every role: `div#srch-bar[role=search]` is the first child of the section

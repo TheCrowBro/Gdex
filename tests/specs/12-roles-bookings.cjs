@@ -328,7 +328,7 @@ const closedLine = t => (t.length <= 3 ? (t.length < 2 ? t.join('') : `${t.slice
   await sheetNamed(page, 'Booking status').waitFor();
   ok('Everything: Paid / settled is offered, and Cancelled keeps its words', (await page.locator('.bk-status-opt[data-status="settled"]').count()) === 1 && (await page.locator('.bk-status-opt[data-status="cancelled"] .muted').innerText()) === 'Off. Stays in your records, out of clashes and money.');
   await page.keyboard.press('Escape'); await sleep(150);
-  for (const [r, export_] of [['scout', 'Saves your upcoming bookings as a calendar file for Apple, Google or Outlook Calendar.'], ['all', 'Saves your upcoming bookings as a calendar file for Apple, Google or Outlook Calendar, or to send to the band. No fees or deals go in it.']]) {
+  for (const [r, export_] of [['scout', 'Under More: saves your upcoming bookings as a calendar file for Apple, Google or Outlook Calendar.'], ['all', 'Under More: saves your upcoming bookings as a calendar file for Apple, Google or Outlook Calendar, or to send to the band. No fees or deals go in it.']]) {
     await setRole(page, r);
     await toMonth(page);
     ok(`${r}: the month walkthrough’s Export calendar step`, (await stepText(page, 'Export calendar')) === export_, await stepText(page, 'Export calendar'));
