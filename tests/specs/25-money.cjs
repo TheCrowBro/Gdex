@@ -2,7 +2,7 @@
 // tick), a quote turned into an invoice, a session's invoice from its hours, the client's link and page, costs that
 // change the settlement, and the Money page with its CSV exports. The blocks are drawn on their own (not through the
 // booking page) so this spec does not depend on the Bookings feature.
-const { open, ok, sleep, go, topSheet } = require('../helpers.cjs');
+const { open, ok, sleep, go, topSheet, moreTool, moreNames } = require('../helpers.cjs');
 const fs = require('fs');
 
 // Draws a block (or a settings panel) into a box of its own under the page, again after every change.
@@ -84,6 +84,8 @@ async function submitTop(page) { await topSheet(page).locator('button[type=submi
   /* ---------------- a show's invoice from the booking ---------------- */
   await mount(page, 'money', 's-show1');
   ok('a show with no invoice offers to make one', await page.locator('#mn-make-invoice').isVisible());
+  ok('with nothing yet the closed box says “No quote yet”', (await summary(page)) === 'No quote yet', await summary(page));
+  ok('model words: no quote, quote sent, invoice unpaid, paid', await page.evaluate(() => import('./js/model.js').then(m => [m.quoteInvoiceState({}), m.quoteInvoiceState({ quote: { status: 'sent', number: 'Q1' } }), m.quoteInvoiceState({ invoice: { status: 'sent', number: 7 } }), m.quoteInvoiceState({ invoice: { status: 'sent', number: 7 } }, true)].join('|'))) === 'No quote yet|Quote sent|Invoice #7 unpaid|Paid');
   const preview = await page.locator('.mn-suggest').innerText();
   ok('the suggestion is the performance fee and the deposit', /Performance: The Night Owls at The Lantern Rooms/.test(preview) && /\$250/.test(preview) && /Deposit received/.test(preview), preview);
   await page.click('#mn-make-invoice');
@@ -100,6 +102,9 @@ async function submitTop(page) { await topSheet(page).locator('button[type=submi
   ok('totals with tax', tot.net === 250 && tot.tax === 50 && tot.total === 300 && tot.paid === 100 && tot.due === 200, JSON.stringify(tot));
   const stats = await page.locator('.mn-doc-stats').innerText();
   ok('the box shows total, paid and due', /\$300/.test(stats) && /\$100/.test(stats) && /\$200/.test(stats), stats.replace(/\n/g, ' '));
+  const acts = await page.locator('#blk-money .mn-doc-actions').evaluate(el => [...el.children].map(c => c.textContent.trim()));
+  ok('the box keeps Edit, the next step, Print and Email, then More', acts[0] === '✏️ Edit' && acts.includes('✓ Mark as sent') && acts.includes('🖨 Print') && acts.some(t => /Email the client/.test(t)) && /More$/.test(acts[acts.length - 1]) && !(await page.locator('#blk-money .mn-send, #mn-link-invoice, #mn-preview-invoice').count()), JSON.stringify(acts));
+  ok('More holds Preview, Copy text, Client link and Save as web page', JSON.stringify(await moreNames(page, '#blk-money')) === JSON.stringify(['Preview', 'Copy text', 'Client link', 'Save as web page']));
   ok('summary of a draft', /Invoice GIG-0007 · draft · \$300/.test(await summary(page)), await summary(page));
 
   await page.click('#mn-sent-invoice');
@@ -164,7 +169,7 @@ async function submitTop(page) { await topSheet(page).locator('button[type=submi
   ok('Email the client is addressed to the contact with the link', mail.startsWith('mailto:rosa@example.com?') && /invoice\.html%23/.test(mail) && /GIG-0007/.test(decodeURIComponent(mail)), mail.slice(0, 120));
 
   /* ---------------- the client's link and page ---------------- */
-  await page.click('#mn-link-invoice');
+  await moreTool(page, 'Client link', '#blk-money');
   await page.waitForSelector('#mn-link-text');
   const url = await page.inputValue('#mn-link-text');
   ok('the link points at invoice.html with the document after #', /\/invoice\.html#1\./.test(url) || /\/invoice\.html#0\./.test(url), url.slice(0, 80));

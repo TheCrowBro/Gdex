@@ -4,7 +4,8 @@
 // send it (the client's link, email, print, a web page, text). The documents live in js/money.js.
 import { h, toast, ymd } from '../util.js';
 import { byId, redraw } from '../store.js';
-import { fmtMoney } from '../model.js';
+import { fmtMoney, quoteInvoiceState } from '../model.js';
+import { moreButton } from '../more-menu.js';
 import { dateText } from '../money-doc.js';
 import { docCur, docMoney, mine, sameCur } from '../money-currency.js';
 import {
@@ -74,15 +75,17 @@ function docView(b, kind, doc) {
     isInv && doc.payments.length > 0 && h('div', { class: 'mn-payments' }, h('h4', null, 'Payments'),
       ...doc.payments.map(p => h('div', { class: 'card-row mn-payment' }, h('div', null, h('strong', null, money(p.amount)), h('div', { class: 'muted small' }, [p.date && dateText(p.date), p.method].filter(Boolean).join(' · '))),
         h('button', { class: 'icon-btn', type: 'button', 'aria-label': `Remove the payment of ${money(p.amount)}${p.date ? ' on ' + dateText(p.date) : ''}`, onclick: () => removePayment(b.id, p.id) }, '✕')))),
+    // Edit, the next step, Print and Email on the box; the other ways to send it under ⋯ More.
     h('div', { class: 'actions mn-doc-actions' },
-      h('button', { class: 'btn ghost small', type: 'button', id: `mn-edit-${kind}`, onclick: () => openEditor(b.id, kind) }, '✏️ Edit'), ...next),
-    h('div', { class: 'mn-send' },
-      h('button', { class: 'btn ghost small', type: 'button', id: `mn-link-${kind}`, onclick: () => openShareSheet(b.id, kind) }, '🔗 Client link'),
-      mail,
-      h('button', { class: 'btn ghost small', type: 'button', id: `mn-preview-${kind}`, onclick: () => previewDoc(b.id, kind) }, '👁 Preview'),
+      h('button', { class: 'btn ghost small', type: 'button', id: `mn-edit-${kind}`, onclick: () => openEditor(b.id, kind) }, '✏️ Edit'), ...next,
       h('button', { class: 'btn ghost small', type: 'button', id: `mn-print-${kind}`, onclick: () => printDoc(b.id, kind) }, '🖨 Print'),
-      h('button', { class: 'btn ghost small', type: 'button', id: `mn-web-${kind}`, 'aria-label': 'Save as a web page', title: 'Save as a web page (to attach to an email)', onclick: () => saveWebPage(b.id, kind) }, '💾 Web page'),
-      h('button', { class: 'btn ghost small', type: 'button', id: `mn-copy-${kind}`, onclick: () => copyText(b.id, kind) }, '📋 Copy text')),
+      mail,
+      moreButton([
+        { ico: '👁', label: 'Preview', sub: `The ${K.label.toLowerCase()} as the client sees it`, id: `mn-preview-${kind}`, onclick: () => previewDoc(b.id, kind) },
+        { ico: '📋', label: 'Copy text', sub: 'To paste into a message', id: `mn-copy-${kind}`, onclick: () => copyText(b.id, kind) },
+        { ico: '🔗', label: 'Client link', sub: isInv ? 'A page with Pay buttons, on any phone' : 'A page the client opens on any phone', id: `mn-link-${kind}`, onclick: () => openShareSheet(b.id, kind) },
+        { ico: '💾', label: 'Save as web page', sub: 'A file to attach to an email', id: `mn-web-${kind}`, onclick: () => saveWebPage(b.id, kind) },
+      ], { name: `More ${K.label.toLowerCase()} tools`, fk: `mn-more-${kind}` })),
     !email && h('p', { class: 'small muted' }, `Add the contact’s email and “${isInv && isOverdue(b) ? 'Send a reminder' : 'Email the client'}” is addressed for you.`));
 }
 
@@ -99,7 +102,7 @@ export default {
       return `Invoice ${inv.number} · ${money(t.due)} ${isOverdue(b) ? 'overdue' : 'due'}`;
     }
     if (q) { const t = docTotals(q), money = n => docMoney(n, q); return `Quote ${statusLabel('quote', q.status).toLowerCase()}${t.total ? ' · ' + money(t.total) : ''}`; }
-    return '';
+    return quoteInvoiceState(b); // "No quote yet"
   },
   render(b) {
     b = byId('bookings', b.id) || b;
@@ -119,6 +122,6 @@ export default {
     { title: 'Quote & invoice', text: 'One quote and one invoice per booking, started from its fee or a session’s studio time and players.', target: ['#blk-money'] },
     { title: 'Quote or invoice', text: 'Switch between the two. A quote becomes the invoice in one tap once it is accepted.', target: ['.mn-tabs'] },
     { title: 'Next step', text: 'Edit the lines, mark it as sent, and record payments as they arrive. Paid in full ticks the checklist for you.', target: ['.mn-doc-actions', '.mn-make'] },
-    { title: 'Send it', text: 'A link with Pay buttons that the client opens on any phone, an email, a printout or a web page to attach.', target: ['.mn-send'] },
+    { title: 'Send it', text: 'Print it or email the client from here. Under More: the client’s link with Pay buttons, a preview, the text to copy and a web page to attach.', target: ['#blk-money .mn-doc-actions .more-btn', '.mn-make'] },
   ],
 };

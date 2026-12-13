@@ -11,7 +11,7 @@
 // currency picked on a new device wipe the billing settings of another. Other devices: de-DE (a fresh device's tour and
 // a merge), nb-NO and da-DK ('kr'), en-US, en-AU, en-CA (a Canadian invoicing in US dollars), and in the licence leg a
 // role read-only.
-const { ok, sleep, go, topSheet, BASE, licenceLeg } = require('../helpers.cjs');
+const { ok, sleep, go, topSheet, BASE, licenceLeg, moreTool } = require('../helpers.cjs');
 const { chromium } = require('playwright');
 const LIVE = process.env.TOURBOOK_LICENCE === 'on';
 
@@ -170,7 +170,7 @@ async function searchMoney(page, q) {
   ok('its bank QR is the European one with the amount in euros', pay.qr.kind === 'epc' && pay.qr.text.split('\n')[7] === 'EUR250.00', JSON.stringify(pay.qr.text));
   ok('the euro needs no code by the total (€ says it)', /Total: €250\.00/.test(pay.text), pay.text);
   // The client's link: the page opens in euros, with the Pay button in euros.
-  await page.click('#mn-link-invoice');
+  await moreTool(page, 'Client link', '#blk-money');
   await page.waitForSelector('#mn-link-text');
   const url = await page.inputValue('#mn-link-text');
   await page.keyboard.press('Escape');
