@@ -564,7 +564,7 @@ function actMore(a) {
   const emails = memberEmails(a), t = qrTarget(a);
   return moreButton([
     emails.length > 1 && { ico: '✉', label: 'Email the band', sub: `Everyone in it with an email (${emails.length})`, id: 'ac-mailband', onclick: () => openMail(`mailto:${emails.join(',')}?subject=${encodeURIComponent(a.name || '')}`) },
-    t && { ico: '⛶', label: 'Show QR big', sub: t.caption, id: 'ac-head-qr', onclick: () => showBigQr(a) },
+    t && { ico: '⛶', label: 'Show QR big', sub: 'The act’s code, to scan at the merch desk', id: 'ac-head-qr', onclick: () => showBigQr(a) },
     { ico: '🗑', label: 'Delete this act', sub: 'Its bookings and songs stay, without the act', id: 'ac-delete', onclick: () => deleteAct(a.id) },
   ], { name: `More ${actWord()} tools`, fk: 'ac-more' });
 }

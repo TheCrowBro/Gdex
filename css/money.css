@@ -20,7 +20,7 @@
 .mn-payment { padding: 4px 0; border-bottom: 1px solid var(--line); }
 .mn-doc-actions { margin-top: 2px; }
 .mn-make .actions .btn, .mn-costs .actions .btn, .mn-doc .mn-doc-actions .btn { flex: 1 1 9rem; justify-content: center; }
-.mn-doc .mn-doc-actions .more-btn { flex: 0 0 auto; }
+.mn-doc .mn-doc-actions .more-btn { flex: 0 0 auto; width: auto; margin-inline-start: auto; }
 .pill.mn-over { color: var(--danger); border-color: var(--danger); text-decoration: none; }
 
 /* ---------- the editor sheet ---------- */
