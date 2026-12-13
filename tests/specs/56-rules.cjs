@@ -686,7 +686,7 @@ const all = []; // every console error of every browser below
     await openB(page, 'c91');
     fit = await inside('.bk-hero');
     const box = await page.evaluate(() => { const r = document.querySelector('.bk-hero .vn-rules'), h = document.querySelector('.bk-hero'), a = r.getBoundingClientRect(), b = h.getBoundingClientRect(); return { in: a.left >= b.left && a.right <= b.right, over: r.scrollWidth > r.clientWidth + 1, dd: [...r.querySelectorAll('dd')].every(d => d.scrollWidth <= d.clientWidth + 1), size: parseFloat(getComputedStyle(r.querySelector('dd')).fontSize), rem: parseFloat(getComputedStyle(document.documentElement).fontSize) }; });
-    ok(`${scheme}, 320px: a show’s page with long rules does not scroll sideways, and the rules stay in the header`, (await wide(page)) <= 320 && fit.length === 1 && fit[0] && box.in && !box.over && box.dd, `${await wide(page)} ${JSON.stringify(box)}`);
+    ok(`${scheme}, 320px: a show’s page with long rules does not scroll sideways, and the rules stay in the header`, (await wide(page)) <= 320 && fit.length === 2 && fit.every(Boolean) && box.in && !box.over && box.dd, `${await wide(page)} ${JSON.stringify(box)}`);
     ok(`${scheme}, 320px: the rules follow the Text size setting`, Math.abs(box.size - box.rem) < 0.5, JSON.stringify(box));
     await openB(page, 's-show1');
     ok(`${scheme}, 320px: the page of the sample show does not scroll sideways`, (await wide(page)) <= 320 && (await page.locator('.bk-hero .vn-rules').count()) === 1, String(await wide(page)));
