@@ -6,7 +6,7 @@
 // Escape, ✕ Close or Back, the focus back on Show big); Settings → Your details with a line and a button to My card
 // instead of the QR; the words in each role's terms; the walkthrough; the search box and no new kind of result; the
 // keyboard, the focus and a screen reader's words; 320 px with extra-large text and large buttons; nothing sent anywhere.
-const { open, ok, sleep, go, menuRow } = require('../helpers.cjs');
+const { open, ok, sleep, go, menuRow, moreTool, moreNames } = require('../helpers.cjs');
 const fs = require('fs');
 
 const PROFILE = { name: 'Maya Brooks', business: 'Night Owls, Ltd', role: 'Band leader', phone: '+1 555 0141', email: 'maya@example.com', website: 'nightowls.example.com', location: 'Harbourtown', address: '12 Quay Street\nHarbourtown HT1 2AB' };
@@ -104,7 +104,8 @@ async function tourTitles(page) {
   const lines = await page.$$eval('.cd-lines li', ls => ls.map(l => l.textContent));
   ok('…then each way to reach you, as a screen reader hears it', JSON.stringify(lines) === JSON.stringify(['📞Phone: +1 555 0141', '✉️Email: maya@example.com', '🌐Website: nightowls.example.com', '📍Based in: Harbourtown', '📮Postal address: 12 Quay Street\nHarbourtown HT1 2AB']), JSON.stringify(lines));
   ok('screen readers: the code is an image named for whose card it is; the icons are hidden; the details are a list', (await page.getAttribute('.cd-qr', 'role')) === 'img' && (await page.getAttribute('.cd-qr', 'aria-label')) === 'QR code: the contact card of Maya Brooks' && (await page.$$eval('.cd-ico', is => is.every(i => i.getAttribute('aria-hidden') === 'true'))) && (await page.getAttribute('.cd-lines', 'aria-label')) === 'On the card');
-  ok('the buttons, in order: Show big, Share, Save as a file (.vcf), Edit your details', (await page.$$eval('.cd-actions .btn', bs => bs.map(b => `${b.id}:${b.textContent}`).join())) === 'cd-big:⛶ Show big,cd-share:↗ Share,cd-vcf:⤓ Save as a file (.vcf),cd-edit:✎ Edit your details' && (await page.getAttribute('#cd-big', 'aria-haspopup')) === 'dialog');
+  ok('the buttons: Show big and Edit your details on the page', (await page.$$eval('.cd-actions .btn', bs => bs.map(b => `${b.id}:${b.textContent}`).join())) === 'cd-big:⛶ Show big,cd-edit:✎ Edit your details' && (await page.getAttribute('#cd-big', 'aria-haspopup')) === 'dialog');
+  ok('…and Share and Save .vcf under More in the head', JSON.stringify(await moreNames(page)) === JSON.stringify(['Share', 'Save .vcf']) && (await page.getAttribute('#page .page-head .more-btn', 'aria-label')) === 'More card tools');
   ok('the note says nothing is sent anywhere, and where else the card is', (await text(page, '.cd-note')) === 'Everything under the code is in it. Nothing is sent anywhere: a phone reads it off your screen. Same card as in Settings → Your details.');
   // A change made anywhere (Settings, a backup) redraws the card.
   await setProfile(page, { phone: '+1 555 0199' }); await until(async () => (await page.$$eval('.cd-lines li', ls => ls[0].textContent)) === '📞Phone: +1 555 0199');
@@ -113,25 +114,25 @@ async function tourTitles(page) {
   await setProfile(page, { phone: PROFILE.phone }); await sleep(300);
 
   /* ---------------- Save as a file (.vcf) ---------------- */
-  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 15000 }), page.click('#cd-vcf')]);
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 15000 }), moreTool(page, 'Save .vcf')]);
   const vcf = fs.readFileSync(await dl.path(), 'utf8');
   const wanted = await page.evaluate(() => import('./js/pages/settings.js').then(m => m.vcard()));
   ok('Save as a file saves the card as a .vcf named after you', dl.suggestedFilename() === 'Maya Brooks.vcf' && vcf === wanted && /^BEGIN:VCARD\r\nVERSION:3\.0\r\n/.test(vcf) && vcf.includes('FN:Maya Brooks') && vcf.includes('TEL;TYPE=CELL:+1 555 0141'), dl.suggestedFilename());
 
   /* ---------------- Share: the device's own share sheet ---------------- */
-  await page.click('#cd-share'); await sleep(300);
+  await moreTool(page, 'Share'); await sleep(300);
   let shares = await page.evaluate(() => window.__shares);
   ok('Share hands the .vcf file to the device’s share sheet', shares.length === 1 && shares[0].files.length === 1 && shares[0].files[0].name === 'Maya Brooks.vcf' && shares[0].files[0].type === 'text/vcard' && shares[0].files[0].text === wanted && shares[0].title === 'Maya Brooks', JSON.stringify(shares).slice(0, 300));
   await page.evaluate(() => { window.__canFiles = false; });
-  await page.click('#cd-share'); await sleep(300);
+  await moreTool(page, 'Share'); await sleep(300);
   shares = await page.evaluate(() => window.__shares);
   ok('…and the card as text where the device cannot share files', shares.length === 2 && shares[1].files.length === 0 && shares[1].text === 'Maya Brooks\nBand leader · Night Owls, Ltd\n+1 555 0141\nmaya@example.com\nnightowls.example.com\nHarbourtown\n12 Quay Street\nHarbourtown HT1 2AB', JSON.stringify(shares[1]));
   await until(async () => (await page.locator('.toast').count()) === 0); // the toasts of the saves above have gone
   await page.evaluate(() => { window.__shareFails = 'AbortError'; });
-  await page.click('#cd-share'); await sleep(300);
+  await moreTool(page, 'Share'); await sleep(300);
   ok('closing the share sheet says nothing', (await page.locator('.toast').count()) === 0, await text(page, '.toast'));
   await page.evaluate(() => { window.__shareFails = 'NotAllowedError'; });
-  await page.click('#cd-share'); await sleep(300);
+  await moreTool(page, 'Share'); await sleep(300);
   ok('a share that fails says so, and offers the file instead', (await text(page, '.toast')) === 'The card could not be shared from here. Save it as a file instead.', await text(page, '.toast'));
   await page.evaluate(() => { window.__shareFails = ''; window.__canFiles = true; });
 
@@ -206,7 +207,7 @@ async function tourTitles(page) {
   /* ---------------- the walkthrough ---------------- */
   await toCard(page); await page.waitForSelector('.cd-qr svg');
   const tour = await tourTitles(page);
-  ok('?: a walkthrough of the page, the code, what it holds, Show big, Share, Save as a file and Edit your details', tour.join(' › ') === 'My card › The code › What it holds › Show big › Share › Save as a file › Edit your details', tour.join(' › '));
+  ok('?: a walkthrough of the page, the code, what it holds, Show big, Under More and Edit your details', tour.join(' › ') === 'My card › The code › What it holds › Show big › Under More › Edit your details', tour.join(' › '));
   const steps = await page.evaluate(() => window.tourbookPages().find(p => p.id === 'card').page.tutorial());
   ok('…its first card in the role’s words, and Show big says the screen stays on and how it closes', steps[0].text === `Your contact card, ready to show ${'the artists, promoters, venues and crew you work with'}.` && /The screen stays on\. Tap anywhere, press Escape or go Back to close it\./.test(steps.find(s => s.title === 'Show big').text), steps[0].text);
 
@@ -219,7 +220,9 @@ async function tourTitles(page) {
   await page.focus('#se-card'); await page.keyboard.press('Enter'); await sleep(600);
   ok('the button opens My card at its top, with the focus on its heading', (await page.evaluate(() => window.logiPage())) === 'card' && (await focused(page)) === 'cd-title' && (await page.evaluate(() => window.scrollY)) === 0, await focused(page));
   await page.keyboard.press('Tab');
-  ok('…and the next Tab goes to Show big', (await focused(page)) === 'cd-big', await focused(page));
+  ok('…the next Tab goes to More in the head', await page.evaluate(() => document.activeElement && document.activeElement.classList.contains('more-btn')));
+  await page.keyboard.press('Tab');
+  ok('…and the one after to Show big', (await focused(page)) === 'cd-big', await focused(page));
 
   /* ---------------- each role, in its own words ---------------- */
   for (const id of Object.keys(WHO)) {
@@ -263,9 +266,10 @@ async function tourTitles(page) {
   /* ---------------- a device with no share sheet ---------------- */
   ({ browser, page, errors } = await open({ init: () => { delete Navigator.prototype.share; delete Navigator.prototype.canShare; } }));
   await setProfile(page, PROFILE); await toCard(page); await page.waitForSelector('.cd-qr svg');
-  ok('no share sheet on the device: no Share button, the others as they were', (await page.locator('#cd-share').count()) === 0 && (await page.$$eval('.cd-actions .btn', bs => bs.map(b => b.id).join())) === 'cd-big,cd-vcf,cd-edit');
+  ok('no share sheet on the device: no Share under More, the others as they were', JSON.stringify(await moreNames(page)) === JSON.stringify(['Save .vcf']) && (await page.$$eval('.cd-actions .btn', bs => bs.map(b => b.id).join())) === 'cd-big,cd-edit');
   const noShareTour = await tourTitles(page);
-  ok('…and the walkthrough leaves Share out', !noShareTour.includes('Share') && noShareTour.includes('Save as a file'), noShareTour.join(' › '));
+  const noShareSteps = await page.evaluate(() => window.tourbookPages().find(p => p.id === 'card').page.tutorial().map(s => s.text).join(' '));
+  ok('…and the walkthrough leaves Share out', noShareTour.includes('Under More') && !/share sheet/.test(noShareSteps) && /Save \.vcf/.test(noShareSteps), noShareTour.join(' › '));
   ok('no errors in the console (no share sheet)', errors.length === 0, errors.slice(0, 5).join(' | '));
   await browser.close();
 
@@ -292,7 +296,7 @@ async function tourTitles(page) {
       const W = innerWidth, inside = el => { const r = el.getBoundingClientRect(); return r.left >= 15.5 && r.right <= W - 15.5; };
       const cut = [...document.querySelectorAll('#page .cd-wrap *:not(.sr-only)')].filter(el => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflow !== 'visible').map(el => el.className);
       const btns = [...document.querySelectorAll('.cd-actions .btn')];
-      return { scroll: document.documentElement.scrollWidth <= W, card: inside(document.querySelector('.cd-card')), qr: inside(document.querySelector('.cd-qr')), buttons: btns.length === 4 && btns.every(inside) && btns.every(b => b.scrollWidth <= b.clientWidth + 1 && b.getBoundingClientRect().height >= 54), lines: [...document.querySelectorAll('.cd-lines li, .cd-name, .cd-sub, .cd-lead, .cd-note')].every(inside), cut, big: getComputedStyle(document.querySelector('.cd-val')).fontSize };
+      return { scroll: document.documentElement.scrollWidth <= W, card: inside(document.querySelector('.cd-card')), qr: inside(document.querySelector('.cd-qr')), buttons: btns.length === 2 && btns.every(inside) && btns.every(b => b.scrollWidth <= b.clientWidth + 1 && b.getBoundingClientRect().height >= 54), lines: [...document.querySelectorAll('.cd-lines li, .cd-name, .cd-sub, .cd-lead, .cd-note')].every(inside), cut, big: getComputedStyle(document.querySelector('.cd-val')).fontSize };
     });
     ok(`320 px, extra-large text and buttons, the ${menu} menu: nothing pushed sideways, every button whole and big`, fit.scroll && fit.card && fit.qr && fit.buttons && fit.lines && fit.cut.length === 0, JSON.stringify(fit));
     ok(`…the details follow the text size (${menu})`, parseFloat(fit.big) > 20, fit.big);
