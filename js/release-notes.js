@@ -7,7 +7,7 @@ export const NOTES = [
   {
     id: 1, date: '2026-12-03',
     bullets: [
-      'Every role now starts with a short walk-through: add your first act, venue and show.',
+      'Every role now starts with a short walkthrough: add your first act, venue and show.',
       'Type a band or venue straight into a show. Tourbook asks “Add to your lists?” for a new name.',
       'Google Drive is here: connect it in Settings → Backups to keep Tourbook the same on your phone and computer.',
       'Quotes and invoices use your country’s currency, and each one can have its own.',
