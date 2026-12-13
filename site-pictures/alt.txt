@@ -27,3 +27,9 @@ The Tools page, with a tuner, metronome, tempo finder, sound meter and set timer
 
 10-yours-and-in-sync.jpg
 The Backups sheet, from the ☰ menu, to connect Google Drive, save a backup, or keep a copy in a file.
+
+11-merch.jpg
+A show's Merch box: tap a size or Sell one as each sale is made, with the stock left under each button and the last sale ready to undo.
+
+12-tickets.jpg
+An Audiophile's gig with a ticket added as a picture, and buttons to take a photo or add a file.
