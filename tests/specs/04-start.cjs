@@ -360,7 +360,7 @@ const backupFile = data => ({ name: 'tourbook-backup-2026-11-15.json', mimeType:
       await page.waitForSelector('.rp-ask', { timeout: 8000 });
       await page.evaluate(() => {
         localStorage.setItem('tourbook-db-v1', JSON.stringify({ acts: [{ id: 'm-act', name: 'The Moths', color: '', members: [] }] }));
-        localStorage.setItem('tourbook-role', 'audiophile'); localStorage.setItem('tourbook-tour', 'done');
+        localStorage.setItem('tourbook-role', 'audiophile'); localStorage.setItem('tourbook-tour', 'done'); localStorage.setItem('tourbook-seen-release', '9999');
         localStorage.setItem('tourbook-start', JSON.stringify({ role: 'audiophile', made: ['m-act'] }));
       });
       await page.reload();

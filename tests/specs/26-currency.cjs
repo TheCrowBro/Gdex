@@ -19,7 +19,7 @@ const LIVE = process.env.TOURBOOK_LICENCE === 'on';
 async function openIn(locale, { browser = null, errors = [], init = null } = {}) {
   browser = browser || await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 420, height: 900 }, serviceWorkers: 'block', acceptDownloads: true, locale });
-  await ctx.addInitScript(() => { try { localStorage.setItem('tourbook-tour', 'done'); localStorage.setItem('tourbook-role-nudged', '1'); localStorage.setItem('tourbook-ask-seen', 'off'); } catch (e) { /* ignore */ } });
+  await ctx.addInitScript(() => { try { localStorage.setItem('tourbook-tour', 'done'); localStorage.setItem('tourbook-seen-release', '9999'); localStorage.setItem('tourbook-role-nudged', '1'); localStorage.setItem('tourbook-ask-seen', 'off'); } catch (e) { /* ignore */ } });
   if (init) await ctx.addInitScript(init); // before the licence leg's seed, which fills in only what is absent
   await licenceLeg(ctx);
   const page = await ctx.newPage();

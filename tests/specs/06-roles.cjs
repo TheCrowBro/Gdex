@@ -201,7 +201,7 @@ const sleeve = async page => { await page.click('#deck .dk-list'); await page.wa
   {
     const browser = await chromium.launch();
     const ctx = await browser.newContext({ viewport: { width: 420, height: 900 }, serviceWorkers: 'block' }); await licenceLeg(ctx);
-    await ctx.addInitScript(() => { try { localStorage.setItem('tourbook-tour', 'done'); } catch (e) { /* ignore */ } });
+    await ctx.addInitScript(() => { try { localStorage.setItem('tourbook-tour', 'done'); localStorage.setItem('tourbook-seen-release', '9999'); } catch (e) { /* ignore */ } });
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
@@ -245,7 +245,7 @@ const sleeve = async page => { await page.click('#deck .dk-list'); await page.wa
   {
     const browser = await chromium.launch();
     const ctx = await browser.newContext({ viewport: { width: 420, height: 900 }, serviceWorkers: 'block' }); await licenceLeg(ctx);
-    await ctx.addInitScript(() => { try { localStorage.setItem('tourbook-tour', 'done'); localStorage.setItem('tourbook-prefs', '{"menu":"tape"}'); } catch (e) { /* ignore */ } });
+    await ctx.addInitScript(() => { try { localStorage.setItem('tourbook-tour', 'done'); localStorage.setItem('tourbook-seen-release', '9999'); localStorage.setItem('tourbook-prefs', '{"menu":"tape"}'); } catch (e) { /* ignore */ } });
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
@@ -274,7 +274,7 @@ const sleeve = async page => { await page.click('#deck .dk-list'); await page.wa
   {
     const browser = await chromium.launch();
     const ctx = await browser.newContext({ viewport: { width: 420, height: 900 }, serviceWorkers: 'block' }); await licenceLeg(ctx);
-    await ctx.addInitScript(() => { try { localStorage.setItem('tourbook-tour', 'done'); if (!localStorage.getItem('tourbook-prefs')) localStorage.setItem('tourbook-prefs', '{"menu":"digital"}'); } catch (e) { /* ignore */ } });
+    await ctx.addInitScript(() => { try { localStorage.setItem('tourbook-tour', 'done'); localStorage.setItem('tourbook-seen-release', '9999'); if (!localStorage.getItem('tourbook-prefs')) localStorage.setItem('tourbook-prefs', '{"menu":"digital"}'); } catch (e) { /* ignore */ } });
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));

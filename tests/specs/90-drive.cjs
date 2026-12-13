@@ -121,7 +121,7 @@ async function device(browser, D, { who = 'A', client = CLIENT, sample = false, 
   ctx.on('request', r => { try { const u = new URL(r.url()); if (/google/.test(u.hostname)) hosts.push(u.hostname + u.pathname); } catch { /* not a URL */ } });
   await ctx.addInitScript(([pf, sd]) => {
     try {
-      localStorage.setItem('tourbook-tour', 'done'); localStorage.setItem('tourbook-role-nudged', '1'); localStorage.setItem('tourbook-ask-seen', 'off');
+      localStorage.setItem('tourbook-tour', 'done'); localStorage.setItem('tourbook-seen-release', '9999'); localStorage.setItem('tourbook-role-nudged', '1'); localStorage.setItem('tourbook-ask-seen', 'off');
       if (pf) localStorage.setItem('tourbook-prefs', pf);
       if (sd && !sessionStorage.getItem('tourbook-test-seeded')) { sessionStorage.setItem('tourbook-test-seeded', '1'); for (const [k, v] of Object.entries(sd)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); }
     } catch (e) { /* ignore */ }

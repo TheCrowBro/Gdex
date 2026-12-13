@@ -13,7 +13,7 @@ async function openKept({ sample = false, tab = null, init = null } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tourbook-profile-'));
   const ctx = await chromium.launchPersistentContext(dir, { viewport: { width: 420, height: 900 }, serviceWorkers: 'block', acceptDownloads: true });
   await licenceLeg(ctx);
-  await ctx.addInitScript(() => { try { localStorage.setItem('tourbook-tour', 'done'); localStorage.setItem('tourbook-role-nudged', '1'); localStorage.setItem('tourbook-ask-seen', 'off'); } catch (e) { /* ignore */ } });
+  await ctx.addInitScript(() => { try { localStorage.setItem('tourbook-tour', 'done'); localStorage.setItem('tourbook-seen-release', '9999'); localStorage.setItem('tourbook-role-nudged', '1'); localStorage.setItem('tourbook-ask-seen', 'off'); } catch (e) { /* ignore */ } });
   if (init) await ctx.addInitScript(init);
   const page = ctx.pages()[0] || await ctx.newPage();
   const errors = [];

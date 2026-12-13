@@ -112,7 +112,7 @@ const OLD_KV = [['licence-days', { first: T - 864e5, seen: T }], ['note', 'kept 
   /* -------------------- Tourbook already here: nothing is copied -------------------- */
   {
     const { ctx, page } = await fresh();
-    await seed(page, { ...OLD, 'tourbook-role': 'band', 'tourbook-tour': 'done', 'tourbook-role-nudged': '1', 'tourbook-ask-seen': 'off', 'tourbook-terms': OLD['gdex-terms'], ...(ON ? { 'tourbook-licence': OLD['gdex-licence'] } : {}) });
+    await seed(page, { ...OLD, 'tourbook-role': 'band', 'tourbook-tour': 'done', 'tourbook-seen-release': '9999', 'tourbook-role-nudged': '1', 'tourbook-ask-seen': 'off', 'tourbook-terms': OLD['gdex-terms'], ...(ON ? { 'tourbook-licence': OLD['gdex-licence'] } : {}) });
     await openApp(page);
     const st = await storage(page), a = await app(page);
     ok('a browser that already has Tourbook\'s keys gets nothing from Gdex\'s: its own role stays, no database or display choices come over', st['tourbook-role'] === 'band' && a.role === 'band' && a.acts.length === 0 && !('tourbook-prefs' in st) && !('tourbook-daysheet' in st), JSON.stringify({ role: st['tourbook-role'], acts: a.acts }));
@@ -136,7 +136,7 @@ const OLD_KV = [['licence-days', { first: T - 864e5, seen: T }], ['note', 'kept 
     // Tourbook's own free days began 3 days ago; Gdex's, in the old IndexedDB, 25 days ago: the earlier counts.
     {
       const { ctx, page } = await fresh();
-      await seed(page, { ...used, 'tourbook-tour': 'done', 'tourbook-role-nudged': '1', 'tourbook-ask-seen': 'off', 'tourbook-role': 'producer', 'tourbook-terms': OLD['gdex-terms'], 'tourbook-licence': JSON.stringify({ on: true, statusAt: T, first: T - 3 * DAY, seen: T }) });
+      await seed(page, { ...used, 'tourbook-tour': 'done', 'tourbook-seen-release': '9999', 'tourbook-role-nudged': '1', 'tourbook-ask-seen': 'off', 'tourbook-role': 'producer', 'tourbook-terms': OLD['gdex-terms'], 'tourbook-licence': JSON.stringify({ on: true, statusAt: T, first: T - 3 * DAY, seen: T }) });
       await seedOldDb(page, [['licence-days', { first: T - 25 * DAY, seen: T }]]);
       await openApp(page);
       const L = await lic(page), st = await storage(page);

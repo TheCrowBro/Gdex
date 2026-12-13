@@ -172,7 +172,7 @@ const DAY = 864e5;
         try {
           const kept = sessionStorage.getItem('t-clock'); if (kept) window.__clock(Number(kept));
           if (!localStorage.getItem('t-seeded')) { localStorage.setItem('t-seeded', '1'); for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); }
-          if (!firstRun) { localStorage.setItem('tourbook-tour', 'done'); localStorage.setItem('tourbook-role-nudged', '1'); }
+          if (!firstRun) { localStorage.setItem('tourbook-tour', 'done'); localStorage.setItem('tourbook-seen-release', '9999'); localStorage.setItem('tourbook-role-nudged', '1'); }
           localStorage.setItem('tourbook-ask-seen', 'off');
         } catch (e) { /* ignore */ }
         window.__toasts = [];
