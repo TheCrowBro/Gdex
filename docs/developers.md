@@ -104,7 +104,7 @@ Set `ELECTRON_SKIP_BINARY_DOWNLOAD=1` before `npm ci` unless you need the deskto
 | `merch` | Merch | `pages/merch.js` | The merch taken to shows: items with prices, clothing by size, Sell (one tap a sale) and Stock; one inventory per act for a producer and a manager. Not the Audiophile's ("Merch" below). |
 | `tools` | Tools | `pages/tools.js` | Tuner, metronome + tap tempo, delay/reverb times, sound level meter, set timer. |
 | `insurance` | Insurance | `pages/insurance.js` | Policies (instruments, public liability…), renewals, cover vs backline value. |
-| `card` | My card | `pages/card.js` | The person's contact card as a big QR code, their name and details under it; Show big, Share, Save as a file (.vcf), Edit your details. On every role's menu, just before Settings. |
+| `card` | My card | `pages/card.js` | The person's contact card as a big QR code, their name and details under it; Show big and Edit your details; Share and Save .vcf under More. On every role's menu, just before Settings. |
 | `settings` | Settings | `pages/settings.js` | Profile (with the way to My card), money settings, backups, display, tour, erase. |
 
 Navigate in code with `window.logiGo('venues')` (string ids only; resolves once drawn). `window.logiPage()` is the
@@ -1414,6 +1414,32 @@ button drawn again after a redraw.
   as contacts, or Save these N / this one). Walkthrough steps for these tools say "Under More" and light the button.
 * Specs: `moreTool(page, name, scope = '#page')` (`tests/helpers.cjs`) scrolls More into view, waits 300 ms, opens it
   and clicks the row with that name; `moreNames(page, scope)` lists the rows' names. `94-more-menu` checks the rest.
+* Inside busy booking boxes (each its own `fk`; the rows keep the ids the buttons had, so a spec can still find them):
+  * Day sheet (`More day sheet tools`, `ds-more`): 📋 Open sheet, ✉ Email and 🖨 Print stay; More: 📤 Share link
+    (`#ds-share`), ☑ What goes on it (`#ds-parts`). The "Never on it" line stays under the buttons.
+  * Quote & invoice (`More quote tools` / `More invoice tools`, `mn-more-<kind>`): ✏️ Edit, the next step (✓ Mark as
+    sent, ✓ Accepted, 💳 Record a payment…), 🖨 Print and ✉ Email the client stay; More: 👁 Preview, 📋 Copy text,
+    🔗 Client link, 💾 Save as web page (`#mn-preview-<kind>`, `#mn-copy-…`, `#mn-link-…`, `#mn-web-…`). With no quote
+    or invoice the closed box says "No quote yet" (`model.quoteInvoiceState(b, paid)`: "No quote yet", "Quote sent",
+    "Invoice #N unpaid", "Paid"); with one, its figures as before.
+  * Settlement (`More settlement tools`, `sh-st-more`): ✓ Mark settled, or Reopen once settled, stays; More: 🖨 Print,
+    ⬇ Save, 📋 Copy text, ⚖ Equal shares again (only while a share is not 1).
+  * Guest list (`More guest list tools`, `sh-g-more`): + Add stays; More: 🖨 Print door list, 📋 Copy as text,
+    ☐ Untick everyone (only while someone is ticked in).
+  * Running order (`More running order tools`, `sh-ro-more`): ✎ Edit and ⚡ Build stay; More: ＋ Add slots (the editor
+    opens on a new empty slot at the end, the cursor in it), 📋 Copy text. Its editor's footer is only Cancel and ✓ Done.
+  * Deal (`More deal tools`, `sh-deal-more`): the deal's form has only Cancel and ✓ Done; 🗑 Remove the deal (with a
+    confirm) is under the box's More.
+* In page heads (in `.more-head` with the head's main button):
+  * Money (`More money tools`, `mn-more`), after the year: ⬇ Invoices YYYY (CSV) and ⬇ Shows and settlements YYYY (CSV)
+    (`#mn-csv-invoices`, `#mn-csv-shows`); there is no "For the accountant" box.
+  * A take log in the Studio log (`More take log tools`, `sd-more`): ⬆ Export (`#sd-export`) and ⚙ Log details
+    (`#sd-edit`).
+  * An act's page (`More act tools`, in the role's word, `ac-more`), before ✎ Edit: ✉ Email the band (two or more
+    members with an email; it opens the email app as a link would), ⛶ Show QR big (when the act has a code) and
+    🗑 Delete this act, always last.
+  * My card (`More card tools`, `cd-more`), beside the title: ↗ Share (where the device has a share sheet) and ⤓ Save
+    .vcf; ⛶ Show big and ✎ Edit your details stay on the page.
 
 ### The top bar and the ☰ menu (`index.html`, `js/app.js`, `js/menu.js`, `css/menu.css`)
 
@@ -1661,10 +1687,10 @@ no kind for it). The card is Settings' own: `vcard()`, `hasCard()`, `qrFor()`, `
   `ul.cd-lines[aria-label="On the card"]`, one `li` per way to reach the person as the vCard holds them (phone, email, a
   website only when it is a web address, based in, postal address), each `span.cd-ico[aria-hidden]`, a `span.sr-only`
   label ("Phone: ") and `span.cd-val` (an email or a web address breaks after a dot, an @ or a slash: `<wbr>`). Then
-  `div.actions.cd-actions`: `#cd-big` "⛶ Show big" (`aria-haspopup=dialog`), `#cd-share` "↗ Share" (only where
-  `navigator.share` exists), `#cd-vcf` "⤓ Save as a file (.vcf)", `#cd-edit` "✎ Edit your details"; and `p.cd-note`
+  `div.actions.cd-actions`: `#cd-big` "⛶ Show big" (`aria-haspopup=dialog`), `#cd-edit` "✎ Edit your details"; and `p.cd-note`
   (nothing is sent anywhere; the same card is in Settings → Your details). The words under the code are in rem, so
-  they follow the Text size setting.
+  they follow the Text size setting. The head (`.page-head`) has ⋯ More (`More card tools`) after the title: `#cd-share`
+  "Share" (only where `navigator.share` exists) and `#cd-vcf` "Save .vcf".
 * **No card yet** (`hasCard` false): `div.empty.cd-empty`, a sentence of what to add (a way to reach you, a name, or
   both) in the role's words, and `#cd-edit` as the primary button.
 * **Share** hands the device's share sheet the .vcf file (`navigator.canShare({ files })`), else the card as text (the
@@ -1685,8 +1711,8 @@ no kind for it). The card is Settings' own: `vcard()`, `hasCard()`, `qrFor()`, `
   the sheet gives the focus to Show big when it closes.
 * **Settings → Your details** no longer draws the QR code: `div.se-contact` has `p.se-card-line` (where the card is, or
   what to add), `#se-card` "🪪 Open My card" (it opens My card at the top, with the focus on `#cd-title`) and `#se-vcf`.
-* **Walkthrough**: My card (in the role's words), The code, What it holds, Show big, Share, Save as a file, Edit your
-  details; with no card, My card and Edit your details. The welcome tour counts My card among the tracks (its menu
+* **Walkthrough**: My card (in the role's words), The code, What it holds, Show big, Under More (Share only where the
+  device has a share sheet, and Save .vcf), Edit your details; with no card, My card and Edit your details. The welcome tour counts My card among the tracks (its menu
   words follow `menuSections`) and has `STOP_TEXT.card` for a role whose stops would reach it; the role picker's menu
   line leaves out My card and Settings, which every menu has.
 * **With the licence** (item 9): My card is free in every role, the free Audiophile too; it is never gated.

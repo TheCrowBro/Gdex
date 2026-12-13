@@ -74,8 +74,10 @@ theme & section menu**.
 
 The top bar has two buttons: 🔍 to search, and ☰ **Menu** for this page's tutorial, Install, text size and theme,
 backups and Google Drive, and Settings (a dot on ☰ means your backups need you). Less-used tools on a page, such as
-**Export calendar**, Backline's **Inventory** and **CSV**, and People's **Save as contacts**, are under **⋯ More**
-beside the page's main button.
+**Export calendar**, Backline's **Inventory** and **CSV**, People's **Save as contacts**, Money's spreadsheets for the
+accountant, a take log's **Export**, and an act's **Email the band** and **Delete**, are under **⋯ More** beside the page's
+main button. Busy boxes on a booking (the day sheet, quote and invoice, settlement, guest list, running order and deal)
+keep their main buttons and put the rest under their own **⋯ More**.
 
 | Card | What it's for |
 |---|---|
@@ -90,7 +92,7 @@ beside the page's main button.
 | 👕 **Merch** | The merch you take to shows: T-shirts and hoodies counted by size (S to XXL), records, tapes, posters or anything of your own, each with its price. Tap as each sale is made and it comes off the stock; sales in a show's Merch box count in its settlement. A producer and a manager keep each act's merch apart. Not for the Audiophile. |
 | 🎚️ **Tools** | A tuner, a metronome, tap tempo with delay times, a sound level meter and a set timer. |
 | 🛡️ **Insurance** | Your policies and renewals, and whether your cover matches your backline. |
-| 🪪 **My card** | Your contact card as a big QR code, with your name and details under it: someone scans it with their phone camera to save your number and email. **Show big** puts the code alone on a white screen, as big as it fits, and keeps the screen on; **Share** sends the card with your phone's share sheet; **Save as a file** gives you a .vcf; **Edit your details** changes them. |
+| 🪪 **My card** | Your contact card as a big QR code, with your name and details under it: someone scans it with their phone camera to save your number and email. **Show big** puts the code alone on a white screen, as big as it fits, and keeps the screen on; **Edit your details** changes them; under **More**, **Share** sends the card with your phone's share sheet and **Save .vcf** gives you the file. |
 | ⚙️ **Settings** | Report a problem or send feedback (an email to support@crowmade.app from your own email app) and What's new at the top; then your details (and the way to My card), quotes and invoices, backups, display, and the tour again. |
 
 **A band that changes its name keeps the old one.** Change an act's name and Tourbook asks whether it is a new name or a
