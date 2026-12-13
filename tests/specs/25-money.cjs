@@ -375,6 +375,8 @@ async function submitTop(page) { await topSheet(page).locator('button[type=submi
   /* ---------------- the Money page ---------------- */
   await go(page, 'bookings'); await go(page, 'money');
   await page.waitForSelector('.mn-stats');
+  const mnY = await page.locator('.mn-year-now').innerText();
+  ok('the Money head: the year, then More with the two spreadsheets; no “For the accountant” box', (await page.locator('#page .page-head .more-head > :last-child').evaluate(el => el.classList.contains('more-btn'))) && JSON.stringify(await moreNames(page)) === JSON.stringify([`Invoices ${mnY} (CSV)`, `Shows and settlements ${mnY} (CSV)`]) && !(await page.locator('.mn-export').count()) && !/For the accountant/.test(await page.locator('#page').innerText()));
   const expect = await page.evaluate(async () => {
     const [m, s, mn] = await Promise.all([import('./js/model.js'), import('./js/store.js'), import('./js/money.js')]);
     const Y = new Date().getFullYear() + '';
@@ -412,10 +414,10 @@ async function submitTop(page) { await topSheet(page).locator('button[type=submi
   });
   ok('an act\'s profit counts its merch', owls.includes(`profit ${owlsWant.profit}`) && (!(owlsWant.merch > 0) || owls.includes(`merch ${owlsWant.merchText}`)), owls.replace(/\n/g, ' ') + ' — expected ' + JSON.stringify(owlsWant));
   // The CSV exports download.
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#mn-csv-invoices')]);
+  const [dl] = await Promise.all([page.waitForEvent('download'), moreTool(page, /^Invoices /)]);
   const csvText = fs.readFileSync(await dl.path(), 'utf8');
   ok('the invoices CSV downloads', dl.suggestedFilename() === `tourbook-invoices-${expect.Y}.csv` && /^﻿?Number,Date,Due/.test(csvText) && /GIG-0007/.test(csvText) && /420\.00/.test(csvText), csvText.slice(0, 200));
-  const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('#mn-csv-shows')]);
+  const [dl2] = await Promise.all([page.waitForEvent('download'), moreTool(page, /^Shows and settlements /)]);
   const csv2 = fs.readFileSync(await dl2.path(), 'utf8');
   ok('the shows CSV downloads with the settlement (Settled says no for a night counted but not marked settled)', /Date,Act,Venue/.test(csv2) && /The Lantern Rooms,Done,[^\n]*,214,[^\n]*,1338\.00,no/.test(csv2), csv2.split('\n').slice(0, 3).join(' / '));
   // The year switcher: only years with bookings (and this one).

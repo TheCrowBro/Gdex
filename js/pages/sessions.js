@@ -8,6 +8,7 @@
 // log = { id, bookingId, date, title, songId (the song the next takes are for), startedAt, takes: [{ id, n, songId,
 // at, rating: 'keep'|'maybe'|'no'|'', text }], notes }
 import { h, uid, toast, announce, empty, backBtn, fmtShort, fmtLong, todayISO, ymd, parseISO, groupBy, sheet, pad } from '../util.js';
+import { moreButton } from '../more-menu.js';
 import { db, byId, update, upsert, remove, redraw, covers } from '../store.js';
 import { bookingTitle, actName, fmtDur, kindIcon } from '../model.js';
 import { formerlyNote, earlierNames } from '../model.js'; // "formerly The Night Owls": a session from before its act changed its name; the search finds it by that name too
@@ -366,9 +367,11 @@ function logView(l, setTimer) {
   return h('div', { class: 'sd-page sd-log-view' },
     h('div', { class: 'page-head' },
       backBtn('Studio log', back),
-      h('div', { class: 'actions sd-head-actions' },
-        h('button', { type: 'button', class: 'btn ghost small', id: 'sd-export', onclick: () => openExport(byId('logs', l.id) || l) }, '⬆ Export'),
-        h('button', { type: 'button', class: 'icon-btn', id: 'sd-edit', 'aria-label': 'Log details', title: 'Log details', onclick: () => editLog(l) }, '⚙'))),
+      // Export and Log details under one ⋯ More.
+      moreButton([
+        { ico: '⬆', label: 'Export', sub: 'Send the log as text, copy it or save a spreadsheet', id: 'sd-export', onclick: () => openExport(byId('logs', l.id) || l) },
+        { ico: '⚙', label: 'Log details', sub: 'Title, date, song, session and notes; delete the log', id: 'sd-edit', onclick: () => editLog(byId('logs', l.id) || l) },
+      ], { name: 'More take log tools', fk: 'sd-more' })),
     h('div', { class: 'sd-title' },
       h('h1', null, l.title || 'Take log'),
       h('div', { class: 'muted small' }, fmtShort(logDate(l)), bk ? [' · ', bk] : '')),
@@ -414,7 +417,7 @@ export const sessions = {
     { title: 'Notes', text: 'A note typed during a take goes on it, stamped with how far in you were. Enter saves it.', target: ['.sd-composer'] },
     { title: 'Rate the takes', text: 'Keep, Maybe or No on each take. Tap again to clear. ✎ edits the number, song, rating or notes, or deletes the take.', target: ['.sd-take .sd-rate', '.sd-filter'] },
     { title: 'Keepers', text: 'Show only the takes rated Keep: the list for the comp.', target: ['.sd-filter'] },
-    { title: 'Export', text: 'Send the log as text to the engineer, copy it, or save a spreadsheet.', target: ['#sd-export'] },
+    { title: 'Under More', text: 'Export sends the log as text to the engineer, copies it, or saves a spreadsheet. Log details changes the title, date, song and session, or deletes the log.', target: ['.sd-log-view .page-head .more-btn'] },
   ] : [
     { title: 'Studio log', text: 'Take logs for recording sessions: every take numbered, timed and rated, with notes for the comp.', target: ['.sd-list-view .page-head'] },
     { title: 'Today', text: 'A studio session today shows here, ready to start its log.', target: ['.sd-today'] },

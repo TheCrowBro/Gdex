@@ -3,7 +3,7 @@
 // the CSV), and the session boxes (deliverables, songs, take log). The booking boxes are drawn straight into the page
 // here, so this spec does not depend on the Bookings page.
 const fs = require('fs');
-const { open, ok, sleep, go, topSheet } = require('../helpers.cjs');
+const { open, ok, sleep, go, topSheet, moreTool, moreNames } = require('../helpers.cjs');
 
 const db = (page, fn) => page.evaluate(`import('./js/store.js').then(s => (${fn})(s.db, s))`);
 // Draw a booking box into the page and keep it drawn after each change, as the booking page does.
@@ -196,7 +196,8 @@ const ymdOffset = n => { const d = new Date(Date.now() + n * 864e5); return `${d
   await page.waitForFunction(() => document.querySelectorAll('.sd-take').length === 1);
   ok('Keepers only shows just the keeper', (await page.textContent('.sd-take')).includes('Undertow') && (await page.locator('.sd-take .sd-take-no b').textContent()) === '2');
 
-  await page.click('#sd-export');
+  ok('the log’s head: Export and Log details under one More', JSON.stringify(await moreNames(page, '.sd-log-view .page-head')) === JSON.stringify(['Export', 'Log details']) && !(await page.locator('.sd-log-view .page-head .icon-btn').count()));
+  await moreTool(page, 'Export', '.sd-log-view .page-head');
   await page.waitForSelector('.sheet[aria-label="Export take log"]');
   ok('the export preview lists the keepers', /KEEPERS\nUndertow: 2/.test(await page.textContent('.sd-export-preview')));
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#sd-csv')]);

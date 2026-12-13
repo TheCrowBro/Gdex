@@ -245,7 +245,7 @@ async function searchMoney(page, q) {
   const noAct = page.locator('.mn-act', { hasText: 'No act' }).first();
   const act = { earned: await noAct.locator('.mn-amt b').innerText(), sub: await noAct.locator('.mn-act-sub').innerText() };
   ok('By act: the act’s earnings and profit per currency, never added across', act.earned === '£900 GBP\n€400 EUR' && /profit £900 GBP \+ €400 EUR/.test(act.sub) && !/1,300/.test(act.earned + act.sub), JSON.stringify(act));
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#mn-csv-invoices')]);
+  const [dl] = await Promise.all([page.waitForEvent('download'), moreTool(page, /^Invoices /)]);
   const csv = require('fs').readFileSync(await dl.path(), 'utf8');
   ok('the invoices spreadsheet has a currency column', /Paid on,Currency/.test(csv) && /,EUR\r?\n|,EUR$/m.test(csv) && /,GBP\r?\n|,GBP$/m.test(csv), csv.split('\n').slice(0, 3).join(' / '));
   // The costs box: income in euros is not taken from costs in pounds.
@@ -274,7 +274,7 @@ async function searchMoney(page, q) {
   await page.waitForSelector('.mn-stats');
   const st2 = { paid: await stat('paid'), overdue: await stat('overdue') };
   ok('paid and overdue are each one line per currency, never added together', st2.paid === '£200 GBP\n€100 EUR' && st2.overdue === '£300 GBP\n€600 EUR', JSON.stringify(st2));
-  const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('#mn-csv-shows')]);
+  const [dl2] = await Promise.all([page.waitForEvent('download'), moreTool(page, /^Shows and settlements /)]);
   const shows = require('fs').readFileSync(await dl2.path(), 'utf8').replace(/^﻿/, '').split(/\r?\n/);
   ok('the shows’ spreadsheet ends with the fee’s currency', /,Settled,Fee currency$/.test(shows[0]) && /,EUR$/.test(shows.find(l => l.startsWith(`${Y}-01-06`)) || '') && /,GBP$/.test(shows.find(l => l.startsWith(`${Y}-01-05`)) || ''), shows.slice(0, 4).join(' / '));
   await run(page, () => import('./js/store.js').then(s => { s.remove('bookings', 'c-p1'); s.remove('bookings', 'c-p2'); }));
