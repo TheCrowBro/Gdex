@@ -69,7 +69,13 @@ are under **More boxes**. Change role any time in **Settings → Your role**.
 
 The record player at the top is how you move around: every card is a track on Side A or Side B. Swipe the record or tap
 ⏮ ⏭ to change card, or tap the record to see them all on the sleeve and jump straight to one. Prefer a tape deck, or a
-slim digital player with every section one tap away in a row under it? Tap **Aa** at the top, then **Section menu**.
+slim digital player with every section one tap away in a row under it? Tap ☰ **Menu** at the top, then **Text size,
+theme & section menu**.
+
+The top bar has two buttons: 🔍 to search, and ☰ **Menu** for this page's tutorial, Install, text size and theme,
+backups and Google Drive, and Settings (a dot on ☰ means your backups need you). Less-used tools on a page, such as
+**Export calendar**, Backline's **Inventory** and **CSV**, and People's **Save as contacts**, are under **⋯ More**
+beside the page's main button.
 
 | Card | What it's for |
 |---|---|
@@ -166,8 +172,8 @@ until then.
 
 ## Search
 
-The search box is at the top of every page, just above the section menu (press **/** on a keyboard to jump into it).
-Results open over the page as you type: bookings (including times you logged seeing a band that were never on the
+Tap 🔍 at the top of any page (or press **/** or **Ctrl+K** on a keyboard). The search opens over the page and finds as
+you type: bookings (including times you logged seeing a band that were never on the
 calendar), bands, venues, people, songs, setlists, gear, the studio log and, in a role that deals with money, invoices
 and quotes. Every word must match, in any order; capitals and accents don't matter.
 
@@ -219,14 +225,14 @@ and quotes. Every word must match, in any order; capitals and accents don't matt
   search (OpenStreetMap); Google, from the moment you tap Connect Google Drive… (once connected, Drive syncs by itself);
   and, once licences are switched on, a working role's licence checks. The [privacy page](privacy.html) says in plain
   words what leaves your device and when.
-- **Google Drive** (☁ → Backups → Connect Google Drive…) keeps every phone and computer you connect the same, with a
+- **Google Drive** (☰ Menu → Backups & Google Drive → Connect Google Drive…) keeps every phone and computer you connect the same, with a
   dated copy for each of the last 7 days and each of the last 12 months, in your own Drive, in a hidden Tourbook
   folder that only Tourbook can open. An Audiophile's tickets go there too, one file each. It is free, whatever your
   role. Nothing goes to a Tourbook server.
 - **The licence**, once it is switched on, is all that Tourbook's own server (tourbook.crowmade.app) ever hears about, and
   only once you use a working role, or once a backup file or Google Drive brings in free days started on another
   device: an Audiophile who does neither sends it nothing.
-- **Save a backup now and then:** tap ☁ at the top → **Save a backup** (an Audiophile's tickets go in it). Keep the file somewhere safe. To move to a new
+- **Save a backup now and then:** tap ☰ **Menu** → **Backups & Google Drive** → **Save a backup** (an Audiophile's tickets go in it). Keep the file somewhere safe. To move to a new
   phone or computer, open Tourbook there and import the file. In Chrome or Edge on a computer, Tourbook can also
   keep a copy in a file in your Dropbox, Google Drive, OneDrive or iCloud Drive folder.
 - **Links you send** (a day sheet, an invoice) carry the document inside the link itself, so no server sees them. Send

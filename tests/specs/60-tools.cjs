@@ -1,7 +1,7 @@
 // Tools: the switcher, the tuner (with Chromium's fake microphone, a beeping tone), the pitch detector on synthetic
 // sine waves, the metronome's scheduler and keys, tap tempo and the delay table, the sound level meter and its noise
 // limit, the set timer (pause, overtime, tonight's show and its curfew), and that leaving the page stops every sound.
-const { open, ok, sleep, go } = require('../helpers.cjs');
+const { open, ok, sleep, go, menuRow } = require('../helpers.cjs');
 
 const state = page => page.evaluate(() => (window.tourbookAudioState ? window.tourbookAudioState() : null));
 const until = async (fn, ms = 6000, step = 100) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { try { if (await fn()) return true; } catch { /* not ready */ } await sleep(step); } return false; };
@@ -303,7 +303,7 @@ const stored = (page, key) => page.evaluate(k => localStorage.getItem(k), key);
 
   /* ------------------------------- tutorial ------------------------------- */
   await go(page, 'tools'); await tab(page, 'tempo');
-  await page.click('#helpBtn');
+  await menuRow(page, 'helpBtn');
   ok('the ? walkthrough explains the tools', await until(async () => /Five tools/.test(await text(page, '.tour-card')), 3000));
   await page.click('.tour-card .btn.primary'); await sleep(700);
   ok('and then the open tool', /Tap tempo/.test(await text(page, '.tour-card')));

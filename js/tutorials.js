@@ -1,4 +1,4 @@
-// Page tutorials: the ? button runs a short spotlight walkthrough of whatever is on screen. Every page module carries
+// Page tutorials: Menu → Tutorial for this page (and a sheet's ?) runs a short spotlight walkthrough of whatever is on screen. Every page module carries
 // its own steps (page.tutorial: an array, or a function returning one for the view it is showing), and a sheet can
 // register steps under its title (sheetTutorial in js/tour.js), so no central list has to know every page.
 // A step is { title, text, target: ['.css-selector', …] } (the first selector on screen is highlighted; a step with a
@@ -10,7 +10,7 @@ import { sectionMark } from './licence-state.js'; // a working section's licence
 const pages = () => (window.tourbookPages ? window.tourbookPages() : []); // [{ id, label, icon, page? }] from app.js
 const topSheet = () => { const all = document.querySelectorAll('.sheet[aria-label]'); return all[all.length - 1] || null; };
 const resolve = steps => (typeof steps === 'function' ? steps() : steps) || [];
-window.addEventListener('tourbook-tour-empty', () => toast('Nothing to point at on this page yet. Add something first, then tap ? again.'));
+window.addEventListener('tourbook-tour-empty', () => toast('Nothing to point at on this page yet. Add something first, then try the tutorial again.'));
 // A walkthrough for a panel that has none of its own: what it is, its boxes, and how to save or close it.
 function genericSheet(top, title) {
   const form = top.querySelector('form');

@@ -64,7 +64,9 @@ Set `ELECTRON_SKIP_BINARY_DOWNLOAD=1` before `npm ci` unless you need the deskto
 | `styles.css` | Core styles and themes (copied from Vdex, re-skinned). |
 | `css/<feature>.css` | One stylesheet per feature, owned by that feature. |
 | `js/app.js` | Boot, the section menu, sections, redraw on change. |
-| `js/deck.js` | The section menu: a record player, a tape deck or a digital player (Aa → Section menu), each section a track. |
+| `js/deck.js` | The section menu: a record player, a tape deck or a digital player (Menu → Text size, theme & section menu), each section a track. |
+| `js/menu.js`, `css/menu.css` | The ☰ menu (fetched on the first tap), 🔍 and ☰ in the top bar, and the section menu's own 🔍 ("The top bar and the ☰ menu" below). |
+| `js/more-menu.js`, `css/more.css` | ⋯ More: a page's less-used tools under one button ("More" below). |
 | `js/store.js` | The database. |
 | `js/from-gdex.js` | The one-time copy from Gdex's old storage names, the first script in `index.html` ("From Gdex" below). |
 | `js/model.js` | Music domain constants and pure sums (deals, settlement, set lengths, durations). |
@@ -74,7 +76,7 @@ Set `ELECTRON_SKIP_BINARY_DOWNLOAD=1` before `npm ci` unless you need the deskto
 | `js/combo.js` | The type-and-pick box: the booking form's band and venue boxes (`js/form.js` type `combo`; "The band and venue boxes" below). |
 | `js/feedback.js`, `js/release-notes.js`, `js/whats-new.js` | Report a problem or send feedback (an email the person sends from their own email app), the release notes, and What's new after an update ("Feedback and What's new" below). |
 | `js/start.js` | The start: every role's first steps (an act, a place, then a booking, in the role's words), taken straight after it is picked on a device with nothing in it ("The start" below). |
-| `js/search.js`, `js/search-dates.js` | The search: the box at the top of every page (in the section menu's bar), the `/` key and the results it opens over the page; the dates it reads. |
+| `js/search.js`, `js/search-dates.js` | The search: opened over the page by 🔍, `/` or Ctrl+K; the dates it reads. |
 | `js/licence-state.js`, `js/licence.js`, `js/licence-web.js`, `js/licence-note.js`, `js/terms.js`, `js/licence-config.js`, `js/licence-keys.js`, `js/tax.js`, `css/licence.css` | The licence (below): the state every module asks, its sheets, panel and bar, the website's talk with the licence server, the sign-in's signature check, the one-time terms sheet, the owner's switch, the public keys (generated), the price with tax. |
 | `js/drive.js`, `js/sync.js`, `js/cloud-config.js`, `js/kv.js` | Google Drive (below): Google's sign-in and the Drive files, keeping this device and Drive the same, the owner's Google client id; the IndexedDB store the backup file, the licence and the tickets use. |
 | `js/tickets.js`, `js/ticket-view.js`, `js/blocks/tickets.js`, `css/tickets.css` | The Audiophile's tickets ("Audiophile tickets" below): their files in IndexedDB, the full-screen viewer, the Tickets box on a gig. |
@@ -115,7 +117,7 @@ The first open asks who is using Tourbook: Jack of Trades (Master of None: every
 focus, then producer, manager, band, solo artist, scout or audiophile (`CARDS` in `js/role-pick.js`, the order of both
 lists; `askRole`, then the welcome tour
 for that role, `startTour(0, { first: true })`, which ends on the calendar however it ends, so "Did you see them?" is
-asked there; taken again later, from ?, Aa or Settings, the
+asked there; taken again later, from the menu's tutorial, the display sheet or Settings, the
 tour ends on the section it was started from: `runTour(steps, { onEnd })`). A role with a start of its own (`STARTS` in
 `js/start.js`: every role, Jack of Trades included) picked there on a device with nothing in it, while Tourbook may
 change things, takes it first ("The start" below); a shorter welcome tour follows it. Settings → Your role swaps it (`rolePanel`). A
@@ -243,9 +245,9 @@ A choice that storage cannot keep (private mode, or storage full) still holds fo
 preferences and the calendar's view live in memory while the page is open, and `askSetting()` reads storage every
 time except straight after a write that failed, when its copy in memory answers until a write works again.
 
-Aa and Settings → Display are two copies of one panel (`a11y.js` `displayPanel()`). Every choice fires `tourbook-prefs`
+Menu → Text size, theme & section menu and Settings → Display are two copies of one panel (`a11y.js` `displayPanel()`). Every choice fires `tourbook-prefs`
 on `window`; each copy on the page draws itself again on it, and Settings' closed line follows it, so a choice made in
-Aa over Settings shows there at once.
+the menu's display sheet over Settings shows there at once.
 
 ## Page contract
 
@@ -740,7 +742,7 @@ may call it.
 | `pages/bookings.js` `openBooking(id, { box })` | bookings | Go to Bookings and show that booking's page. Returns a promise. `box`: a box to open there and bring into view, with the focus on its heading (`'money'`: the search opens an invoice or a quote this way); one under More boxes opens the fold too. |
 | `js/bookings-cal.js` `calendarView(ctx)` / `calendarSteps(ctx)` | calendar | The page while no booking is open (every view, with Coming up under it) / its walkthrough as drawn now. `ctx` is built once in `pages/bookings.js`: `{ S, go, showBooking, newBooking, holdToDelete, exportCalendar, passes, filtersOn, root }`. The calendar never imports the page. |
 | `js/bookings-cal.js` `bookingCard(b)` | calendar | Coming up's card for a list outside the calendar (the search): drawn by the same code, without press-and-hold to delete or its title. Its own tap would open the booking inside the calendar's page, so the list it goes in takes the click in the capture phase. A card for a booking that is over says nothing where Coming up says "On now". |
-| `js/search.js` `initSearch(bar)` / `openSearch()` / `searchKinds()` / `actNames(a)` / `fold(s)` (both are `js/model.js`'s, exported again here) / `searchReady()` / `searchFor(q)` / `searchAll(q)` / `searchStats()` | search | Fill `#srch-bar` with the box and wire the `/` key (`app.js`, once) / jump into the box (its words selected) / the kinds the person may see, in tab order: **the one place that decides them** (Money only with `moneyShown()`; a working section's kinds only while it opens, `mayOpen`) / every name an act is known by: its name now, then its earlier names, the latest first (`model.earlierNames`; the one place the search reads a band's names) / text as the search compares it (no capitals, no accents) / for checks: a promise once the songs and the studio log (loaded with their sections) are searched too, what the bookings tab finds, what every tab finds, and how long it took (below). |
+| `js/search.js` `initSearch()` / `openSearch()` / `searchKinds()` / `actNames(a)` / `fold(s)` (both are `js/model.js`'s, exported again here) / `searchReady()` / `searchFor(q)` / `searchAll(q)` / `searchStats()` | search | Wire `/` and Ctrl+K and the role's words (`app.js`, once) / open the search over the page, its last words selected / the kinds the person may see, in tab order: **the one place that decides them** (Money only with `moneyShown()`; a working section's kinds only while it opens, `mayOpen`) / every name an act is known by: its name now, then its earlier names, the latest first (`model.earlierNames`; the one place the search reads a band's names) / text as the search compares it (no capitals, no accents) / for checks: a promise once the songs and the studio log (loaded with their sections) are searched too, what the bookings tab finds, what every tab finds, and how long it took (below). |
 | `js/search-dates.js` `readDate(words, today, order)` / `dateOrder(locale)` | search | Pure: the first date in the words typed (`{ date: { from, to, start, len, words } \| null, rest }`), with today and the order of a day and a month given / that order in the device's language (`'dm'` or `'md'`). |
 | `pages/acts.js` `openActCard(id)` / `actSearchText(a)` (its words include the act's main genre: "rock" finds a doom folk band set to Rock by hand); `pages/venues.js` `venueText(v)` / `venueMatches(v, q)`; `pages/people.js` `personText(p)`; `pages/backline.js` `gearText(g)` (with every name of the act the item is for); `pages/songs.js` `songText(s)`; `js/setlist.js` `setlistWords(list)`; `pages/sessions.js` `logWords(l)` / `logDate(l)` | each section | The acts list with the act's card dropped open and the focus on it (`openSeen(id, null)`) / the words each section's own search reads (the acts list's, Venues' with the house rules, People's, Backline's, Songs', the Studio log's), which the search at the top of every page reads too, so the two never disagree; a setlist's words (its name, act, songs and notes) / a log's day. |
 | `js/blocks/money.js` `statusPill(b, kind, doc)` | money | A quote's or an invoice's status as its box says it (Draft, Sent, Part paid, Paid, Overdue…), for the search's Money tab. |
@@ -772,7 +774,7 @@ may call it.
 | `js/money-currency.js` `mine()` / `docCur(doc)` / `currencySelect(cur, opts)` / `picked(sel)` / `applyMine(d, c)` / `setMine(c)` / `sums()` / `sumsText(list)` / `docMoney(n, doc)` / `curLabel(c)` | money | Your currency and a document's (`{ sym, code, country }`) / the country chooser and what was picked in it / set yours inside an update (in the profile), or on its own / totals kept per currency / a document's amount in a list, with its code where its symbol could be yours / a currency in words ("The currency, chosen by country" above). |
 | `js/clock.js` `initClockBar(el)` / `clockCard(b)` | studio | The strip under the section menu while a clock runs / start-stop card. |
 | `js/clock.js` `clockHours(bookingId)` / `runningShift()` | studio | Hours worked by the clock, breaks taken off (money bills them) / the running shift or null. |
-| `js/backup.js` `openBackupSheet()` / `nudgeIfStale()` / `backupPanel()` | settings | ☁ sheet / an occasional reminder / the panel used in Settings. |
+| `js/backup.js` `openBackupSheet()` / `nudgeIfStale()` / `backupPanel()` / `backupStatus()` | settings | The Backups sheet (the menu's Backups row) / an occasional reminder / the panel used in Settings / the ☰ menu's status and dot (`{ state, title, text, act, dot, why }`). |
 | `pages/settings.js` `vcard(p?)` / `hasCard(p)` / `qrFor(text)` / `saveCard()` / `editProfile()` | settings | The profile as a vCard 3.0 / whether it makes a card (a name or business, and a phone, an email or a website that is a web address, as `vcard()` keeps it) / the QR code's SVG for a text (UTF-8, the last one kept) / save the card as a .vcf (`print.js` `saveFile`) / the Your details form. My card uses them, so the card is the same everywhere. |
 | `js/tools-ui.js` `keepAwake()` / `letSleep()` | tools | Keep the screen on (the Screen Wake Lock) / let it sleep: the set timer, and My card's Show big. |
 | `js/backup.js` `driveBehind()` / `beforeErase()` / `backupLine()` | drive | Erase this device asks it first: with Drive linked, a last sync from the tap; null, or what Drive still lacks, in words / Erase this device calls it next: Google Drive is disconnected (its copy stays) and the linked file let go, so nothing linked is written over by the empty database / Settings → Backups' closed line, which names Google Drive's state. |
@@ -1101,7 +1103,7 @@ Three menus, one module: `buildRecord()`, `buildTape()`, `buildDigital()`; `pain
 every menu has, which specs and the app wait for: `#deck .dk-next`, `.dk-prev`, `.dk-list`, `.dk-swipe`, `.dk-name`,
 `.dk-meta`; in the list sheet `.dk-sheet`, `.dk-sides`, `.dk-track[data-section]` (the current one `.on`,
 `aria-current="true"`), `.dk-bonus`. `nav#deck` (the sticky bar that tucks away) holds the search box first
-(`#srch-bar`, `js/search.js`), then the menu itself, `div.deck`: the heights below are the menu's, and `#deck` is that
+(`#navSearch`, the small 🔍 shown once the top bar has scrolled away), then the menu itself, `div.deck`: the heights below are the menu's, and `#deck` is that
 much taller.
 
 The digital player: `div.dk-player` (the bar: `button.dk-now.dk-swipe` with `span.dk-art`, "Now playing",
@@ -1441,40 +1443,67 @@ button drawn again after a redraw.
 * Specs: `moreTool(page, name, scope = '#page')` (`tests/helpers.cjs`) scrolls More into view, waits 300 ms, opens it
   and clicks the row with that name; `moreNames(page, scope)` lists the rows' names. `94-more-menu` checks the rest.
 
+### The top bar and the ☰ menu (`index.html`, `js/app.js`, `js/menu.js`, `css/menu.css`)
+
+The top bar is TOURBOOK, then two round buttons: **🔍** (`button#searchBtn.search-btn`, named Search,
+`aria-haspopup="dialog"`, `aria-keyshortcuts` "/ Control+K", or "/ Meta+K" on Apple devices) and **☰ Menu**
+(`button#menuBtn.menu-btn`, `aria-haspopup="dialog"`, `aria-expanded`, `aria-controls="menu"`; its word Menu shows from
+561 px). Under 680 px the small words "booking deck" are hidden. `05-deck` and `46-search` check the bar from 320 to
+720 px at every text and button size: TOURBOOK whole, both buttons at their full size.
+
+☰ opens `div#menuBack.menu-back > div#menu.menu[role=dialog][aria-modal=true]`, a panel from the inline end,
+min(340 px, 88vw) wide and full height, over the page (z-index 90: under sheets at 100 and walkthroughs at 150). Its
+markup is in `index.html`; `js/menu.js` is fetched on the first tap and exports `openMenu()`, `closeMenu({ focus })`,
+`isOpen()` and `setExtraRows(rows)`; `window.tourbookMenu` (`open`, `close`, `isOpen`) is the app's handle on it.
+
+* **Head:** "Menu" (`h2#menuTitle`) and ✕ (`#menuClose`).
+* **Status** (`#menuStatus.menu-status[data-state]`): a sentence from `js/backup.js` `backupStatus()` with a coloured dot
+  (`ok` green, `warn` amber, `error` red, `off` grey): Kept on this device, No backup yet, Last backup 20 days ago,
+  Google Drive needs you to sign in again, Google Drive isn’t synced… It is a button to the Backups sheet while something
+  needs doing (`act`), a plain line otherwise, and is painted again while the menu is open as backups change.
+* **Rows** (`button.menu-row`: `.menu-ico`, then `.menu-name` bold and `.menu-sub` muted), keeping the ids the top bar's
+  buttons had, so `js/app.js`, `js/install.js`, `js/backup.js` and Settings → About wire them as before: `#helpBtn`
+  Tutorial for this page, `#installBtn` Install Tourbook (hidden when it cannot install), `#displayBtn` Text size, theme
+  & section menu, `#cloudBtn` Backups & Google Drive with `#cloudLabel` as its line (Synced, Saving…, Sign in, Not
+  synced…, its ☁ coloured by `data-state`); then `#menuExtra`, then `#menuSettings` Settings. A version line
+  (`#menuVersion`) is at the foot.
+* **Rows other features add** (Send feedback, What's new): list them in `MENU_ROWS` in `js/app.js` as `{ id, ico, name,
+  sub, run }`; `openMenu` hands them to `setExtraRows` each time, and they are drawn in `#menuExtra` between Backups
+  and Settings, in that order. `run()` is called after the menu has closed, like every row.
+* **The dot on ☰** (`data-dot` amber or red, `.menu-dot`), painted by `js/backup.js` on every backup or data change:
+  amber when Google Drive or the file copy needs the person, the last backup is 14 days old or more, or there has never
+  been one in the 14 days since the first booking of the person's own; red (with a !) when a save failed. ☰'s name says
+  why ("Menu: backups need you", "Menu: a backup couldn’t be saved", "Menu: no backup yet").
+* **Behaviour.** The page behind is inert; ✕, Escape and a tap on the dim backdrop (on its whole tap) close it; ↑ ↓ Home
+  End and Tab move through ✕, the status while it is a button and the rows, wrapping, and every arrow key is the menu's
+  (the section menu behind never turns). A row closes the menu first (a capture listener) and the focus goes back to ☰,
+  so a sheet the row opens gives it back there. Opening it closes an open More first. It never opens over a sheet, a
+  walkthrough, the start or the role picker; a sheet or walkthrough that opens on its own while it is up closes it
+  first (a `MutationObserver` on `body`; `js/tour.js` `runTour` closes it too), leaving the focus to what opened.
+* The track list's button on the digital player is the bulleted-list glyph every section menu uses, never ☰; its words
+  are "the list button" (`js/a11y.js` `menuWords()`, `js/tour.js`).
+* Specs: `menuRow(page, id)` (`tests/helpers.cjs`) opens ☰ and clicks the row; `95-menu` checks the rest.
+
 ### The search (`js/search.js`, `js/search-dates.js`)
 
-The box is at the top of every page, in every role: `div#srch-bar[role=search]` is the first child of the section
-menu's `nav#deck` in `index.html` (before `.deck`), so it sits under the top bar and above the record player, the tape
-deck or the digital player, and tucks away with the menu when the page scrolls down and comes back with it (the menu's
-own `tucked`; a focus inside it brings it back). `initSearch(bar)` fills it: `label.sr-only`, a magnifying glass
-(`span.srch-ico`, hidden from a screen reader), `input#srch-box.srch-box[type=search]` (`aria-keyshortcuts="/"`,
-`aria-haspopup="dialog"`, described by `p#srch-box-help.srch-pop`) and that line of help, which shows under the box over
-the menu while the box has the focus and holds nothing (`.srch-bar.srch-empty`), but not while it only has the focus back
-from results closed by a touch (`inputmode="none"`, until the next tap or key on it). The box is plain page text
-(16 px, as every box on a page). `/` jumps into it (the menu comes back if it was tucked away; its words are selected),
-unless the focus is in a field or a sheet, form or tour is up. While a sheet is up (the track list, a form, "Did you see
-them?") `#app` is inert, so the box cannot be reached and `/` does nothing: the question at opening always wins.
+**🔍** in the top bar opens the search over the page, in every role, with the focus in its box and the last words
+selected (typing starts a new search). Once the top bar has scrolled away, the section menu carries a small 🔍 of its own
+(`button#navSearch.nav-search`, the first child of `nav#deck`, shown while `header.top` is out of view, an
+`IntersectionObserver` in `js/app.js`; on a phone the deck moves over to make room for it). `/` (when not typing in a
+field) and Ctrl+K (⌘K on Apple devices) open it too, unless a sheet, form, walkthrough or the ☰ menu is up (`#app` is
+inert then, so the question at opening always wins). `initSearch()` (once, from `js/app.js`) wires the keys and the
+role's words; `openSearch()` opens it (and closes an open More). Specs: `searchFor(page, q)` (`tests/helpers.cjs`) opens
+it with 🔍 and types.
 
-The top bar has ?, Install (when offered), Aa and Backup. Under 680 px the small words "booking deck" beside TOURBOOK are
-hidden (with large buttons and Install showing, and from 560 px the labels Install and Backup, they would squeeze the
-buttons); under 560 px the brand keeps its width and the buttons narrow to share the rest of the row, 4 px apart under
-470 px, so all four fit at 320 px with extra-large text and large buttons and TOURBOOK is never cut short (under 400 px
-it is never larger than with normal text, as from 400 px, where it is 16 px whatever the text size) (`styles.css`, after `.top-actions`; `05-deck` checks it at 320 px with extra-large text and
-large buttons in each menu, `46-search` from 320 to 720 px at every text and button size; both with Install hidden and
-showing).
-
-* **Opening.** Typing in the box opens the results over the page: one of Tourbook's sheets (`util.sheet`, title "Search",
-  `.sheet.srch-sheet`, its body `div.srch`) whose own box, `input#srch-q` at the top (`.srch-top`, sticky, with the
-  tabs), takes the words, the caret or selection the box had, and the focus, so the person types on; the box at the top
-  of the page follows every key. A tap on the box when it holds words, Enter, or ↓ (which then goes to the first result)
-  opens them too. Escape, ✕ and a tap on the dim backdrop close them, keep the words in both boxes, and put the focus
-  back in the box; when the close was a touch, the box takes the focus with `inputmode="none"` for that moment, so the
-  phone's keyboard does not come up (it comes back at the next tap or key). A tap on a result closes them and the
-  focus goes where the result opens. What was typed, the tab, the kind and the place picked on the bookings tab, how
-  many results are drawn and how far the list was scrolled live in memory for the visit, so opening them again brings
-  the last search back on the same tab and scroll. Nothing about a search is written to storage. A search typed over the last one (over the whole of its
-  words selected, or with no word of one beginning a word of the other) starts the bookings tab again on Shows at every
-  place; one narrowed or widened keeps them. The tab picked is kept whatever is typed.
+* **Opening.** The search is one of Tourbook's sheets (`util.sheet`, title "Search", `.sheet.srch-sheet`, its body
+  `div.srch`) with its box, `input#srch-q`, at the top (`.srch-top`, sticky, with the tabs); with nothing typed it shows a
+  line of help (`#srch-help`), dates included. Enter or ↓ in the box goes to the first result. Escape, ✕ and a tap on
+  the dim backdrop close it, keep the words, and put the focus back on the 🔍 that opened it. A tap on a result closes it
+  and the focus goes where the result opens. What was typed, the tab, the kind and the place picked on the bookings tab,
+  how many results are drawn and how far the list was scrolled live in memory for the visit, so opening it again brings
+  the last search back on the same tab and scroll. Nothing about a search is written to storage. A search typed over the
+  last one (over the whole of its words selected, or with no word of one beginning a word of the other) starts the
+  bookings tab again on Shows at every place; one narrowed or widened keeps them. The tab picked is kept whatever is typed.
 * **What is found**, kind by kind, in the order of the tabs (`SEARCH_KINDS`): `gigs` (the bookings tab, below), `bands`,
   `venues`, `people`, `songs`, `setlists`, `gear`, `logs` (the Studio log) and `money` (quotes and invoices).
   `searchKinds()` is the one place that decides which the person may see, All included: Money only with `moneyShown()`,
@@ -1916,7 +1945,7 @@ contract is in `docs/licence-server.md` (for the developer).
 * `freeDaysFrom` is taken out of every copy read and handed to `adoptFreeDaysFrom`; it is written back as the earliest
   known; `normalise` drops it, so it never enters the database. A backup file carries this device's start the same way
   ("Backup files carry the free days", under "The licence").
-* Drive's state goes to `onDriveChange(fn)` listeners only (`js/backup.js`: the ☁ button and the panels), never
+* Drive's state goes to `onDriveChange(fn)` listeners only (`js/backup.js`: the menu's Backups row, its status, the dot on ☰ and the panels), never
   through the store's redraw, so a sync never redraws the page or moves the focus.
 * **Tickets** (the Audiophile's, "Audiophile tickets" below): one file each beside the shared copy,
   `tourbook-ticket-<id>.json` (`{ app: 'tourbook', id, type, data }`, the file in base64), made once by a device that has
@@ -2048,6 +2077,8 @@ backline, take, comp, stems, split sheet.
 ## Tests
 
 * `tests/helpers.cjs`: `const { open, ok, sleep, go, topSheet, toMonth } = require('../helpers.cjs');`
+  `menuRow(page, id)` opens ☰ and clicks a row (`helpBtn`, `installBtn`, `displayBtn`, `cloudBtn`, `menuSettings`);
+  `searchFor(page, q)` opens the search with 🔍 and types; `moreTool(page, name, scope)` and `moreNames(page, scope)` use a page's ⋯ More.
   `const { browser, page, errors } = await open({ sample: true, tab: 'songs' });` Each `ok(name, condition, extra)`
   prints a PASS or FAIL line. End every spec with `ok('no errors in the console', errors.length === 0, …)` and
   `await browser.close()`, and wrap the whole spec in `(async () => { … })().catch(e => { console.log('FAIL … crashed — ' + e.message); process.exit(1); })`.
@@ -2117,7 +2148,8 @@ backline, take, comp, stems, split sheet.
   and the real desktop licence against it); the server's `80-licence-codes`, `81-licence-worker`, `82-site-publish`,
   `83-legal-pages`; the desktop's `85-desktop-licence`, `86-download-page` and `tests/desktop.mjs` (Electron under
   xvfb, behind a recording proxy that fails on any outside host); Drive's `90-drive`, `91-drive-merge`,
-  `92-drive-desktop`; and `93-backup-days` (backup files carry the free days: licence and backups).
+  `92-drive-desktop`; `93-backup-days` (backup files carry the free days: licence and backups); and the shell's
+  `94-more-menu` (⋯ More) and `95-menu` (the top bar and the ☰ menu).
 * Test what a person does: open the section, tap the buttons, fill the forms, check what shows and what is stored.
 * `window.tourbookAudioState()` (from `js/audio.js`) reports live audio (context, microphone tracks, tuner, metronome,
   meter, timer, wake lock): a spec can check that leaving a page leaves nothing listening.
@@ -2126,7 +2158,7 @@ backline, take, comp, stems, split sheet.
 ## Who owns which files
 
 Only edit files you own. Core files (`index.html`, `styles.css`, `js/app.js`, `js/store.js`, `js/model.js`,
-`js/util.js`, `js/form.js`, `js/deck.js`, `js/a11y.js`, `js/roles.js`, `js/role-pick.js`, `js/tour.js`, `js/tutorials.js`, `js/print.js`, `js/blocks/index.js`,
+`js/util.js`, `js/form.js`, `js/deck.js`, `js/menu.js`, `js/more-menu.js`, `js/a11y.js`, `js/roles.js`, `js/role-pick.js`, `js/tour.js`, `js/tutorials.js`, `js/print.js`, `js/blocks/index.js`,
 `js/bookings-kit.js`, `js/combo.js`, `js/start.js`, `sw.js`, `tools/`, `tests/lib.mjs`, `tests/run.mjs`, `tests/helpers.cjs`, `tests/specs/00-smoke.cjs`,
 `tests/specs/04-start.cjs`, `tests/specs/07-groundwork.cjs`, `tests/specs/08-sheets.cjs`, `js/from-gdex.js`, `tests/specs/09-from-gdex.cjs`) belong to the integrator: if you
 need a change there, describe it in your report instead.

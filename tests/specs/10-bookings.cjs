@@ -2,7 +2,7 @@
 // status, duplicate, delete from the page and by press and hold, the .ics files), and the bookings feature's own boxes
 // (advance checklist with the person's own lines and the advance email, line-up & gear with clashes, notes).
 const fs = require('fs');
-const { open, ok, sleep, toMonth, typePick, moreTool } = require('../helpers.cjs');
+const { open, ok, sleep, toMonth, typePick, moreTool, menuRow } = require('../helpers.cjs');
 
 const rec = (page, id) => page.evaluate(id => import('./js/store.js').then(s => { const b = s.byId('bookings', id); return b ? JSON.parse(JSON.stringify(b)) : null; }), id);
 const byVenueName = (page, n) => page.evaluate(n => import('./js/store.js').then(s => { const b = s.db.bookings.find(x => x.venueName === n); return b ? JSON.parse(JSON.stringify(b)) : null; }), n);
@@ -450,7 +450,7 @@ const unfold = t => t.replace(/\r\n /g, '');
   if (await page.locator('#blk-notes[open]').count()) { await page.locator('#blk-notes > summary').click(); await sleep(150); } // remembered open from above: a closed box adds no steps
   const steps = await page.evaluate(() => window.tourbookPages().find(p => p.id === 'bookings').page.tutorial().map(s => s.title));
   ok('the booking page’s walkthrough includes the open boxes’ steps', steps.includes('Status') && steps.includes('Checklist') && steps.includes('Your own lines') && !steps.includes('Notes'), steps.join(', '));
-  await page.click('#helpBtn'); await page.waitForSelector('.tour-card'); await sleep(400);
+  await menuRow(page, 'helpBtn'); await page.waitForSelector('.tour-card'); await sleep(400);
   ok('the ? button runs it', /The booking/.test(await page.locator('.tour-card').innerText()));
   await page.keyboard.press('Escape'); await sleep(200);
 

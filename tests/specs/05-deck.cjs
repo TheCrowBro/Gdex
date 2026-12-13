@@ -1,7 +1,7 @@
-// The section menu: a record player (the default), a tape deck or a digital player (Aa → Section menu). Each section is
+// The section menu: a record player (the default), a tape deck or a digital player (Menu → Text size, theme & section menu). Each section is
 // a track (on Side A or B of the record and the cassette, numbered in one list on the digital player); ⏮ ⏭, a swipe, the
 // arrow keys and the list (the sleeve, or the track list) all change section, and the digital player has a row of tabs.
-const { open, ok, sleep } = require('../helpers.cjs');
+const { open, ok, sleep, menuRow } = require('../helpers.cjs');
 const page$ = page => page.evaluate(() => window.logiPage());
 (async () => {
   const { browser, page, errors } = await open({ sample: true });
@@ -54,7 +54,7 @@ const page$ = page => page.evaluate(() => window.logiPage());
   ok('the count says the role’s word for acts: 3 bands for a band and an audiophile, 3 artists for a producer, 3 acts for the others and Everything', /· 3 bands$/.test(words.band) && /· 3 bands$/.test(words.audiophile) && /· 3 artists$/.test(words.producer) && ['manager', 'solo', 'scout', 'all'].every(id => /· 3 acts$/.test(words[id])) && (await page$(page)) === 'acts', JSON.stringify(words));
 
   /* ---------------- the tape deck ---------------- */
-  await page.click('#displayBtn'); await page.waitForSelector('.sheet[aria-label="Display & accessibility"]');
+  await menuRow(page, 'displayBtn'); await page.waitForSelector('.sheet[aria-label="Display & accessibility"]');
   ok('Display offers the section menu choice', (await page.locator('.sheet .pref', { hasText: 'Section menu' }).count()) === 1);
   await page.locator('.sheet .pref', { hasText: 'Section menu' }).locator('button', { hasText: 'Tape deck' }).click(); await sleep(300);
   ok('choosing Tape deck swaps the record for a cassette at once', (await page.locator('#deck .dk-cassette').count()) === 1 && (await page.locator('#deck .dk-record').count()) === 0);
@@ -98,16 +98,17 @@ const page$ = page => page.evaluate(() => window.logiPage());
   ok('Backline’s count is pieces, as the Backline page counts them (4 SM58s, 3 SM57s, 4 DI boxes and 7 more: 18)', /18 items$/.test(await page.textContent('#deck .dk-meta')), await page.textContent('#deck .dk-meta'));
   ok('the rim print fits its circle exactly', (await page.getAttribute('#deck .dk-rim textPath', 'textLength')) === '146');
   ok('the page is a main landmark, not a tab panel of a tab list that no longer exists', (await page.getAttribute('#page', 'role')) === null);
-  // Opened from the keyboard, the Aa sheet takes the focus: a screen reader is told the sheet's name, and Tab carries on inside it.
+  // Opened from the keyboard (☰, then the display row), the sheet takes the focus: a screen reader is told the sheet's name, and Tab carries on inside it.
+  await page.focus('#menuBtn'); await page.keyboard.press('Enter'); await page.waitForSelector('#menuBack:not([hidden]) #displayBtn'); await sleep(150);
   await page.focus('#displayBtn'); await page.keyboard.press('Enter'); await page.waitForSelector('.sheet[aria-label="Display & accessibility"]'); await sleep(250);
   const inAa = await page.evaluate(() => { const a = document.activeElement; return { tag: a.tagName, dialog: (a.closest('[role=dialog]') || { getAttribute: () => '' }).getAttribute('aria-label') }; });
-  ok('Aa opened with Enter puts the focus in its sheet', inAa.dialog === 'Display & accessibility', JSON.stringify(inAa));
+  ok('the display sheet opened with Enter puts the focus in its sheet', inAa.dialog === 'Display & accessibility', JSON.stringify(inAa));
   await page.keyboard.press('Tab');
   ok('…and Tab goes on to the sheet’s first button', await page.evaluate(() => { const a = document.activeElement, first = document.querySelector('.sheet[aria-label="Display & accessibility"] button'); return a === first; }));
   await page.keyboard.press('Escape'); await sleep(300);
-  ok('…and Escape gives the focus back to Aa', await page.evaluate(() => document.activeElement && document.activeElement.id === 'displayBtn'));
+  ok('…and Escape gives the focus back to ☰', await page.evaluate(() => document.activeElement && document.activeElement.id === 'menuBtn'));
   // Choosing a display option keeps the keyboard focus on it.
-  await page.click('#displayBtn'); await page.waitForSelector('[data-pref="menu:tape"]');
+  await menuRow(page, 'displayBtn'); await page.waitForSelector('[data-pref="menu:tape"]');
   await page.focus('[data-pref="menu:tape"]'); await page.keyboard.press('Enter'); await sleep(300);
   ok('choosing Tape deck by keyboard keeps the focus on that choice', await page.evaluate(() => document.activeElement && document.activeElement.dataset.pref === 'menu:tape'));
   await page.keyboard.press('Escape'); await sleep(300);
@@ -130,9 +131,9 @@ const page$ = page => page.evaluate(() => window.logiPage());
   const ALL = 'bookings,acts,people,songs,sessions,backline,venues,money,merch,tools,insurance,card,settings';
 
   await page.evaluate(() => window.logiGo('acts')); await sleep(500);
-  await page.click('#displayBtn'); await page.waitForSelector('[data-pref="menu:digital"]');
+  await menuRow(page, 'displayBtn'); await page.waitForSelector('[data-pref="menu:digital"]');
   const choices = await page.$$eval('.sheet .pref[aria-label="Section menu"] button', bs => bs.map(b => b.textContent));
-  ok('Aa → Section menu has three choices', JSON.stringify(choices) === JSON.stringify(['Record player', 'Tape deck', 'Digital player']), choices.join(', '));
+  ok('the section menu has three choices', JSON.stringify(choices) === JSON.stringify(['Record player', 'Tape deck', 'Digital player']), choices.join(', '));
   const pressedSaid = await page.$$eval('.sheet .pref[aria-label="Section menu"] button, .sheet [data-pref^="scheme:"]', bs => bs.map(b => b.getAttribute('aria-pressed')));
   ok('…each says whether it is the one in use: the record player is, the other two say they are not (and so do Light, Dark and Follow device)', JSON.stringify(pressedSaid.slice(0, 3)) === JSON.stringify(['true', 'false', 'false']) && pressedSaid.length === 6 && pressedSaid.every(x => x === 'true' || x === 'false') && pressedSaid.filter(x => x === 'true').length === 2, pressedSaid.join(','));
   const said = await live();
@@ -284,13 +285,13 @@ const page$ = page => page.evaluate(() => window.logiPage());
   await page.click('#se-display [data-pref="menu:digital"]'); await sleep(300);
   ok('Settings → Display offers it too, and its closed line names the digital player', (await page.locator('#se-display [data-pref^="menu:"]').count()) === 3 && /digital player/i.test(await page.textContent('#se-display .se-sub')) && !/digital|tape/i.test(asRecord) && (await page.locator('#deck .dk-player').count()) === 1, `${asRecord} → ${await page.textContent('#se-display .se-sub')}`);
   const tourText = await page.evaluate(() => import('./js/tour.js').then(m => m.welcomeSteps().find(s => s.title === 'Your sections are tracks').text));
-  ok('the welcome tour describes the digital player when that is the menu: ☰ and the row, no sides', /☰/.test(tourText) && /the row under it has every track one tap away/.test(tourText) && !/Side A|sleeve|cassette/.test(tourText), tourText);
-  // A choice made in Aa while Settings is open shows in Settings → Display at once (the two stay in step): pressed there too, and on its line.
-  await page.click('#displayBtn'); await page.waitForSelector('.sheet[aria-label="Display & accessibility"]');
+  ok('the welcome tour describes the digital player when that is the menu: the list button and the row, no sides, and where to change it', /the list button opens the track list/.test(tourText) && !/☰/.test(tourText) && /Menu → Text size, theme & section menu\./.test(tourText) && /the row under it has every track one tap away/.test(tourText) && !/Side A|sleeve|cassette/.test(tourText), tourText);
+  // A choice made in the menu's display sheet while Settings is open shows in Settings → Display at once (the two stay in step): pressed there too, and on its line.
+  await menuRow(page, 'displayBtn'); await page.waitForSelector('.sheet[aria-label="Display & accessibility"]');
   await page.click('.sheet [data-pref="menu:tape"]'); await page.click('.sheet [data-pref="text:large"]'); await sleep(200);
   await page.keyboard.press('Escape'); await sleep(300);
   const twin = await page.evaluate(() => { const said = p => document.querySelector(`#se-display [data-pref="${p}"]`).getAttribute('aria-pressed'); return { tape: said('menu:tape'), digital: said('menu:digital'), large: said('text:large'), normal: said('text:normal'), line: document.querySelector('#se-display .se-sub').textContent }; });
-  ok('a choice made in Aa with Settings open shows in Settings → Display at once: the menu and the text size pressed, and on its line', twin.tape === 'true' && twin.digital === 'false' && twin.large === 'true' && twin.normal === 'false' && /tape deck/i.test(twin.line) && /large text/i.test(twin.line) && (await page.locator('#deck .dk-cassette').count()) === 1, JSON.stringify(twin));
+  ok('a choice made in the display sheet with Settings open shows in Settings → Display at once: the menu and the text size pressed, and on its line', twin.tape === 'true' && twin.digital === 'false' && twin.large === 'true' && twin.normal === 'false' && /tape deck/i.test(twin.line) && /large text/i.test(twin.line) && (await page.locator('#deck .dk-cassette').count()) === 1, JSON.stringify(twin));
 
   // Narrow phones with extra-large text and buttons: nothing runs off the screen, in any of the three menus.
   for (const menu of ['record', 'tape', 'digital']) {
@@ -322,7 +323,7 @@ const page$ = page => page.evaluate(() => window.logiPage());
   ok('…and each tab the Tab key lands on is wholly in view there too', cutNarrow.length === 0 && (await focusOn()) === 'tab:bookings', `cut off: ${cutNarrow.join() || 'none'}`);
   // …and where the menu is chosen (Aa), at that size: no choice is broken inside a word (three choices do not fit side by
   // side there, so the row lets one drop to a line of its own), and the sheet does not scroll sideways.
-  await page.click('#displayBtn'); await page.waitForSelector('.sheet [data-pref="menu:digital"]'); await sleep(250);
+  await menuRow(page, 'displayBtn'); await page.waitForSelector('.sheet [data-pref="menu:digital"]'); await sleep(250);
   const aa = await page.evaluate(() => {
     const broken = [...document.querySelectorAll('.sheet .seg.wide button')].flatMap(t => { const out = [], walk = document.createTreeWalker(t, NodeFilter.SHOW_TEXT); for (let n; (n = walk.nextNode());) { const re = /\S+/g; for (let m; (m = re.exec(n.textContent));) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); if (r.getClientRects().length > 1) out.push(m[0]); } } return out; });
     const body = [...document.querySelectorAll('.sheet-body')].pop(), rows = [...document.querySelectorAll('.sheet .seg.wide')].filter(r => r.offsetParent !== null);

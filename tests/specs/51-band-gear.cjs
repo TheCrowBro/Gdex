@@ -6,7 +6,7 @@
 // search and owner chips inside the folds), the search at the top finding an item by its band's names and opening its
 // fold, the walkthroughs, every role (Backline on the producer's and the manager's menus, right after their acts), no
 // figures without money, the words a screen reader hears, and 320 px with extra-large text and large buttons.
-const { open, ok, sleep, go, topSheet } = require('../helpers.cjs');
+const { open, ok, sleep, go, topSheet, menuRow } = require('../helpers.cjs');
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const role = (page, id) => page.evaluate(x => import('./js/roles.js').then(m => m.setRole(x)), id).then(() => sleep(350));
@@ -212,7 +212,7 @@ const seed = page => page.evaluate(extra => import('./js/store.js').then(s => s.
   ok('the walkthrough explains the folds and the investment, pointing at a heading', !!by && by[2] === '.bl-band-head' && /A to Z, then Not for an artist last/.test(by[1]) && /each item’s value times how many/.test(by[1]) && /your investment \(the value of what you paid for yourself\)/.test(by[1]) && /Tap a heading/.test(by[1]), JSON.stringify(by));
   ok('…just before the step on an item, which drops a fold open first', st.findIndex(s => s[0] === 'By artist') === st.findIndex(s => s[0] === 'An item') - 1 && st.find(s => s[0] === 'An item')[3], JSON.stringify(st.map(s => s[0])));
   ok('…and its search and owner steps say the folds with a match open', /serial number, place or artist\./.test(st.find(s => s[0] === 'Find something')[1]) && /folds with a match open/.test(st.find(s => s[0] === 'Find something')[1]) && /folds with a match open/.test(st.find(s => s[0] === 'Whose is it?')[1]));
-  await page.click('#helpBtn');
+  await menuRow(page, 'helpBtn');
   await page.waitForSelector('.tour-card');
   const titles = [];
   for (let i = 0; i < 10 && await page.locator('.tour-card').count(); i++) { titles.push(await page.textContent('#tour-title')); await page.click('.tour-actions .btn.primary'); await sleep(700); }
