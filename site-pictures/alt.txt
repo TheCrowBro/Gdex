@@ -1,0 +1,29 @@
+01-bookings.jpg
+Tourbook's Bookings page: a month calendar with shows, sessions and rehearsals marked, under the record-player deck with 🔍 search and the ☰ menu.
+
+02-acts-and-people.jpg
+An act's page for Sable, with its next studio session, its members, and its songs and setlists.
+
+03-songs-and-setlists.jpg
+The Songs page, with each act's songs in its own folder and a tab for setlists.
+
+04-studio-log.jpg
+The Studio log, with a vocal session at Echo Chamber Studios and its takes and keepers.
+
+05-backline.jpg
+The Backline page, listing guitars, basses and amps with their owners, serial numbers, values and bookings.
+
+06-venues.jpg
+The Venues page, with rehearsal rooms, a studio, a festival and a hall, each with its rate or capacity and next booking.
+
+07-day-sheets.jpg
+A day sheet for a rehearsal, ready to share as a link, email to the band, print or save.
+
+08-money.jpg
+The Money page, with what was earned and booked ahead in 2026, deposits due and invoices.
+
+09-tools.jpg
+The Tools page, with a tuner, metronome, tempo finder, sound meter and set timer.
+
+10-yours-and-in-sync.jpg
+The Backups sheet, from the ☰ menu, to connect Google Drive, save a backup, or keep a copy in a file.
