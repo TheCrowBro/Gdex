@@ -3,22 +3,24 @@
 // js/blocks/index.js, and the boxes the role keeps out of the way in one "More boxes" fold below them), with the forms
 // and sheets that make, copy and delete a booking.
 // Adapted from Vdex's bookings page: press and hold to delete, duplicate.
-import { h, nodes, todayISO, fmtLong, fmtShort, toast, announce, sheet, backBtn, hold, telUrl } from '../util.js';
+import { h, nodes, todayISO, fmtLong, fmtShort, toast, announce, sheet, backBtn, hold, telUrl, safeUrl } from '../util.js';
 import { db, byId, update, upsert, remove, upcoming, covers, lastDay, canChange } from '../store.js';
 import * as model from '../model.js';
 import { openForm } from '../form.js';
-import { mapButtons } from '../map.js';
+import { directionsUrl, googleUrl, appleUrl, hasGeo } from '../map.js';
 import { saveFile, fileName } from '../print.js';
 import { sheetTutorial } from '../tour.js';
 import { haptic, menuWords } from '../a11y.js';
-import { blocksFor, foldedFor } from '../blocks/index.js';
+import { blocksFor, foldedFor, GROUPS } from '../blocks/index.js';
 import { bookingIcs, allIcs, runOfDay } from '../ics.js';
 import { openAct, logSighting } from './acts.js';
 import { venueChecks, openVenue } from './venues.js';
 import { kindHelp, kindOrder, moneyShown, blockShown, pageOpt, sectionName, actWord, offMenu, askSeen } from '../roles.js'; // askSeen: for the score row (who is asked "Did you see them?")
 import { isoOk, addDays, daysBetween, actOf, actStyle, tone, multi, dateRange, plural, sortByName, capital, KIND_CHIP, calMode } from '../bookings-kit.js';
 import { calendarView, calendarSteps } from '../bookings-cal.js';
-import { rulesFull } from '../venues-rules.js';
+import { rulesFull, venueChip } from '../venues-rules.js';
+import { moreButton } from '../more-menu.js'; // ⋯ More beside ✎ Edit: the page's less-used tools
+import { ticketsOf } from '../tickets.js'; // the delete sheet names a gig's tickets
 import { formerlyLine } from '../bookings-kit.js'; // "formerly The Night Owls" under the name of a booking from before its act changed its name
 // The licence (decisions §9 and the owner's answer 1): a free Audiophile without the working roles (no licence, and its
 // free days not running) keeps its gigs; the working boxes under More boxes, new studio sessions and rehearsals, and
@@ -68,14 +70,25 @@ const firstStatus = kind => (!moneyShown() ? 'confirmed' : kind === 'show' || ki
 // S.day is the one anchor day every calendar view is drawn around (the month shown is its month), and it is always a
 // valid date. kind and act are the filter chips; all: Coming up in full.
 const S = { view: 'cal', mode: calMode(), day: todayISO(), id: null, kind: '', act: '', all: false, drawn: '' };
-const OPEN = new Map(); // booking id → Set of open block ids, and 'more' for the More boxes fold (survives every redraw)
-// The boxes a role opens at first (js/roles.js pages.bookings.open: { show: ['deal', 'advance'] }), the first time a
-// booking is drawn in a visit. After that, what the person opens and closes is what stays open.
-const firstOpen = id => {
-  const b = byId('bookings', id), want = b && (pageOpt('bookings', 'open', {}) || {})[b.kind];
-  return b && Array.isArray(want) ? want.filter(x => blocksFor(b.kind).some(blk => blk.id === x)) : [];
+// The folds open on a booking's page (its boxes, 'more' for More boxes and 'rules' for the house rules), remembered on
+// this device per kind of booking, not per booking (Vdex's logi-bk-open): tourbook-bk-open { show: [ids], session: … }.
+// Not in the database, so not in backups; Erase this device removes it (js/store.js). While nothing is saved for a kind,
+// the role's pages.bookings.open (js/roles.js: { show: ['deal', 'advance'] }) says which boxes start open.
+const OPEN_KEY = 'tourbook-bk-open';
+const SAVED = (() => { try { const o = JSON.parse(localStorage.getItem(OPEN_KEY)); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { return {}; } })();
+const firstOpen = kind => {
+  const want = (pageOpt('bookings', 'open', {}) || {})[kind];
+  return Array.isArray(want) ? want.filter(x => blocksFor(kind).some(blk => blk.id === x)) : [];
 };
-const openSet = id => { if (!OPEN.has(id)) OPEN.set(id, new Set(firstOpen(id))); return OPEN.get(id); };
+// The open set for a kind (a copy: change it with keepOpen).
+const openSet = kind => new Set(Array.isArray(SAVED[kind]) ? SAVED[kind].filter(x => typeof x === 'string') : firstOpen(kind));
+function keepOpen(kind, k, on) {
+  const set = openSet(kind);
+  if (on === set.has(k)) return;
+  if (on) set.add(k); else set.delete(k);
+  SAVED[kind] = [...set];
+  try { localStorage.setItem(OPEN_KEY, JSON.stringify(SAVED)); } catch { /* blocked storage: for this visit only */ }
+}
 const FILL = new WeakMap(); // a box (details element) → fills its body now, if it is not filled yet
 let ROOT = null;
 
@@ -138,7 +151,7 @@ export function openBooking(id, { box = '' } = {}) {
   if (!b) { toast('That booking is not here any more.'); return Promise.resolve(false); }
   Object.assign(S, { view: 'booking', id: b.id, day: isoOk(b.date) ? b.date : S.day });
   const folded = !!box && foldedFor(b.kind).some(x => x.id === box);
-  if (box && (folded || blocksFor(b.kind).some(x => x.id === box))) { openSet(b.id).add(box); if (folded) openSet(b.id).add('more'); }
+  if (box && (folded || blocksFor(b.kind).some(x => x.id === box))) { keepOpen(b.kind, box, true); if (folded) keepOpen(b.kind, 'more', true); }
   const toBox = () => { const el = box && document.getElementById('blk-' + box), sum = el && el.querySelector('summary'); if (!sum) return; sum.focus({ preventScroll: true }); el.scrollIntoView({ block: 'start' }); };
   const here = () => window.logiPage && window.logiPage() === 'bookings' && ROOT && ROOT.isConnected;
   if (here()) { draw(true); window.scrollTo({ top: 0 }); toBox(); return Promise.resolve(true); }
@@ -530,9 +543,15 @@ function deleteSheet(b) {
       : b.kind === 'show'
         ? 'Its deal, running order, guest list, settlement, checklist ticks, quote and invoice go with it. Your act, venue, people and setlist stay. This cannot be undone.'
         : 'Its checklist ticks, notes, clocked hours, quote and invoice go with it. Take logs stay in the Studio log, unlinked. This cannot be undone.'),
+    ticketsNote(b),
     h('div', { class: 'actions' },
       h('button', { type: 'button', class: 'btn danger', onclick: () => { close(); if (remove('bookings', b.id) !== false) { HEAD_NEXT = true; toast('Booking deleted'); haptic(30); announce('Booking deleted'); } } }, '🗑 Delete booking'),
       h('button', { type: 'button', class: 'btn ghost', onclick: () => close() }, 'Keep it'))));
+}
+// A gig with tickets on it (js/tickets.js: the Audiophile's own): the sheet says they go too, pictures and files.
+function ticketsNote(b) {
+  const n = ticketsOf(b).length;
+  return n ? h('p', { class: 'small bk-del-tickets' }, n === 1 ? 'Your ticket to it goes with it too, picture or file.' : `Your ${n} tickets to it go with it too, pictures and files.`) : null;
 }
 const holdToDelete = (el, b) => { hold(el, HOLD_MS, () => { haptic(20); deleteSheet(byId('bookings', b.id) || b); }); return el; };
 
@@ -574,12 +593,11 @@ function bookingPage(b) {
     // Open another box (Settle the night → Settlement). One under More boxes opens the fold first. The box is filled at
     // once, so the caller can put the focus inside it straight after.
     open(id) {
-      const set = openSet(b.id);
-      set.add(id);
+      keepOpen(b.kind, id, true);
       const el = document.getElementById('blk-' + id);
       if (!el) return;
       const fold = el.closest('.bk-more');
-      if (fold && !fold.open) { set.add('more'); fold.open = true; }
+      if (fold && !fold.open) { keepOpen(b.kind, 'more', true); fold.open = true; }
       el.open = true;
       if (FILL.has(el)) FILL.get(el)();
       el.scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -588,16 +606,50 @@ function bookingPage(b) {
   return h('div', { class: 'bk-page' },
     h('div', { class: 'page-head' },
       backBtn(isoOk(here) ? fmtShort(here) : 'Day', () => go({ view: 'cal', mode: 'day', day: isoOk(here) ? here : todayISO() })), // to the Day view; the view kept on the device does not change
-      h('button', { type: 'button', class: 'btn ghost bk-edit', onclick: () => editBooking(byId('bookings', b.id) || b) }, '✎ Edit')),
+      h('div', { class: 'more-head' },
+        pageMore(b),
+        h('button', { type: 'button', class: 'btn ghost bk-edit', onclick: () => editBooking(byId('bookings', b.id) || b) }, '✎ Edit'))),
     hero(b),
     workNote(b),
-    h('div', { class: 'bk-actions' },
-      h('button', { type: 'button', class: 'btn ghost small', onclick: () => duplicateSheet(b) }, h('span', { 'aria-hidden': 'true' }, '⧉'), 'Duplicate'),
-      h('button', { type: 'button', class: 'btn ghost small', onclick: () => addToCalendar(b) }, h('span', { 'aria-hidden': 'true' }, '📆'), 'Add to calendar'),
-      h('button', { type: 'button', class: 'btn ghost small bk-delete', onclick: () => deleteSheet(b) }, h('span', { 'aria-hidden': 'true' }, '🗑'), 'Delete')),
-    h('div', { class: 'bk-blocks' }, blocks.map(blk => blockBox(b, blk, ctx))),
+    h('div', { class: 'bk-blocks' }, grouped(blocks).map(([k, name, list]) => {
+      const boxes = list.map(blk => blockBox(b, blk, ctx));
+      return k ? h('section', { class: 'bk-group bk-group-' + k, 'aria-labelledby': 'bk-g-' + k }, h('h3', { class: 'bk-group-head', id: 'bk-g-' + k }, name), boxes) : boxes;
+    })),
     moreBoxes(b, ctx));
 }
+
+// The boxes under quiet headings (Vdex's foldGroup): [key, heading, blocks] in the role's order (js/roles.js
+// pages.bookings.groups; js/blocks/index.js GROUPS is the default), each group's boxes in the role's block order, empty
+// groups left out. A role with groups: false (a scout, an Audiophile: a few boxes) gets them as one list, no heading.
+function grouped(blocks) {
+  const want = pageOpt('bookings', 'groups', null);
+  if (want === false) return [['', '', blocks]];
+  const order = [...(Array.isArray(want) ? want : []), ...GROUPS.map(g => g[0])].filter((k, i, all) => all.indexOf(k) === i && GROUPS.some(g => g[0] === k));
+  return order.map(k => [k, GROUPS.find(g => g[0] === k)[1], blocks.filter(x => x.group === k)]).filter(g => g[2].length);
+}
+
+// ⋯ More beside ✎ Edit (js/more-menu.js): the page's less-used tools, each only when it applies, Delete… last. The
+// licence's gates stay inside each tool (Duplicate and Delete ask it, as they did on the old row of buttons). Press and
+// hold on the header still deletes too.
+const moreName = kind => `More ${kind === 'show' ? showWord() : kind === 'session' ? 'session' : kind === 'rehearsal' ? 'rehearsal' : 'booking'} tools`;
+function pageMore(b) {
+  const where = placeOf(b), mapped = hasGeo(where.geo) || !!String(where.address || '').trim(), link = safeUrl(where.mapLink);
+  const act = actOf(b), venue = b.venueId && byId('venues', b.venueId);
+  const away = url => () => { window.open(url, '_blank', 'noopener,noreferrer'); };
+  const noun = nounOf(b.kind);
+  return moreButton([
+    { ico: '⧉', label: 'Duplicate', sub: `A copy of this ${noun} on another date`, onclick: () => duplicateSheet(byId('bookings', b.id) || b) },
+    { ico: '📆', label: 'Add to calendar', sub: 'A calendar file for your phone or computer', onclick: () => addToCalendar(byId('bookings', b.id) || b) },
+    { ico: '🗺️', label: 'Google Maps', sub: `Find ${where.name || 'the place'} on the map`, show: mapped, onclick: away(googleUrl(where)) },
+    { ico: '🍎', label: 'Apple Maps', sub: `Find ${where.name || 'the place'} in Apple Maps`, show: mapped, onclick: away(appleUrl(where)) },
+    { ico: '🔗', label: 'Saved map link', sub: 'The map link saved with the venue', show: !!link, onclick: away(link) },
+    { ico: '🎭', label: `Open the ${actWord()}`, sub: act ? `${act.name || 'Unnamed act'}: contacts, links and rider` : '', show: !!act, onclick: () => openAct(act.id) },
+    { ico: '📍', label: 'Venue details', sub: venue ? `${venue.name || 'The venue'}: address, contact and house rules` : '', show: !!venue, onclick: () => openVenue(b.venueId) },
+    { ico: '🗑', label: 'Delete…', sub: `Asks first. Press and hold the ${noun} above does the same`, onclick: () => deleteSheet(byId('bookings', b.id) || b) },
+  ], { name: moreName(b.kind), fk: 'bk-page-more' });
+}
+// The booking's place as the header shows it: the saved venue, else the one typed.
+const placeOf = b => { const v = model.venueOf(b); return { ...v, address: v.address || b.address || '' }; };
 
 // A studio session or a rehearsal a free Audiophile cannot change now (the owner's answer 1): what it is kept for, and
 // the way to change it (the free days, or the licence).
@@ -615,7 +667,7 @@ function workNote(b) {
 function moreBoxes(b, ctx) {
   const list = foldedFor(b.kind);
   if (!list.length) return null;
-  const set = openSet(b.id), titles = list.map(x => x.title || x.id);
+  const set = openSet(b.kind), titles = list.map(x => x.title || x.id);
   const line = titles.length <= 3 ? andList(titles) : `${titles.slice(0, 2).join(', ')} and ${titles.length - 2} more`;
   // The working boxes, for a free Audiophile without the working roles: the fold says so ("30 days free", "🔒 Licence"),
   // and opening it goes through the licence instead of showing them. Its boxes are not drawn, so ctx.open finds none.
@@ -627,8 +679,8 @@ function moreBoxes(b, ctx) {
       mark && h('span', { class: 'dk-track-lock', 'aria-hidden': 'true' }, mark.text)),
     h('div', { class: 'bk-more-blocks' }, mark ? null : list.map(blk => blockBox(b, blk, ctx))));
   fold.addEventListener('toggle', () => {
-    if (mark && fold.open) { fold.open = false; gateWork(() => { set.add('more'); draw(); }); return; } // the free days started: drawn open, with its boxes
-    if (!mark) { if (fold.open) set.add('more'); else set.delete('more'); }
+    if (mark && fold.open) { fold.open = false; gateWork(() => { keepOpen(b.kind, 'more', true); draw(); }); return; } // the free days started: drawn open, with its boxes
+    if (!mark) keepOpen(b.kind, 'more', fold.open);
   });
   return fold;
 }
@@ -714,8 +766,7 @@ function addScoreAct(id) {
 }
 
 function hero(b) {
-  const v = model.venueOf(b);
-  const where = { ...v, address: v.address || b.address || '' };
+  const where = placeOf(b);
   const act = actOf(b);
   const c = b.contact || {};
   const digits = c.phone ? telUrl(c.phone).slice(4) : '';
@@ -735,11 +786,12 @@ function hero(b) {
         h('span', { class: 'bk-venue-text' }, h('strong', null, where.name || 'Address'), where.address && h('span', { class: 'muted small' }, String(where.address).replace(/\s*\n\s*/g, ', '))),
         // data-fk: an edit saved in the venue's sheet draws this page again under it; closing the sheet finds this button's stand-in
         b.venueId && byId('venues', b.venueId) && h('button', { type: 'button', class: 'btn ghost small', 'data-fk': 'bk-venue-details', onclick: () => openVenue(b.venueId), 'aria-label': `Venue details: ${where.name}` }, 'Details')),
-      mapButtons(where))
+      // One way there on the page; Google Maps and Apple Maps are under More.
+      (hasGeo(where.geo) || String(where.address || '').trim()) && h('div', { class: 'actions bk-dir' },
+        h('a', { class: 'btn ghost small', href: directionsUrl(where), target: '_blank', rel: 'noopener noreferrer' }, '🧭 Directions')))
       : b.kind !== 'other' && h('p', { class: 'muted small' }, 'No venue yet. Edit to add one.'),
     warns.map(w => (w.level === 'info' ? h('div', { class: 'muted small bk-venue-info' }, 'ℹ︎ ' + w.text) : h('div', { class: 'warn' }, '⚠ ' + w.text))),
-    // The venue's house rules in full (js/venues-rules.js): they are the venue's, on every show there.
-    (() => { try { const rv = model.showRulesVenue(b); return rv ? rulesFull(rv, { where: 'show' }) : null; } catch (e) { console.warn('house rules', e); return null; } })(),
+    rulesFold(b),
     (act || b.client) && h('div', { class: 'bk-act-row' },
       act ? h('button', { type: 'button', class: 'chip bk-act', style: actStyle(b), onclick: () => openAct(act.id), 'aria-label': `Act: ${act.name}. Open it` }, h('span', { class: 'bk-swatch', 'aria-hidden': 'true' }), act.name || 'Unnamed act')
         : h('span', { class: 'chip bk-act bk-client' }, '🎙 ' + b.client)),
@@ -751,6 +803,20 @@ function hero(b) {
         digits && h('a', { class: 'btn ghost small', href: 'sms:' + digits, 'aria-label': `Text ${c.name || 'the contact'}` }, '💬 Text'),
         c.email && h('a', { class: 'btn ghost small', href: 'mailto:' + encodeURIComponent(c.email).replace(/%40/g, '@'), 'aria-label': `Email ${c.name || 'the contact'}` }, '✉ Email'))));
   return holdToDelete(el, b);
+}
+
+// The venue's house rules (js/venues-rules.js): they are the venue's, on every show there. One line that folds open
+// onto the full rules ("House rules: 📷 Pro cameras ✗ · 1 more"), remembered with the boxes ('rules' in the kind's
+// open set). The chip speaks the whole line for a screen reader, so the words before it are only for the eye.
+function rulesFold(b) {
+  let rv = null, full = null;
+  try { rv = model.showRulesVenue(b); full = rv && rulesFull(rv, { where: 'show' }); } catch (e) { console.warn('house rules', e); }
+  if (!full) return null;
+  const det = h('details', { class: 'bk-rules', id: 'bk-rules', open: openSet(b.kind).has('rules') },
+    h('summary', { 'data-fk': 'bk-rules' }, h('span', { class: 'bk-rules-word', 'aria-hidden': 'true' }, 'House rules:'), ' ', venueChip(rv)),
+    full);
+  det.addEventListener('toggle', () => keepOpen(b.kind, 'rules', det.open));
+  return det;
 }
 
 // The day's times in boxes, in the order the day runs. A time earlier than the first one is after midnight (+1).
@@ -773,7 +839,7 @@ function timesStrip(b) {
 }
 
 function blockBox(b, blk, ctx) {
-  const set = openSet(b.id);
+  const set = openSet(b.kind);
   let sum = '';
   try { sum = blk.summary ? blk.summary(b) || '' : ''; } catch (e) { console.warn(`The ${blk.id} box summary failed`, e); }
   const body = h('div', { class: 'blk-body' });
@@ -793,7 +859,8 @@ function blockBox(b, blk, ctx) {
   if (det.open) fill();
   FILL.set(det, () => { if (!filled) fill(); });
   det.addEventListener('toggle', () => {
-    if (det.open) { set.add(blk.id); if (!filled) fill(); } else { set.delete(blk.id); filled = false; body.replaceChildren(); }
+    keepOpen(b.kind, blk.id, det.open);
+    if (det.open) { if (!filled) fill(); } else { filled = false; body.replaceChildren(); }
   });
   return det;
 }
@@ -813,17 +880,18 @@ function bookingSteps(b) {
     { title: 'The booking', text: 'The date, times, venue with directions, act and contact. Press and hold this card for three seconds to delete the booking.', target: ['.bk-hero'] },
     { title: 'Status', text: moneyShown() ? 'Tap to change it: hold, offer, confirmed, advanced, done, paid. A cancelled booking stays in your records, out of clashes and money.' : 'Tap to change it: hold, offer, confirmed, advanced, done. A cancelled booking stays in your records, out of clashes.', target: ['.bk-status'] },
     { title: 'Times', text: 'Off stage is worked out from the set time and length. A time marked +1 is after midnight.', target: ['.bk-times'] },
-    { title: 'House rules', text: 'What this venue allows and doesn’t. The rules apply to every show there; edit the venue to change them.', target: ['.bk-hero .vn-rules'] },
+    model.showRulesVenue(b) && { title: 'House rules', text: 'What this venue allows and doesn’t, in one line: tap it for the full rules. They apply to every show there; edit the venue to change them.', target: ['#bk-rules'] },
     said != null && said !== 'no' && { title: 'Score this show', text: 'Logs the night on the act’s card with the date and venue filled in: add a score out of 100 and notes. The score then shows here; Edit changes it.' + (said === '' && model.showOver(b) ? ' If you missed it, Didn’t go says so and Tourbook stops asking.' : ''), target: ['.bk-score'] },
     said === 'no' && { title: 'Didn’t go', text: 'You said you missed this show, so it is not counted as seen. Change takes that answer back.', target: ['.bk-score'] },
     scoreable(b) && !actOf(b) && scoresShows() && !typedOnly(b) && { title: 'Score this show', text: `Pick the ${actWord()} you saw, then score the night here. It goes on their card.`, target: ['.bk-score'] },
     scoreable(b) && !actOf(b) && scoresShows() && typedOnly(b) && { title: 'Score this show', text: `Add them to your ${actWord()}s, then score the night here. It goes on their card.`, target: ['.bk-score'] },
     { title: 'Edit', text: 'Change the date, venue, times or contact.', target: ['.bk-edit'] },
-    { title: 'Copy, calendar, delete', text: `Duplicate makes a copy on another date${moneyShown() ? ' (on hold, without the money)' : ''}. Add to calendar saves a calendar file of this booking.`, target: ['.bk-actions'] },
-    { title: 'The boxes', text: 'Everything else about the booking, one box each: tap a box to open it. Boxes you open stay open.', target: ['.bk-blocks'] },
+    { title: 'More', text: `Under More: Duplicate makes a copy on another date${moneyShown() ? ' (on hold, without the money)' : ''}, Add to calendar saves a calendar file, then the maps, the ${actWord()}, the venue, and Delete… last.`, target: ['.bk-page .more-btn'] },
+    { title: 'The boxes', text: pageOpt('bookings', 'groups', null) === false ? 'Everything else about the booking, one box each: tap a box to open it. Boxes you open stay open on this device, on every one like it.'
+      : 'Everything else about the booking, one box each, under headings: tap a box to open it. Boxes you open stay open on this device, on every one like it.', target: ['.bk-blocks'] },
     foldedFor(b.kind).length > 0 && { title: 'More boxes', text: 'The boxes your role uses less, folded away under the others. Tap to open them. Settings → Your role changes which boxes are here.' + (workMark() ? ' The working boxes (line-up, setlist, take log and the rest) come with Tourbook’s working roles.' : ''), target: ['.bk-more'] },
   ].filter(Boolean);
-  const set = openSet(b.id);
+  const set = openSet(b.kind);
   const steps = x => { try { return (typeof x.tutorial === 'function' ? x.tutorial(b) : x.tutorial) || []; } catch { return []; } };
   const extra = [...blocksFor(b.kind), ...(set.has('more') ? foldedFor(b.kind) : [])].filter(x => set.has(x.id)).flatMap(steps);
   return [...base, ...extra];

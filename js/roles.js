@@ -26,7 +26,8 @@ export const SECTIONS = ['bookings', 'acts', 'people', 'songs', 'sessions', 'bac
 //              every other role sells merch at shows (owner list 27 Nov, item 1). merchByAct() below says whose is per act.
 //   welcome, tour   the welcome tour's first card and its stops ({ id, text }, at most five, in menu order).
 //   pages      small defaults on existing pages, read with pageOpt(page, key, fallback):
-//              bookings.open { kind: [box ids open at first] }, bookings.score (Score this show on a show you went to),
+//              bookings.open { kind: [box ids open at first] } (only while the device has saved none: pages/bookings.js),
+//              bookings.groups (the order of the headings over a booking's boxes, js/blocks/index.js GROUPS; false: no headings), bookings.score (Score this show on a show you went to),
 //              bookings.ask (false: not asked "Did you see them?" after a show unless the person turns it on; see askSeen),
 //              bookings.noActs (the booking form's hint while there are no acts to pick),
 //              acts.order ('name' | 'latest' | 'recent'), acts.tabs (an act's tabs: ['about'] leaves out the press kit and rider,
@@ -52,7 +53,7 @@ export const ROLES = [
       { id: 'acts', text: 'The artists you produce: contacts, links, members, the tech rider, and their sessions coming up.' },
       { id: 'money', text: 'Invoices from your rate or the clock’s hours, what’s unpaid or overdue, and the year’s totals.' },
     ],
-    pages: { bookings: { open: { session: ['clock', 'takes'] } }, acts: { seen: 'logged', empty: 'Add an artist you produce: their name, links and members. Their page keeps the tech rider and their sessions coming up.' }, people: { group: 'session' }, venues: { first: 'studio' }, tools: { tool: 'tempo' } } },
+    pages: { bookings: { open: { session: ['clock', 'takes'] }, groups: ['music', 'day', 'people', 'delivery', 'money', 'notes'] }, acts: { seen: 'logged', empty: 'Add an artist you produce: their name, links and members. Their page keeps the tech rider and their sessions coming up.' }, people: { group: 'session' }, venues: { first: 'studio' }, tools: { tool: 'tempo' } } },
   { id: 'manager', label: 'Manager', icon: '💼', what: 'Artist manager',
     blurb: 'Your acts’ dates, deals and deposits, advancing, settlements and the people around them.',
     sections: ['bookings', 'acts', 'backline', 'money', 'merch', 'people', 'venues', 'insurance'], start: 'bookings', names: { acts: 'Roster' }, merch: true,
@@ -66,7 +67,7 @@ export const ROLES = [
       { id: 'people', text: 'Promoters, agents, crew and players, with what each is booked on. Ask if someone is free for a date in one tap; the message never carries the money.' },
       { id: 'venues', text: 'Every room’s capacity, curfew, noise limit, load-in and contact, plus house rules that appear on every show there. A show warns you if its set would run past curfew.' },
     ],
-    pages: { bookings: { open: { show: ['deal', 'advance'] } }, acts: { seen: 'logged', empty: 'Add an act on your roster: its name, members and links. Its page keeps the press kit and the tech rider to send to promoters, and its dates coming up.' }, people: { group: 'contact' }, money: { earned: 'your acts earned' } } },
+    pages: { bookings: { open: { show: ['deal', 'advance'] }, groups: ['money', 'day', 'music', 'people', 'delivery', 'notes'] }, acts: { seen: 'logged', empty: 'Add an act on your roster: its name, members and links. Its page keeps the press kit and the tech rider to send to promoters, and its dates coming up.' }, people: { group: 'contact' }, money: { earned: 'your acts earned' } } },
   { id: 'band', label: 'Band', icon: '🥁', what: 'Musician',
     blurb: 'Gigs and rehearsals, setlists, who brings what gear, and the split after the show.',
     sections: ['bookings', 'songs', 'backline', 'tools', 'acts', 'money', 'merch', 'people', 'venues'], start: 'bookings', names: { acts: 'Bands' }, merch: true,
@@ -80,7 +81,7 @@ export const ROLES = [
       { id: 'acts', text: 'Your band’s page: members, links, a press kit with a QR code for the merch desk, and the tech rider with input list and stage plot. Add any other band you play in too.' },
       { id: 'money', text: 'What each gig paid, the settlement on the night and what every player got, settled or still owed.' },
     ],
-    pages: { bookings: { open: { show: ['running', 'setlist'], rehearsal: ['setlist'] }, ask: false }, acts: { sampleWork: false, seen: 'logged', empty: 'Add your band: its name, members and links. Its page keeps the press kit and the tech rider, and its gigs coming up. Add any other band you play in too.' }, songs: { view: 'setlists' } } },
+    pages: { bookings: { open: { show: ['running', 'setlist'], rehearsal: ['setlist'] }, ask: false, groups: ['music', 'day', 'people', 'delivery', 'money', 'notes'] }, acts: { sampleWork: false, seen: 'logged', empty: 'Add your band: its name, members and links. Its page keeps the press kit and the tech rider, and its gigs coming up. Add any other band you play in too.' }, songs: { view: 'setlists' } } },
   { id: 'solo', label: 'Solo artist', icon: '🎤', what: 'Singer-songwriter',
     blurb: 'Your own gigs and studio days, songs and setlists, your press kit and getting paid.',
     sections: ['bookings', 'songs', 'money', 'merch', 'acts', 'venues', 'people', 'tools'], start: 'bookings', names: { acts: 'My act' }, merch: true,
@@ -94,7 +95,7 @@ export const ROLES = [
       { id: 'acts', text: 'You as an act: bio and links, a one-page press kit with a QR code for the merch table, and the tech rider to send ahead.' },
       { id: 'venues', text: 'The rooms you play or want to: capacity, stage, PA, curfew, the contact, and the house rules that appear on every show there. + Book here starts a booking there.' },
     ],
-    pages: { bookings: { open: { show: ['deal', 'setlist'] }, noActs: 'Add yourself on the My act page to pick it here.', ask: false }, acts: { sampleWork: false, seen: 'logged', empty: 'Add yourself as an act: your name, bio and links. Its page keeps a one-page press kit and the tech rider to send ahead.' }, people: { group: 'session' } } },
+    pages: { bookings: { open: { show: ['deal', 'setlist'] }, groups: ['money', 'day', 'music', 'people', 'delivery', 'notes'], noActs: 'Add yourself on the My act page to pick it here.', ask: false }, acts: { sampleWork: false, seen: 'logged', empty: 'Add yourself as an act: your name, bio and links. Its page keeps a one-page press kit and the tech rider to send ahead.' }, people: { group: 'session' } } },
   { id: 'scout', label: 'Scout', icon: '🔭', what: 'A&R scout',
     blurb: 'Acts you’re watching: a score out of 100 each time you see them, and where they play next.',
     sections: ['bookings', 'acts', 'people', 'venues', 'merch'], start: 'bookings', names: { bookings: 'Shows' }, merch: true,
@@ -107,7 +108,7 @@ export const ROLES = [
       { id: 'people', text: 'Managers, agents, promoters and label contacts, with call, text and email one tap away and the acts they’re with.' },
       { id: 'venues', text: 'The rooms you scout in: capacity (so you know what a sell-out means), address and map, house rules (cameras, phones, age limit) that appear on every show there, and the shows you’ve been to there.' },
     ],
-    pages: { bookings: { open: { show: ['notes'], other: ['notes'], session: ['notes'], rehearsal: ['notes'] }, score: true }, acts: { sampleWork: false, order: 'latest', tabs: ['about'], empty: 'Add an act you’re watching: their name and links. Each time you see them, log a score out of 100; the card keeps the count, your average and latest score, and where they play next.' }, people: { group: 'contact' } } },
+    pages: { bookings: { open: { show: ['notes'], other: ['notes'], session: ['notes'], rehearsal: ['notes'] }, score: true, groups: false }, acts: { sampleWork: false, order: 'latest', tabs: ['about'], empty: 'Add an act you’re watching: their name and links. Each time you see them, log a score out of 100; the card keeps the count, your average and latest score, and where they play next.' }, people: { group: 'contact' } } },
   { id: 'audiophile', label: 'Audiophile', icon: '🎧', what: '',
     blurb: 'Bands you’ve seen with a score each time, gigs coming up, the rooms and the sound meter. For personal use, not for work.',
     sections: ['bookings', 'acts', 'venues', 'tools'], start: 'bookings', names: { acts: 'Bands', bookings: 'Gigs' }, merch: false,
@@ -120,7 +121,7 @@ export const ROLES = [
       { id: 'venues', text: 'Every room you’ve been to: capacity, PA, noise limit, house rules (cameras, phones, age limit) that appear on every gig there, and the gigs you saw there.' },
       { id: 'tools', text: 'The sound level meter: the level now in dB(A), the loudest moment and the last minute’s average, against the venue’s noise limit. A tuner, a metronome and tap tempo are here too.' },
     ],
-    pages: { bookings: { open: { show: ['notes'], other: ['notes'], session: ['notes'], rehearsal: ['notes'] }, score: true }, acts: { sampleWork: false, order: 'recent', tabs: ['about'], empty: 'Add a band you’ve seen or want to see. Each time you see them, log a score out of 100 with notes on the set and the sound; the card keeps your average, your latest score and their next dates.' }, tools: { tool: 'meter' } } },
+    pages: { bookings: { open: { show: ['notes'], other: ['notes'], session: ['notes'], rehearsal: ['notes'] }, score: true, groups: false }, acts: { sampleWork: false, order: 'recent', tabs: ['about'], empty: 'Add a band you’ve seen or want to see. Each time you see them, log a score out of 100 with notes on the set and the sound; the card keeps your average, your latest score and their next dates.' }, tools: { tool: 'meter' } } },
 ];
 // Jack of Trades (Master of None): every section, as Tourbook has always been. It is where Tourbook is before a role is chosen,
 // and a profile anyone can pick: the first card in the first-run question and in Settings → Your role (js/role-pick.js

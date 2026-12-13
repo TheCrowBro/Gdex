@@ -237,25 +237,20 @@ html[data-contrast=high] .bk-block, html[data-contrast=high] .bk-ev-any { border
 .bk-contact { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding-top: 10px; border-top: 1px solid var(--line); }
 .bk-contact-who { display: grid; min-width: 0; overflow-wrap: anywhere; }
 .bk-contact-btns { display: flex; flex-wrap: wrap; gap: 6px; }
-/* Duplicate, Add to calendar, Delete: three in a row while each one's longest word fits. A label wraps between words
-   only (never "Duplicat/e"), so on a narrow screen the buttons wrap onto another row instead, and with large text on a
-   phone each takes a row of its own, its icon beside the words. */
-.bk-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
-.bk-actions .btn { flex: 1 1 0; min-width: min-content; overflow-wrap: normal; flex-direction: column; justify-content: center; gap: 2px; min-height: 60px; padding: 6px 4px; font-size: .82rem; line-height: 1.15; text-align: center; white-space: normal; background: var(--bg2); }
-.bk-actions .btn > span { font-size: 1.2rem; line-height: 1; }
-@media (max-width: 400px) {
-  html[data-text=large] .bk-actions { flex-direction: column; }
-  html[data-text=large] .bk-actions .btn { flex: none; flex-direction: row; justify-content: flex-start; gap: 10px; min-height: var(--hit); padding: 6px 14px; text-align: left; }
-}
-@media (max-width: 480px) {
-  html[data-text=xlarge] .bk-actions { flex-direction: column; }
-  html[data-text=xlarge] .bk-actions .btn { flex: none; flex-direction: row; justify-content: flex-start; gap: 10px; min-height: var(--hit); padding: 6px 14px; text-align: left; }
-}
-.bk-actions .bk-delete { color: var(--danger); }
-.bk-actions .bk-delete:hover { border-color: var(--danger); }
-
 /* the boxes (blocks); the ones the role keeps out of the way sit in the More boxes fold, laid out the same */
 .bk-blocks, .bk-more-blocks { display: grid; gap: 8px; align-items: start; }
+/* Under quiet headings (Vdex's foldGroup look): a group is not a fold, only a name for the boxes under it. */
+.bk-group { display: grid; gap: 8px; align-items: start; min-width: 0; }
+.bk-group-head { margin: 12px 2px 0; font-size: .95rem; color: color-mix(in srgb, var(--muted) 80%, var(--text)); } /* the muted alone is too faint on the light page */
+.bk-blocks > .bk-group:first-child > .bk-group-head { margin-top: 4px; }
+/* The house rules in the header: one line that opens onto the full rules. */
+.bk-rules > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-height: var(--hit); padding: 2px 0; }
+.bk-rules > summary::-webkit-details-marker { display: none; }
+.bk-rules > summary::after { content: '›'; content: '›' / ''; color: var(--muted); font-size: 1.2rem; margin-inline-start: auto; transition: transform .15s ease; }
+.bk-rules[open] > summary::after { transform: rotate(90deg); }
+.bk-rules > summary:focus-visible { outline: 3px solid var(--focus); border-radius: 8px; }
+.bk-rules-word { font-weight: 700; }
+.bk-rules > .vn-rules { margin-top: 4px; }
 .blk { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); scroll-margin-top: 12px; min-width: 0; }
 .blk > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px 12px; min-height: calc(var(--hit) + 8px); }
 .blk > summary::-webkit-details-marker { display: none; }
@@ -350,9 +345,9 @@ html[data-contrast=high] .bk-block, html[data-contrast=high] .bk-ev-any { border
   .bk-calview .bk-agenda .list { grid-template-columns: 1fr; }
   .bk-calview .bk-day { min-height: 104px; }
   .bk-calview .bk-day-tall { min-height: 160px; }
-  .bk-actions { max-width: 620px; }
-  .bk-blocks, .bk-more-blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .bk-blocks > .blk[open], .bk-more-blocks > .blk[open] { grid-column: 1 / -1; } /* closed boxes two by two; an open one takes the whole width, never leaving a gap beside it */
+  .bk-blocks, .bk-more-blocks, .bk-group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bk-blocks > .bk-group, .bk-group > .bk-group-head { grid-column: 1 / -1; }
+  .bk-blocks > .blk[open], .bk-more-blocks > .blk[open], .bk-group > .blk[open] { grid-column: 1 / -1; } /* closed boxes two by two; an open one takes the whole width, never leaving a gap beside it */
 }
 
 /* The legend shows the dot shapes (filled, hollow, faded); a day's dots take the act's colour, so the legend's are neutral. */
