@@ -11,6 +11,7 @@ import { openForm } from '../form.js';
 import { qrSvg, loadQR } from '../qr.js';
 import { saveFile, fileName } from '../print.js';
 import { sheetTutorial } from '../tour.js';
+import { moreButton } from '../more-menu.js';
 import { playField, playLabel, playTime } from '../model.js'; // the time a show is sorted by, printed on its row
 import { sectionName, pageOpt, actWord, moneyShown } from '../roles.js';
 import { gateWork } from '../licence-state.js'; // the working boxes and paid records a free role reaches (the build spec [S-3])
@@ -469,7 +470,13 @@ function draw(root) {
   } else list = h('div', { class: 'list' }, shown.map(card));
 
   root.replaceChildren(h('div', { class: 'pp-page' },
-    h('div', { class: 'page-head' }, h('h1', null, sectionName('people', 'People')), h('button', { class: 'btn primary', type: 'button', id: 'pp-add', 'aria-label': 'Add a person', onclick: add }, '+ Add')),
+    h('div', { class: 'page-head' }, h('h1', null, sectionName('people', 'People')),
+      h('div', { class: 'more-head' },
+        // More, while anyone is on screen: everyone (or the people shown) as a contacts file.
+        shown.length > 0 && moreButton([{ ico: '⤓', id: 'pp-export', onclick: () => exportContacts(shown),
+          label: filtered ? (shown.length === 1 ? 'Save this one as a contact' : `Save these ${shown.length} as contacts`) : 'Save everyone as contacts',
+          sub: 'A contacts file (.vcf) your phone or computer can import' }], { name: 'More people tools', fk: 'pp-more' }),
+        h('button', { class: 'btn primary', type: 'button', id: 'pp-add', 'aria-label': 'Add a person', onclick: add }, '+ Add'))),
     (all.length > 3 || S.q) && h('input', { class: 'search', id: 'pp-search', type: 'search', placeholder: 'Search name, role, instrument, act…', value: S.q, 'aria-label': 'Search people', autocomplete: 'off',
       oninput: e => { S.q = e.target.value; again(); } }),
     all.length > 0 && h('div', { class: 'chips pp-groups', role: 'group', 'aria-label': 'Show a group' },
@@ -479,9 +486,7 @@ function draw(root) {
       chip('pp-a-all', !S.act, () => { S.act = ''; again(); }, `All ${actWord()}s`),
       actsWithPeople.map(a => chip('pp-a-' + a.id, S.act === a.id, () => { S.act = S.act === a.id ? '' : a.id; again(); }, dot(a), a.name))),
     filtered && shown.length > 0 && h('p', { class: 'muted small pp-showing', role: 'status' }, `Showing ${plural(shown.length, 'person', 'people')} of ${all.length}.`),
-    list,
-    shown.length > 0 && h('div', { class: 'actions pp-foot' },
-      h('button', { class: 'btn ghost small', type: 'button', id: 'pp-export', onclick: () => exportContacts(shown) }, filtered ? (shown.length === 1 ? '⤓ Save this one as a contact (.vcf)' : `⤓ Save these ${shown.length} as contacts (.vcf)`) : '⤓ Save everyone as contacts (.vcf)'))));
+    list));
 }
 
 // Who to add first, by the group + Add starts in.
@@ -501,7 +506,7 @@ export const people = {
     { title: actsTitle(), text: 'Show only the people in one act.', target: ['.pp-actfilter'] },
     { title: 'A person', text: 'Their role, instruments, company, acts and next booking. Tap the card to ask if they’re free, share their contact, or see their ' + (moneyShown() ? 'bookings, rate and notes' : 'bookings and notes') + '.', target: ['.pp-card .pp-main'] },
     { title: 'Call, text or email', text: 'Straight from the card, with the number and address saved for them.', target: ['.pp-card .pp-quick'] },
-    { title: 'Save as contacts', text: 'Save the people on screen as a contacts file (.vcf) your phone or computer can import.', target: ['#pp-export'] },
+    { title: 'Save as contacts', text: 'Under More: save the people on screen as a contacts file (.vcf) your phone or computer can import.', target: ['.pp-page .page-head .more-btn'] },
     { title: 'Nobody here yet', text: FIRST_ADD[moneyShown() ? newGroup() : 'contact'] || FIRST_ADD.band, target: ['#pp-empty-add'] },
   ],
 };

@@ -2,7 +2,7 @@
 // status, duplicate, delete from the page and by press and hold, the .ics files), and the bookings feature's own boxes
 // (advance checklist with the person's own lines and the advance email, line-up & gear with clashes, notes).
 const fs = require('fs');
-const { open, ok, sleep, toMonth, typePick } = require('../helpers.cjs');
+const { open, ok, sleep, toMonth, typePick, moreTool } = require('../helpers.cjs');
 
 const rec = (page, id) => page.evaluate(id => import('./js/store.js').then(s => { const b = s.byId('bookings', id); return b ? JSON.parse(JSON.stringify(b)) : null; }), id);
 const byVenueName = (page, n) => page.evaluate(n => import('./js/store.js').then(s => { const b = s.db.bookings.find(x => x.venueName === n); return b ? JSON.parse(JSON.stringify(b)) : null; }), n);
@@ -292,7 +292,7 @@ const unfold = t => t.replace(/\r\n /g, '');
   ok('…and Delete booking deletes it', !(await rec(page, SID)) && (await page.locator('.bk-agenda .bk-card', { hasText: 'Moth Club' }).count()) === 0 && (await page.locator('.toast', { hasText: 'Booking deleted' }).count()) >= 1);
 
   /* ---- export the calendar ---- */
-  const all = await download(page, () => page.locator('.bk-export').click());
+  const all = await download(page, () => moreTool(page, 'Export calendar'));
   const upcomingCount = await page.evaluate(() => import('./js/store.js').then(s => s.upcoming().length));
   ok('Export calendar saves every upcoming booking in one file', (all.text.match(/BEGIN:VEVENT/g) || []).length === upcomingCount && upcomingCount >= 4 && /X-WR-CALNAME:Tourbook/.test(all.text), `${(all.text.match(/BEGIN:VEVENT/g) || []).length} of ${upcomingCount}`);
   ok('…with no deals or fees in it', !/Guarantee|\$|fee/i.test(unfold(all.text)));

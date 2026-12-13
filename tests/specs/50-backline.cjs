@@ -2,7 +2,7 @@
 // the item sheet with the bookings using it (and a clash), stage packs with quantities, the inventory print and CSV,
 // a pack's packing list, deleting, and an item deleted while its sheet is open.
 const fs = require('fs');
-const { open, ok, sleep, go } = require('../helpers.cjs');
+const { open, ok, sleep, go, moreTool } = require('../helpers.cjs');
 
 const gear = (page, id) => page.evaluate(i => import('./js/store.js').then(s => s.byId('gear', i)), id);
 // Runs fn(store module, arg) in the page (the module is put on window.__s once, below).
@@ -18,7 +18,7 @@ const cards = page => page.locator('#page .bl-card').count();
 
   /* ---------------- empty ---------------- */
   ok('an empty backline says what goes here', /guitar, amp, mic and DI/.test(await text(page, '#page .empty')));
-  ok('no stats or inventory buttons without items', (await page.locator('#page .bl-stats, #page .bl-docs').count()) === 0);
+  ok('no stats, and no More with the inventory, without items', (await page.locator('#page .bl-stats, #page .more-btn').count()) === 0);
   await page.click('#bl-tab-packs');
   ok('the packs view asks for items first', /items first/.test(await text(page, '#page .empty')));
   ok('the packs tab is selected', (await page.getAttribute('#bl-tab-packs', 'aria-selected')) === 'true');
@@ -180,8 +180,9 @@ const cards = page => page.locator('#page .bl-card').count();
   await sleep(300);
   let printed = await page.evaluate(() => window.__printed.pop() || '');
   ok('a pack prints a packing list with tick boxes', /PACKING LIST/.test(printed) && /Festival pack/.test(printed) && /☐/.test(printed) && /Telecaster/.test(printed));
+  ok('Stage packs has no More: the inventory is on Items', (await page.locator('#page .more-btn').count()) === 0);
   await page.click('#bl-tab-items');
-  await page.click('#bl-inv');
+  await moreTool(page, 'Inventory');
   await page.waitForSelector('.bl-inv-paper .cs-doc');
   ok('Inventory opens a preview of the document', (await sheetTitle(page)) === 'Backline inventory' && (await page.locator('.bl-inv-paper tr.bl-line').count()) === 11);
   await page.click('#bl-inv-print');
@@ -203,7 +204,7 @@ const cards = page => page.locator('#page .bl-card').count();
   ok('Web page saves a standalone document', /\.html$/.test(dl.suggestedFilename()) && /<!doctype html>/i.test(file) && /BACKLINE INVENTORY/.test(file));
   await page.keyboard.press('Escape');
   await sleep(200);
-  [dl] = await Promise.all([page.waitForEvent('download'), page.click('#bl-csv')]);
+  [dl] = await Promise.all([page.waitForEvent('download'), moreTool(page, 'CSV')]);
   file = fs.readFileSync(await dl.path(), 'utf8');
   const lines = file.trim().split(/\r?\n/);
   ok('the page CSV lists every item and a total row', lines.length === 13 && /Telecaster/.test(file) && /^,Total,,,,,20,,12118,/.test(lines[lines.length - 1]), lines[lines.length - 1]);
