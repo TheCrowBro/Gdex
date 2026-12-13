@@ -72,6 +72,7 @@ Set `ELECTRON_SKIP_BINARY_DOWNLOAD=1` before `npm ci` unless you need the deskto
 | `js/bookings-cal.js`, `js/bookings-kit.js` | The calendar's views (drawn for `pages/bookings.js`), and the helpers the two share. |
 | `js/acts-ask.js`, `js/venues-rules.js`, `js/acts-sample.js` | "Did you see them?" after a show; a venue's house rules wherever they are drawn; an act's Sample work (its link on the act form, its QR code on the act's card). |
 | `js/combo.js` | The type-and-pick box: the booking form's band and venue boxes (`js/form.js` type `combo`; "The band and venue boxes" below). |
+| `js/feedback.js`, `js/release-notes.js`, `js/whats-new.js` | Report a problem or send feedback (an email the person sends from their own email app), the release notes, and What's new after an update ("Feedback and What's new" below). |
 | `js/start.js` | The start: every role's first steps (an act, a place, then a booking, in the role's words), taken straight after it is picked on a device with nothing in it ("The start" below). |
 | `js/search.js`, `js/search-dates.js` | The search: the box at the top of every page (in the section menu's bar), the `/` key and the results it opens over the page; the dates it reads. |
 | `js/licence-state.js`, `js/licence.js`, `js/licence-web.js`, `js/licence-note.js`, `js/terms.js`, `js/licence-config.js`, `js/licence-keys.js`, `js/tax.js`, `css/licence.css` | The licence (below): the state every module asks, its sheets, panel and bar, the website's talk with the licence server, the sign-in's signature check, the one-time terms sheet, the owner's switch, the public keys (generated), the price with tax. |
@@ -203,6 +204,7 @@ roles' free days started, which a backup file carries beside the database once l
 | `tourbook-cal-view` | The calendar's view: `month`, `two`, `week`, `three` or `day`. Read and written only through `calMode()` / `saveCalMode()` (`js/bookings-kit.js`); only the calendar's view buttons save it. | kept |
 | `tourbook-role` | The role (`setRole`). | cleared |
 | `tourbook-ask-seen` | "Did you see them?" on or off (`setAskSetting`). | cleared |
+| `tourbook-seen-release` | What's new (`js/whats-new.js`): the id of the latest release-notes entry this device has seen. | cleared |
 | `tourbook-start` | A start under way (`js/start.js`): its role and the ids of what its forms saved, `{ role, made }`; absent otherwise. | cleared |
 | `tourbook-licence` | The website's licence (`js/licence-state.js`, `js/licence-web.js`): `{ on?, statusAt?, first?, seen?, token?, licence?, via?, checked?, tried?, cancelled?, expired? }`. Its second copy of the free days is IndexedDB `tourbook` / `kv` / `licence-days` (`{ first, seen }`), which Erase does not touch either. | **kept** |
 | `tourbook-terms` | The terms agreed at the first working use: `{ v: TERMS_VERSION, at }` (`js/terms.js`). | **kept** |
@@ -1624,6 +1626,37 @@ browser kept, a reload either side of 3 minutes, a list with no time, `openSetti
 (drawn open from its first draw), in the background mid-task (typing an IBAN, a sheet up), the view after closing in
 place at 360 × 640 (with and without a focus inside), and Erase.
 
+### Feedback and What's new (`js/feedback.js`, `js/release-notes.js`, `js/whats-new.js`)
+
+The owner (27 Nov 2026): "A feedback button in settings and it should be obvious and separate from the rest of
+settings. Use Vdex as a reference." "Patch notes message when opening but have an easy way to close if people want to
+ignore it." Notes are simple bullets, grammar-checked, with anything long under "and more".
+
+* **Settings' first card** (`#se-fb`, right under the heading, outside the sections): "💬 Report a problem or send
+  feedback…" (`#se-feedback`) and "📝 What’s new" (`#se-whats-new`). Both modules are fetched on the first tap.
+* **`openFeedback()`** (`js/feedback.js`; the top bar's menu may call it too): a sheet "Report a problem or send
+  feedback" with the kind (`input[name=fb-kind]`: `problem`, `idea`, `other`, which set the subject), a box
+  (`#fb-text`) and `a#fb-send`, a `mailto:` to `SUPPORT` (support@crowmade.app) with the message, then `details()`: the
+  version and build, the role's name, where it runs (website, installed app, desktop app), the browser, the window and
+  screen, the display choices, the language and time zone, online or not. Never a record, the profile or anything typed
+  into Tourbook; Tourbook sends nothing. When the page neither loses the focus nor is hidden within 2 seconds of the tap,
+  no email app opened: `.fb-fallback` says "Couldn’t open your email app?" with the address and Copy (`#fb-copy`: To,
+  Subject, the message and the details). It has a walkthrough (`sheetTutorial`).
+* **`NOTES`** (`js/release-notes.js`): `[{ id, date, bullets, more }]`, newest first, the id one more per publish.
+  Before each publish the release adds its entry at the top (CLAUDE.md, Publishing).
+* **`whatsNewAtOpen({ first })`**, called once by `js/app.js` as Tourbook opens: on a first run (the welcome tour not
+  seen, or a start under way) it only marks the latest as seen. Otherwise the entries newer than `tourbook-seen-release`
+  (all of them for a device with no key, which used Tourbook before the notes), at most the 3 latest, show in one sheet
+  "What’s new": each entry's bullets (`.wn-list`), its `more` folded under "and more" (`details.wn-more`), a big Close
+  (`#wn-close`), ✕ and Escape, any of which marks the latest seen. It waits until no sheet, walkthrough card or start
+  (`tourbook-start`) is on screen, twice in a row 400 ms apart, so it never covers "Who’s using Tourbook?", the start,
+  the terms or "Did you see them?".
+* **`showWhatsNew()`**: every entry, whenever asked (Settings, the top bar's menu).
+* `tests/helpers.cjs` `open()` and every spec that makes its own context with the welcome tour done seed
+  `tourbook-seen-release` as `'9999'`, so the card never opens over a spec's own work. `72-feedback-notes` checks the
+  card's place, the email (address, details, no records), the fallback, What's new against `NOTES` (so a new entry
+  never breaks it), first runs, sheets, cards and starts, 320 px with Extra large text, and Erase.
+
 ## The licence (`js/licence-state.js`, `js/licence.js`, `js/licence-web.js`; decisions §9)
 
 The Audiophile is free for good, for personal use: the terms say it is not for work, which needs a working role (decisions
@@ -1939,7 +1972,7 @@ backline, take, comp, stems, split sheet.
   reading of the link, the form, the card's code, Show big, Share link, every role, 320 px), `51-band-gear` (each
   band's gear in a fold, with your investment: the model's sums, the form, the folds, every role, 320 px), `55-venues`,
   `56-rules`, `60-tools`, `62-roles-pages`, `65-insurance`, `70-settings`, `71-settings-folds` (Settings' sections closed
-  again after 3 minutes away); the licence's `75-licence-off`,
+  again after 3 minutes away), `72-feedback-notes` (feedback and What's new); the licence's `75-licence-off`,
   `76-licence-roles`, `77-licence-web`, `78-licence-desktop-ui`, `79-licence-e2e` (the real Worker under the real page,
   and the real desktop licence against it); the server's `80-licence-codes`, `81-licence-worker`, `82-site-publish`,
   `83-legal-pages`; the desktop's `85-desktop-licence`, `86-download-page` and `tests/desktop.mjs` (Electron under
@@ -1970,7 +2003,7 @@ need a change there, describe it in your report instead.
 | people | `js/pages/people.js`, `js/pages/insurance.js`, `css/people.css`, `tests/specs/45-people.cjs`, `tests/specs/65-insurance.cjs` |
 | backline | `js/pages/backline.js`, `js/pages/venues.js`, `js/venues-rules.js` (house rules), `css/backline.css`, `tests/specs/50-backline.cjs`, `tests/specs/51-band-gear.cjs`, `tests/specs/55-venues.cjs`, `tests/specs/56-rules.cjs` |
 | tools | `js/pages/tools.js`, `js/audio.js`, `css/tools.css`, `tests/specs/60-tools.cjs`, `tests/specs/62-roles-pages.cjs` (with songs, people, money) |
-| settings | `js/pages/settings.js`, `js/backup.js`, `css/settings.css`, `tests/specs/70-settings.cjs`, `tests/specs/71-settings-folds.cjs` |
+| settings | `js/pages/settings.js`, `js/backup.js`, `js/feedback.js`, `js/release-notes.js`, `js/whats-new.js`, `css/settings.css`, `tests/specs/70-settings.cjs`, `tests/specs/71-settings-folds.cjs`, `tests/specs/72-feedback-notes.cjs` |
 | search | `js/search.js`, `css/search.css`, `tests/specs/46-search.cjs` |
 | card | `js/pages/card.js`, `css/card.css`, `tests/specs/49-my-card.cjs` |
 | licence | `js/licence-state.js`, `js/licence.js`, `js/licence-web.js`, `js/licence-note.js`, `js/terms.js`, `css/licence.css`, and the licence's lines in the pages it gates (the free days in `js/backup.js`'s files and chooser among them); `tests/specs/75`–`79`, `93`. Nobody but the owner's publish changes `js/licence-config.js` or `desktop/licence-on.json`. |

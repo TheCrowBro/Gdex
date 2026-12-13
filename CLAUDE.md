@@ -59,5 +59,5 @@ deployed, uploaded or released (the website, the Worker, the desktop app) withou
 refuses any other branch, and GitHub lists it under Actions only once it is on the default branch): the approved work
 is merged into `main` and pushed, with the owner's go-ahead, before each publish. A deploy always names its config
 (`npx wrangler deploy --config wrangler.jsonc` in `cloudflare/`, as `.github/workflows/publish.yml` does after its
-guard): never add another Wrangler command or config to a workflow. Before a release, `node tools/stamp-build.mjs` stamps the build so installed copies
+guard): never add another Wrangler command or config to a workflow. Before each publish, add a release-notes entry at the top of `js/release-notes.js` (the next id; simple bullets, grammar-checked, long items under `more`). Before a release, `node tools/stamp-build.mjs` stamps the build so installed copies
 update.
