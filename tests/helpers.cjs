@@ -100,4 +100,26 @@ async function passStart(page, { role = 'audiophile', band = 'The Moths', venue 
   await page.waitForFunction(t => (document.querySelector('.tour-card #tour-title') || {}).textContent === t, w.done, { timeout: 10000 });
   await sleep(300);
 }
-module.exports = { open, ok, sleep, go, topSheet, toMonth, BASE, licenceLeg, licenceAt, typePick, passStart, START_WORDS };
+// A page's ⋯ More (js/more-menu.js): scroll it into view, wait for the scroll to settle, open it and click the tool
+// named `name` (its bold name, exactly, or a RegExp). scope: where the More button is ('#page', or a box inside it).
+async function moreTool(page, name, scope = '#page') {
+  const btn = page.locator(`${scope} .more-btn`).first();
+  await btn.scrollIntoViewIfNeeded();
+  await sleep(300);
+  if ((await btn.getAttribute('aria-expanded')) !== 'true') await btn.click();
+  await page.waitForSelector('.more-menu [role=menuitem]');
+  const item = page.locator('.more-menu [role=menuitem]').filter({ has: page.locator('.more-name', { hasText: name instanceof RegExp ? name : new RegExp('^' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$') }) }).first();
+  await item.click();
+}
+// The names of the tools under a page's More, opened and closed again ([] when there is no More).
+async function moreNames(page, scope = '#page') {
+  const btn = page.locator(`${scope} .more-btn`).first();
+  if (!(await btn.count())) return [];
+  await btn.scrollIntoViewIfNeeded(); await sleep(300); await btn.click();
+  await page.waitForSelector('.more-menu [role=menuitem]');
+  const names = await page.$$eval('.more-menu .more-name', els => els.map(e => e.textContent));
+  await page.keyboard.press('Escape'); await page.waitForSelector('.more-menu', { state: 'detached' });
+  return names;
+}
+
+module.exports = { open, ok, sleep, go, topSheet, toMonth, BASE, licenceLeg, licenceAt, typePick, passStart, START_WORDS, moreTool, moreNames };

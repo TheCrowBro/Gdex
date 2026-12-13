@@ -14,6 +14,7 @@ import { db, byId, covers, lastDay, byPlay } from './store.js';
 import * as model from './model.js';
 import { moneyShown, sectionName, actWord } from './roles.js';
 import { runOfDay } from './ics.js';
+import { moreButton } from './more-menu.js';
 import { isoOk, monthStart, addDays, safeColor, actStyle, tone, pill, multi, dateRange, sortByName, capital, KIND_CHIP, cardExtras, CAL_MODES, saveCalMode } from './bookings-kit.js';
 import { formerlyLine } from './bookings-kit.js'; // "formerly The Night Owls" under the name of a booking from before its act changed its name
 
@@ -145,7 +146,7 @@ export function calendarView(ctx) {
     h('div', { class: 'page-head' },
       isDay ? h('h1', null, pageName()) : h('h1', { tabindex: '-1', 'data-view-head': '' }, pageName()),
       h('div', { class: 'bk-head-actions' },
-        h('button', { type: 'button', class: 'btn ghost small bk-export', title: 'Save your upcoming bookings as a calendar file (.ics)', onclick: X.exportCalendar }, '📆 Export calendar'),
+        moreButton([{ ico: '📆', label: 'Export calendar', sub: 'Your upcoming bookings as a calendar file (.ics)', id: 'bk-export', onclick: X.exportCalendar }], { name: 'More calendar tools', fk: 'bk-cal-more' }),
         h('button', { type: 'button', class: 'btn primary bk-new', onclick: () => X.newBooking({ date: newDate }) }, '+ New'))),
     h('section', { class: 'cal-panel box-dark bk-cal-panel', 'aria-label': 'Calendar' },
       views,
@@ -519,7 +520,7 @@ export function calendarSteps(ctx) {
   const mode = modeOf(X.S);
   return [
     { title: 'New booking', text: 'Add a show, a studio session, a rehearsal or anything else in the diary.', target: ['.bk-new'] },
-    { title: 'Export calendar', text: moneyShown() ? 'Saves your upcoming bookings as a calendar file for Apple, Google or Outlook Calendar, or to send to the band. No fees or deals go in it.' : 'Saves your upcoming bookings as a calendar file for Apple, Google or Outlook Calendar.', target: ['.bk-export'] },
+    { title: 'Export calendar', text: moneyShown() ? 'Under More: saves your upcoming bookings as a calendar file for Apple, Google or Outlook Calendar, or to send to the band. No fees or deals go in it.' : 'Under More: saves your upcoming bookings as a calendar file for Apple, Google or Outlook Calendar.', target: ['.page-head .more-btn'] },
     { title: 'Views', text: 'Month, 2 weeks, Week, 3 days or Day. Tourbook opens on the one you picked here last.', target: ['.bk-views'] },
     // A day with nothing on has no grid: no hours to speak of, and nothing to tap, so those two steps are skipped there.
     { title: 'The calendar', text: gridHelp(mode), target: [mode === 'day' ? '.bk-dayview .bk-grid' : '.bk-cal-panel'] },

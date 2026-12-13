@@ -25,7 +25,6 @@
 .pp-act-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .pp-next { font-size: .8rem; color: var(--muted); overflow-wrap: anywhere; }
 .pp-card .pp-quick { margin-top: 10px; }
-.pp-foot { margin-top: 6px; }
 
 /* ---------- person sheet ---------- */
 .pp-hero { display: flex; gap: 14px; align-items: center; margin: 2px 0 4px; }
@@ -102,4 +101,3 @@
 .ins-stats .stat span { overflow-wrap: break-word; }
 
 /* The footer button wraps rather than pushing the page sideways (extra-large text on a small phone). */
-.pp-foot .btn { max-width: 100%; white-space: normal; text-align: center; }
