@@ -671,7 +671,7 @@ kind of booking, not per booking: `tourbook-bk-open` `{ show: [ids], session: [i
 draw (a blocked storage keeps the visit's copy). Not in the database, so not in backups; Erase this device removes it.
 While nothing is saved for a kind, the role's `pages.bookings.open` says which boxes start open. `openBooking(id, { box })`,
 `ctx.open(id)` (into More boxes too), the start's last card and a walkthrough open what they need, and it stays open.
-The Delete sheet says a gig's tickets go with it when it has any (`js/tickets.js` `ticketsOf`). `95-booking-page`
+The Delete sheet says a gig's tickets go with it when it has any (`js/tickets.js` `ticketsOf`). `96-booking-page`
 checks all of this.
 
 A role's `pages.bookings.open` opens some boxes while this device has saved no open folds for that kind. With money off, new and
