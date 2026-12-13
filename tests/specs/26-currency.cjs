@@ -11,7 +11,7 @@
 // currency picked on a new device wipe the billing settings of another. Other devices: de-DE (a fresh device's tour and
 // a merge), nb-NO and da-DK ('kr'), en-US, en-AU, en-CA (a Canadian invoicing in US dollars), and in the licence leg a
 // role read-only.
-const { ok, sleep, go, topSheet, BASE, licenceLeg, searchFor } = require('../helpers.cjs');
+const { ok, sleep, go, topSheet, BASE, licenceLeg, moreTool, searchFor } = require('../helpers.cjs');
 const { chromium } = require('playwright');
 const LIVE = process.env.TOURBOOK_LICENCE === 'on';
 
@@ -170,7 +170,7 @@ async function searchMoney(page, q) {
   ok('its bank QR is the European one with the amount in euros', pay.qr.kind === 'epc' && pay.qr.text.split('\n')[7] === 'EUR250.00', JSON.stringify(pay.qr.text));
   ok('the euro needs no code by the total (€ says it)', /Total: €250\.00/.test(pay.text), pay.text);
   // The client's link: the page opens in euros, with the Pay button in euros.
-  await page.click('#mn-link-invoice');
+  await moreTool(page, 'Client link', '#blk-money');
   await page.waitForSelector('#mn-link-text');
   const url = await page.inputValue('#mn-link-text');
   await page.keyboard.press('Escape');
@@ -245,7 +245,7 @@ async function searchMoney(page, q) {
   const noAct = page.locator('.mn-act', { hasText: 'No act' }).first();
   const act = { earned: await noAct.locator('.mn-amt b').innerText(), sub: await noAct.locator('.mn-act-sub').innerText() };
   ok('By act: the act’s earnings and profit per currency, never added across', act.earned === '£900 GBP\n€400 EUR' && /profit £900 GBP \+ €400 EUR/.test(act.sub) && !/1,300/.test(act.earned + act.sub), JSON.stringify(act));
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#mn-csv-invoices')]);
+  const [dl] = await Promise.all([page.waitForEvent('download'), moreTool(page, /^Invoices /)]);
   const csv = require('fs').readFileSync(await dl.path(), 'utf8');
   ok('the invoices spreadsheet has a currency column', /Paid on,Currency/.test(csv) && /,EUR\r?\n|,EUR$/m.test(csv) && /,GBP\r?\n|,GBP$/m.test(csv), csv.split('\n').slice(0, 3).join(' / '));
   // The costs box: income in euros is not taken from costs in pounds.
@@ -274,7 +274,7 @@ async function searchMoney(page, q) {
   await page.waitForSelector('.mn-stats');
   const st2 = { paid: await stat('paid'), overdue: await stat('overdue') };
   ok('paid and overdue are each one line per currency, never added together', st2.paid === '£200 GBP\n€100 EUR' && st2.overdue === '£300 GBP\n€600 EUR', JSON.stringify(st2));
-  const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('#mn-csv-shows')]);
+  const [dl2] = await Promise.all([page.waitForEvent('download'), moreTool(page, /^Shows and settlements /)]);
   const shows = require('fs').readFileSync(await dl2.path(), 'utf8').replace(/^﻿/, '').split(/\r?\n/);
   ok('the shows’ spreadsheet ends with the fee’s currency', /,Settled,Fee currency$/.test(shows[0]) && /,EUR$/.test(shows.find(l => l.startsWith(`${Y}-01-06`)) || '') && /,GBP$/.test(shows.find(l => l.startsWith(`${Y}-01-05`)) || ''), shows.slice(0, 4).join(' / '));
   await run(page, () => import('./js/store.js').then(s => { s.remove('bookings', 'c-p1'); s.remove('bookings', 'c-p2'); }));

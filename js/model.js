@@ -779,6 +779,19 @@ export function playersFee(b, hours) {
 // The invoice a booking's income is read from (a booking not cancelled; the invoice not void, with lines), or null: its
 // income is then in the invoice's currency (js/money-currency.js docCur), not always yours.
 export const incomeInvoice = b => { const inv = b && isLive(b) && b.invoice; return inv && typeof inv === 'object' && inv.status !== 'void' && Array.isArray(inv.lines) && inv.lines.length ? inv : null; };
+// The Quote & invoice box's words when there are no figures to give: "No quote yet", "Quote sent" (its status),
+// "Invoice #N unpaid" (or void, or a draft) and "Paid". paid: whether the invoice is paid in full (js/money.js isPaid,
+// which sums its tax and payments).
+export function quoteInvoiceState(b, paid = false) {
+  const inv = b && b.invoice && typeof b.invoice === 'object' ? b.invoice : null, q = b && b.quote && typeof b.quote === 'object' ? b.quote : null;
+  if (inv) {
+    if (inv.status === 'void') return `Invoice #${inv.number} void`;
+    if (paid) return 'Paid';
+    return inv.status === 'draft' ? `Invoice #${inv.number} draft` : `Invoice #${inv.number} unpaid`;
+  }
+  if (q) return `Quote ${({ draft: 'draft', sent: 'sent', accepted: 'accepted', declined: 'declined' })[q.status] || 'draft'}`;
+  return 'No quote yet';
+}
 // What a booking brings in (before costs and tax), for the money page and the calendar: what its invoice bills when it
 // has one (not void), else a show's deal (at the counted door when settled, else at the guarantee) or a session's fee;
 // nothing for a cancelled booking.

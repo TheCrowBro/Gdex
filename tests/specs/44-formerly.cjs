@@ -583,10 +583,10 @@ const OLD = /Night Owls|The Owls|formerly|Owlets/i; // nothing sent to other peo
     file = await dl(() => moreTool(page, 'Add to calendar', '.bk-page > .page-head'));
     ok('Add to calendar on a show from before the change: the current name only', /SUMMARY:Owl Parliament @ The Crown/.test(file.text) && !OLD.test(file.text) && !OLD.test(file.name), file.name);
     await go(page, 'money');
-    await page.waitForSelector('#mn-csv-shows');
+    await page.waitForSelector('#page .page-head .more-btn');
     // This year always has a show of the act (three days back, or five days on) and the invoice made a moment ago.
     const moneyText = [await page.locator('#page').innerText()];
-    const csvs = [await dl(() => page.click('#mn-csv-shows')), await dl(() => page.click('#mn-csv-invoices'))];
+    const csvs = [await dl(() => moreTool(page, /^Shows and settlements /)), await dl(() => moreTool(page, /^Invoices /))];
     ok('the Money page names the act by its current name only', /Owl Parliament/.test(moneyText.join('\n')) && !OLD.test(moneyText.join('\n')), (moneyText.join('\n').match(/.{0,30}(Night Owls|formerly).{0,30}/) || [''])[0]);
     ok('the Money page’s spreadsheets carry the current name only', csvs.every(c => !OLD.test(c.text)) && /Owl Parliament/.test(csvs.map(c => c.text).join('\n')), csvs.map(c => c.name).join(' | '));
 

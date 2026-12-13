@@ -2,7 +2,7 @@
 // tick), a quote turned into an invoice, a session's invoice from its hours, the client's link and page, costs that
 // change the settlement, and the Money page with its CSV exports. The blocks are drawn on their own (not through the
 // booking page) so this spec does not depend on the Bookings feature.
-const { open, ok, sleep, go, topSheet } = require('../helpers.cjs');
+const { open, ok, sleep, go, topSheet, moreTool, moreNames } = require('../helpers.cjs');
 const fs = require('fs');
 
 // Draws a block (or a settings panel) into a box of its own under the page, again after every change.
@@ -84,6 +84,8 @@ async function submitTop(page) { await topSheet(page).locator('button[type=submi
   /* ---------------- a show's invoice from the booking ---------------- */
   await mount(page, 'money', 's-show1');
   ok('a show with no invoice offers to make one', await page.locator('#mn-make-invoice').isVisible());
+  ok('with nothing yet the closed box says “No quote yet”', (await summary(page)) === 'No quote yet', await summary(page));
+  ok('model words: no quote, quote sent, invoice unpaid, paid', await page.evaluate(() => import('./js/model.js').then(m => [m.quoteInvoiceState({}), m.quoteInvoiceState({ quote: { status: 'sent', number: 'Q1' } }), m.quoteInvoiceState({ invoice: { status: 'sent', number: 7 } }), m.quoteInvoiceState({ invoice: { status: 'sent', number: 7 } }, true)].join('|'))) === 'No quote yet|Quote sent|Invoice #7 unpaid|Paid');
   const preview = await page.locator('.mn-suggest').innerText();
   ok('the suggestion is the performance fee and the deposit', /Performance: The Night Owls at The Lantern Rooms/.test(preview) && /\$250/.test(preview) && /Deposit received/.test(preview), preview);
   await page.click('#mn-make-invoice');
@@ -100,6 +102,9 @@ async function submitTop(page) { await topSheet(page).locator('button[type=submi
   ok('totals with tax', tot.net === 250 && tot.tax === 50 && tot.total === 300 && tot.paid === 100 && tot.due === 200, JSON.stringify(tot));
   const stats = await page.locator('.mn-doc-stats').innerText();
   ok('the box shows total, paid and due', /\$300/.test(stats) && /\$100/.test(stats) && /\$200/.test(stats), stats.replace(/\n/g, ' '));
+  const acts = await page.locator('#blk-money .mn-doc-actions').evaluate(el => [...el.children].map(c => c.textContent.trim()));
+  ok('the box keeps Edit, the next step, Print and Email, then More', acts[0] === '✏️ Edit' && acts.includes('✓ Mark as sent') && acts.includes('🖨 Print') && acts.some(t => /Email the client/.test(t)) && /More$/.test(acts[acts.length - 1]) && !(await page.locator('#blk-money .mn-send, #mn-link-invoice, #mn-preview-invoice').count()), JSON.stringify(acts));
+  ok('More holds Preview, Copy text, Client link and Save as web page', JSON.stringify(await moreNames(page, '#blk-money')) === JSON.stringify(['Preview', 'Copy text', 'Client link', 'Save as web page']));
   ok('summary of a draft', /Invoice GIG-0007 · draft · \$300/.test(await summary(page)), await summary(page));
 
   await page.click('#mn-sent-invoice');
@@ -164,7 +169,7 @@ async function submitTop(page) { await topSheet(page).locator('button[type=submi
   ok('Email the client is addressed to the contact with the link', mail.startsWith('mailto:rosa@example.com?') && /invoice\.html%23/.test(mail) && /GIG-0007/.test(decodeURIComponent(mail)), mail.slice(0, 120));
 
   /* ---------------- the client's link and page ---------------- */
-  await page.click('#mn-link-invoice');
+  await moreTool(page, 'Client link', '#blk-money');
   await page.waitForSelector('#mn-link-text');
   const url = await page.inputValue('#mn-link-text');
   ok('the link points at invoice.html with the document after #', /\/invoice\.html#1\./.test(url) || /\/invoice\.html#0\./.test(url), url.slice(0, 80));
@@ -370,6 +375,8 @@ async function submitTop(page) { await topSheet(page).locator('button[type=submi
   /* ---------------- the Money page ---------------- */
   await go(page, 'bookings'); await go(page, 'money');
   await page.waitForSelector('.mn-stats');
+  const mnY = await page.locator('.mn-year-now').innerText();
+  ok('the Money head: the year, then More with the two spreadsheets; no “For the accountant” box', (await page.locator('#page .page-head .more-head > :last-child').evaluate(el => el.classList.contains('more-btn'))) && JSON.stringify(await moreNames(page)) === JSON.stringify([`Invoices ${mnY} (CSV)`, `Shows and settlements ${mnY} (CSV)`]) && !(await page.locator('.mn-export').count()) && !/For the accountant/.test(await page.locator('#page').innerText()));
   const expect = await page.evaluate(async () => {
     const [m, s, mn] = await Promise.all([import('./js/model.js'), import('./js/store.js'), import('./js/money.js')]);
     const Y = new Date().getFullYear() + '';
@@ -407,10 +414,10 @@ async function submitTop(page) { await topSheet(page).locator('button[type=submi
   });
   ok('an act\'s profit counts its merch', owls.includes(`profit ${owlsWant.profit}`) && (!(owlsWant.merch > 0) || owls.includes(`merch ${owlsWant.merchText}`)), owls.replace(/\n/g, ' ') + ' — expected ' + JSON.stringify(owlsWant));
   // The CSV exports download.
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#mn-csv-invoices')]);
+  const [dl] = await Promise.all([page.waitForEvent('download'), moreTool(page, /^Invoices /)]);
   const csvText = fs.readFileSync(await dl.path(), 'utf8');
   ok('the invoices CSV downloads', dl.suggestedFilename() === `tourbook-invoices-${expect.Y}.csv` && /^﻿?Number,Date,Due/.test(csvText) && /GIG-0007/.test(csvText) && /420\.00/.test(csvText), csvText.slice(0, 200));
-  const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('#mn-csv-shows')]);
+  const [dl2] = await Promise.all([page.waitForEvent('download'), moreTool(page, /^Shows and settlements /)]);
   const csv2 = fs.readFileSync(await dl2.path(), 'utf8');
   ok('the shows CSV downloads with the settlement (Settled says no for a night counted but not marked settled)', /Date,Act,Venue/.test(csv2) && /The Lantern Rooms,Done,[^\n]*,214,[^\n]*,1338\.00,no/.test(csv2), csv2.split('\n').slice(0, 3).join(' / '));
   // The year switcher: only years with bookings (and this one).

@@ -3,6 +3,7 @@
 // night (a time well before the day starts is after midnight), with warnings for a set past curfew, slots that
 // overlap, an act on before doors and a soundcheck after doors.
 import { h, toast, uid, sheet } from '../util.js';
+import { moreButton } from '../more-menu.js';
 import { byId } from '../store.js';
 import { sheetTutorial } from '../tour.js';
 import { addMinutes, fmtMin, actName, venueOf, bookingTitle } from '../model.js';
@@ -84,9 +85,13 @@ function saveRows(b, list, msg = 'Running order saved') {
   if (ok) toast(msg);
 }
 
-export function editRunning(b) {
+// add: open with a new empty slot at the end, the cursor in it (More → + Add slots). While editing the sheet has only
+// Cancel and Done.
+export function editRunning(b, { add = false } = {}) {
+  const blank = () => ({ time: '', act: '', length: '', ours: false });
+  const rows = sortedRows(b);
   rowsSheet({
-    title: EDIT_TITLE, cls: 'sh-rows-ro', addLabel: '+ Add a slot', saveLabel: 'Save running order',
+    title: EDIT_TITLE, cls: 'sh-rows-ro', addLabel: '+ Add a slot', saveLabel: '✓ Done',
     intro: 'One line per slot, sorted by time when you save. A time before the day starts counts as after midnight. Your set’s time and length update the show.',
     columns: [
       { key: 'time', label: 'Time', type: 'time' },
@@ -94,11 +99,12 @@ export function editRunning(b) {
       { key: 'length', label: 'Minutes', type: 'number', step: 1, inputMode: 'numeric' },
       { key: 'ours', label: 'Our set', type: 'check' },
     ],
-    rows: sortedRows(b), blank: () => ({ time: '', act: '', length: '', ours: false }),
+    rows: add ? [...rows, blank()] : rows, blank,
     emptyText: 'No slots. Add one, or close this and build the order from the show’s times.',
     derive: r => { const l = num(r.length); return r.time && l > 0 ? `${r.time} to ${addMinutes(r.time, l)}` : ''; },
     onSave: list => saveRows(b, list),
   });
+  if (add) setTimeout(() => document.getElementById(`sh-r-${rows.length}-time`)?.focus(), 80);
 }
 
 /* ------------------------------- building ------------------------------- */
@@ -239,11 +245,14 @@ export default {
   },
   render(b) {
     const rows = sortedRows(b);
-    const actions = h('div', { class: 'actions' },
+    // ✎ Edit and ⚡ Build on the box; + Add slots and Copy under ⋯ More.
+    const actions = h('div', { class: 'actions sh-ro-actions' },
       rows.length > 0 && h('button', { type: 'button', class: 'btn ghost small', id: 'sh-ro-edit', onclick: () => editRunning(b) }, '✎ Edit'),
       h('button', { type: 'button', class: 'btn small ' + (rows.length ? 'ghost' : 'primary'), id: 'sh-ro-build', onclick: () => buildRunning(b) }, '⚡ Build from the show times'),
-      rows.length === 0 && h('button', { type: 'button', class: 'btn ghost small', id: 'sh-ro-edit', onclick: () => editRunning(b) }, '+ Add slots by hand'),
-      rows.length > 0 && h('button', { type: 'button', class: 'btn ghost small', id: 'sh-ro-copy', onclick: () => copyText(runningText(byIdFresh(b)), 'Running order copied') }, '📋 Copy'));
+      moreButton([
+        { ico: '＋', label: rows.length ? 'Add slots' : 'Add slots by hand', sub: 'Doors, a DJ, a changeover, the curfew', id: 'sh-ro-add', onclick: () => editRunning(b, { add: true }) },
+        rows.length > 0 && { ico: '📋', label: 'Copy text', sub: 'The night in order, to paste into a message', id: 'sh-ro-copy', onclick: () => copyText(runningText(byIdFresh(b)), 'Running order copied') },
+      ], { name: 'More running order tools', fk: 'sh-ro-more' }));
     if (!rows.length) {
       return h('div', { class: 'sh-block sh-running' },
         h('p', { class: 'muted' }, 'No running order yet. Build it from the show’s times, then add the support acts.'),
@@ -261,6 +270,7 @@ export default {
   tutorial: [
     { title: 'Running order', text: 'The night in order, each slot with its end time. Times after midnight sort last.', target: ['#blk-running .sh-ro', '#blk-running'] },
     { title: 'Build it in one go', text: 'Fill in doors, your time and set length, and the support acts: Tourbook lays out the night with 15-minute changeovers.', target: ['#sh-ro-build'] },
+    { title: 'Under More', text: 'Add slots by hand, or copy the night in order to paste into a message. Edit changes any slot; Done saves it.', target: ['#blk-running .sh-ro-actions .more-btn'] },
     { title: 'Warnings', text: 'Sets past curfew, overlapping slots and soundchecks after doors show here in red.', target: ['#blk-running .warn'] },
   ],
 };

@@ -6,7 +6,7 @@
 // "+ Add to Bands" on a gig's score row, two saved names that fold the same, the question on a wide screen, who a
 // rehearsal's invoice is for, the role's words). Both legs; its read-only check runs only in the on leg.
 const fs = require('fs');
-const { open, ok, sleep, typePick, toMonth } = require('../helpers.cjs');
+const { open, ok, sleep, typePick, toMonth, moreTool } = require('../helpers.cjs');
 
 const LEG = process.env.TOURBOOK_LICENCE === 'on' ? 'on' : 'off';
 const DAY = 864e5, HOUR = 3600e3;
@@ -283,8 +283,8 @@ const focusedIs = (page, sel) => page.evaluate(sel => !!document.activeElement &
   ok('a day square’s spoken name says it', /New Band @ The Moth Club/.test(square || ''), square);
   // The shows' spreadsheet (Money), read from the saved file: a show today is always in this year's.
   await store(page, (s, d) => s.upsert('bookings', { kind: 'show', status: 'confirmed', date: d, client: 'Sheet Band', venueName: 'Sheet Hall' }), dayIso(0));
-  await page.evaluate(() => window.logiGo('money')); await page.waitForSelector('#mn-csv-shows');
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#mn-csv-shows')]);
+  await page.evaluate(() => window.logiGo('money')); await page.waitForSelector('#page .page-head .more-btn');
+  const [dl] = await Promise.all([page.waitForEvent('download'), moreTool(page, /^Shows and settlements /)]);
   const csvText = fs.readFileSync(await dl.path(), 'utf8');
   ok('the shows’ spreadsheet has the band typed in its Act column', /,Sheet Band,Sheet Hall,/.test(csvText), csvText.split('\n').filter(l => /Sheet/.test(l)).join(' / '));
   const round = await store(page, (s, id) => { const file = s.exportJSON(); s.replaceAll(JSON.parse(file)); return s.byId('bookings', id).client; }, TID);

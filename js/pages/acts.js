@@ -24,6 +24,7 @@ import { earlierNames, earlierSpans, formerName, nameSince, formerlyOn, formerly
 // Main genres (the list's fold-down groups, the form's Main genre): every reading of them is the model's too.
 import { MAIN_GENRES, genreOf, mainGenreOf, mainGenreLabel } from '../model.js';
 import { actWord } from '../roles.js';
+import { moreButton } from '../more-menu.js';
 // Sample work (item 15): its link on the act's form and its QR code on the act's card (a producer, a manager, Jack of Trades).
 import { sampleField, sampleFormReady, sampleSave, samplePart, sampleStep, sampleFormStep } from '../acts-sample.js';
 
@@ -545,13 +546,27 @@ const backLabel = () => (secName() === 'Acts' ? 'All acts' : secName());
 function actView(a) {
   const tabs = keptTabs(), part = S.tab === 'epk' ? epkTab(a) : S.tab === 'rider' ? riderTab(a) : aboutTab(a);
   return h('div', { class: 'ac-view' + (S.tab === 'rider' ? ' ac-view-rider' : '') },
-    h('div', { class: 'page-head' }, backBtn(backLabel(), back), h('button', { type: 'button', class: 'btn ghost', id: 'ac-edit', 'aria-label': `Edit ${a.name || 'act'}`, onclick: () => editAct(a) }, '✎ Edit')),
+    h('div', { class: 'page-head' }, backBtn(backLabel(), back),
+      h('div', { class: 'more-head' }, actMore(a), h('button', { type: 'button', class: 'btn ghost', id: 'ac-edit', 'aria-label': `Edit ${a.name || 'act'}`, onclick: () => editAct(a) }, '✎ Edit'))),
     hero(a),
     // One part needs no tabs: the page is just that part.
     tabs.length > 1 ? [h('div', { class: 'seg wide ac-tabs', role: 'tablist', 'aria-label': 'Parts of the act' }, tabs.map(([id, label]) =>
       h('button', { type: 'button', role: 'tab', id: 'ac-tab-' + id, class: S.tab === id ? 'on' : '', 'aria-selected': String(S.tab === id), onclick: () => setTab(id) }, label))),
     h('div', { role: 'tabpanel', 'aria-labelledby': 'ac-tab-' + S.tab, class: 'ac-panel' }, part)]
       : h('div', { class: 'ac-panel' }, part));
+}
+
+// ⋯ More beside ✎ Edit: Email the band (two or more members with an email), the QR code big (when the act has one) and
+// Delete, last. An email opens the person's own email app, as a link would.
+const memberEmails = a => membersOf(a).map(p => String(p.email || '').trim()).filter(Boolean);
+const openMail = href => h('a', { href }).click();
+function actMore(a) {
+  const emails = memberEmails(a), t = qrTarget(a);
+  return moreButton([
+    emails.length > 1 && { ico: '✉', label: 'Email the band', sub: `Everyone in it with an email (${emails.length})`, id: 'ac-mailband', onclick: () => openMail(`mailto:${emails.join(',')}?subject=${encodeURIComponent(a.name || '')}`) },
+    t && { ico: '⛶', label: 'Show QR big', sub: 'The act’s code, to scan at the merch desk', id: 'ac-head-qr', onclick: () => showBigQr(a) },
+    { ico: '🗑', label: 'Delete this act', sub: 'Its bookings and songs stay, without the act', id: 'ac-delete', onclick: () => deleteAct(a.id) },
+  ], { name: `More ${actWord()} tools`, fk: 'ac-more' });
 }
 
 /* Overview */
@@ -577,7 +592,7 @@ function bookingRow(b) {
 function aboutTab(a) {
   const coming = upcoming().filter(b => b.actId === a.id);
   const shown = S.allBk ? coming : coming.slice(0, 4);
-  const members = membersOf(a), emails = members.map(p => String(p.email || '').trim()).filter(Boolean);
+  const members = membersOf(a);
   const songs = db.songs.filter(s => s.actId === a.id), sets = db.setlists.filter(s => s.actId === a.id);
   return h('div', { class: 'ac-cols ac-about' },
     // A role that follows acts (it keeps the act to its Overview) reads the times seen first.
@@ -597,8 +612,7 @@ function aboutTab(a) {
         h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Take ${p.name} out of ${a.name}`, onclick: () => removeMember(a.id, p.id) }, '✕'))))
         : h('p', { class: 'muted ac-none' }, 'No members yet. Add the people who play in this act: they come from People.'),
       h('div', { class: 'actions' },
-        h('button', { type: 'button', class: 'btn ghost small', id: 'ac-addm', onclick: () => gateWork(() => openAddMembers(a.id)) }, '+ Add member'), // People's records: with the working roles (the licence)
-        emails.length > 1 && h('a', { class: 'btn ghost small', id: 'ac-mailband', href: `mailto:${emails.join(',')}?subject=${encodeURIComponent(a.name || '')}` }, '✉ Email the band'))),
+        h('button', { type: 'button', class: 'btn ghost small', id: 'ac-addm', onclick: () => gateWork(() => openAddMembers(a.id)) }, '+ Add member'))), // People's records: with the working roles (the licence)
     h('section', { class: 'ac-sec', id: 'ac-songs', 'aria-labelledby': 'ac-h-songs' },
       h('h3', { id: 'ac-h-songs' }, 'Songs & setlists'),
       h('button', { type: 'button', class: 'card tap ac-songs-card', id: 'ac-open-songs', onclick: () => window.logiGo && window.logiGo('songs') },
@@ -612,8 +626,7 @@ function aboutTab(a) {
     earlierNames(a).length > 0 && h('section', { class: 'ac-sec', id: 'ac-names', 'aria-labelledby': 'ac-h-names' },
       h('h3', { id: 'ac-h-names' }, 'Earlier names'),
       h('ul', { class: 'ac-names', role: 'list' }, earlierSpans(a).reverse().map(n => h('li', null, h('strong', null, n.name), h('span', { class: 'small muted' }, spanText(n)))))),
-    a.notes && h('section', { class: 'ac-sec', id: 'ac-notes', 'aria-labelledby': 'ac-h-notes' }, h('h3', { id: 'ac-h-notes' }, 'Notes'), h('p', { class: 'prewrap ac-text' }, a.notes)),
-    h('div', { class: 'ac-sec ac-danger' }, h('button', { type: 'button', class: 'btn danger small', id: 'ac-delete', onclick: () => deleteAct(a.id) }, 'Delete this act')));
+    a.notes && h('section', { class: 'ac-sec', id: 'ac-notes', 'aria-labelledby': 'ac-h-notes' }, h('h3', { id: 'ac-h-notes' }, 'Notes'), h('p', { class: 'prewrap ac-text' }, a.notes)));
 }
 
 function removeMember(actId, personId) {
@@ -768,6 +781,7 @@ const actSteps = () => {
   const was = formerName(byId('acts', S.id)); // an act that changed its name: its page says so, and so does its tour
   return [
     { title: 'The act', text: 'Name, genre and members, with its links as buttons and its contact. ✎ Edit changes them.' + (was ? ' “formerly …” under the name is the name it had before.' : ''), target: ['.ac-hero'], before: () => setTab('about') },
+    { title: 'Under More', text: 'Beside ✎ Edit: email the band, show the QR code big, or delete this act.', target: ['.ac-view .page-head .more-btn'] },
     tabs.length > 1 && { title: tabs.length === 3 ? 'Three parts' : 'Two parts', text: tabs.map(([id]) => PART_TEXT[id]).join(', ') + '.', target: ['.ac-tabs'] },
     seenOnPage() && { title: 'Times seen', text: 'Each time you saw them play, newest first: when, where, the score and your notes. Log another, or pick one of their past shows.', target: ['#ac-seen'] },
     ...(has('about') ? [

@@ -3,6 +3,7 @@
 // quarters and a full house, where the % starts to count, and whether the deposit is in. Every sum is model.js's, so
 // the deal reads the same here, on the settlement and on the money page.
 import { h, toast, fmtShort, todayISO, daysUntil } from '../util.js';
+import { moreButton } from '../more-menu.js';
 import { openForm } from '../form.js';
 import { sheetTutorial } from '../tour.js';
 import { DEAL_TYPES, dealPays, dealSummary, dealBest, currency, markCheck, venueOf } from '../model.js';
@@ -36,7 +37,7 @@ export function editDeal(b) {
     expenses: d.expenses ?? '', deposit: d.deposit ?? '', depositDue: d.depositDue || '', depositPaid: d.depositPaid ? ['paid'] : [], notes: d.notes || '',
   };
   openForm({
-    title: FORM_TITLE, values, saveLabel: 'Save deal',
+    title: FORM_TITLE, values, saveLabel: '✓ Done', // editing shows only Cancel and Done: Remove the deal is under the box's More
     fields: [
       { key: 'type', label: 'Kind of deal', type: 'select', options: DEAL_TYPES },
       { key: 'fee', label: 'Guarantee or fee', type: 'number', min: 0, step: 'any', placeholder: '0', hint: 'The flat fee, or the guarantee in a versus or plus deal.' },
@@ -60,8 +61,13 @@ export function editDeal(b) {
       if (paid !== !!d.depositPaid) markCheck(b.id, 'show-deposit', paid);
       toast('Deal saved');
     },
-    onDelete: hasDeal(b) ? () => { if (saveBooking(b.id, x => { delete x.deal; })) toast('Deal removed'); } : null,
   });
+}
+
+// Remove the deal from the show, after a confirm (the form itself has only Cancel and Done).
+export function removeDeal(b) {
+  if (!confirm('Remove the deal from this show? The fee, the door split and the deposit go.')) return;
+  if (saveBooking(b.id, x => { delete x.deal; })) toast('Deal removed');
 }
 
 // One tap: the deposit is in (or not, after all). Ticks the "Deposit received" line of the advance checklist too.
@@ -157,10 +163,13 @@ export default {
       d.notes && h('p', { class: 'prewrap small sh-deal-notes' }, d.notes),
       h('div', { class: 'actions' },
         h('button', { type: 'button', class: 'btn ghost small', id: 'sh-deal-edit', onclick: () => editDeal(b) }, '✎ Edit deal'),
-        past && !settled && ctx.open && h('button', { type: 'button', class: 'btn ghost small', id: 'sh-deal-settle', onclick: () => { ctx.open('settlement'); refocus('sh-st-tickets'); } }, '🧾 Settle the night')));
+        past && !settled && ctx.open && h('button', { type: 'button', class: 'btn ghost small', id: 'sh-deal-settle', onclick: () => { ctx.open('settlement'); refocus('sh-st-tickets'); } }, '🧾 Settle the night'),
+        moreButton([
+          { ico: '🗑', label: 'Remove the deal', sub: 'The fee, the door split and the deposit', id: 'sh-deal-remove', onclick: () => removeDeal(b) },
+        ], { name: 'More deal tools', fk: 'sh-deal-more' })));
   },
   tutorial: [
-    { title: 'Deal & fee', text: 'What the promoter is paying: a guarantee, a split of the door, or both. Tap Edit deal to change the numbers.', target: ['#blk-deal'] },
+    { title: 'Deal & fee', text: 'What the promoter is paying: a guarantee, a split of the door, or both. Tap Edit deal to change the numbers, then Done. Remove the deal is under More.', target: ['#blk-deal'] },
     { title: 'What it pays', text: 'What you would get with a quarter, half, three quarters and a full room, worked out from the ticket price, the promoter’s costs and your %.', target: ['#blk-deal .sh-pays'] },
     { title: 'Where the % counts', text: 'How many tickets it takes before the % beats the guarantee, or starts on top of it.', target: ['#blk-deal .sh-breakeven'] },
     { title: 'Deposit', text: 'Tap Deposit received when it lands. It ticks the line on the advance checklist and comes off what is owed on the night.', target: ['#blk-deal .sh-deposit'] },

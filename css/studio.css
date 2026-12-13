@@ -54,7 +54,7 @@ span.sd-strip-title { cursor: default; }
 
 /* ------------------------------ Studio log: one log ------------------------------ */
 .sd-log-view .page-head { margin-bottom: 6px; }
-.sd-head-actions { margin: 0; flex-wrap: nowrap; align-items: center; }
+
 .sd-title { margin: 0 0 12px; display: grid; gap: 4px; }
 .sd-title h1 { overflow-wrap: anywhere; }
 .sd-link { all: unset; cursor: pointer; color: var(--accent); font-weight: 600; border-radius: 4px; overflow-wrap: anywhere; }

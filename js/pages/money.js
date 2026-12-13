@@ -14,6 +14,7 @@ import { csv, saveFile } from '../print.js';
 import { openBooking, newBooking } from './bookings.js';
 import { isSettled } from '../blocks/settlement.js';
 import { sectionName, pageOpt, actWord } from '../roles.js';
+import { moreButton } from '../more-menu.js';
 
 let year = null;          // the year on show (null: this year)
 let showAllSettled = false;
@@ -76,7 +77,10 @@ function render(root) {
   const [lo, hi] = yearRange();
   const Y = String(Math.min(hi, Math.max(lo, year || Number(todayISO().slice(0, 4)))));
   const go = (y, id) => { year = y; showAllSettled = false; root.replaceChildren(); render(root); const el = document.getElementById(id); (el && !el.disabled ? el : root.querySelector('.mn-year button:not([disabled])'))?.focus(); };
-  head.append(h('div', { class: 'seg mn-year', role: 'group', 'aria-label': 'Year' },
+  // The year, then ⋯ More with the two spreadsheets for the accountant (drawn below, once the year's figures are known).
+  const headEnd = h('div', { class: 'more-head mn-head-end' });
+  head.append(headEnd);
+  headEnd.append(h('div', { class: 'seg mn-year', role: 'group', 'aria-label': 'Year' },
     h('button', { type: 'button', id: 'mn-year-prev', 'aria-label': `Previous year (${Number(Y) - 1})`, disabled: Number(Y) <= lo, onclick: () => go(Number(Y) - 1, 'mn-year-prev') }, '‹'),
     h('span', { class: 'mn-year-now', 'aria-live': 'polite' }, Y),
     h('button', { type: 'button', id: 'mn-year-next', 'aria-label': `Next year (${Number(Y) + 1})`, disabled: Number(Y) >= hi, onclick: () => go(Number(Y) + 1, 'mn-year-next') }, '›')));
@@ -156,6 +160,11 @@ function render(root) {
     if (await saveFile('﻿' + csv(rows), `tourbook-shows-${Y}.csv`, 'text/csv')) toast(`${plural(shows.length, 'show')} exported`);
   };
 
+  // The accountant's spreadsheets for the year, under ⋯ More in the head.
+  headEnd.append(moreButton([
+    { ico: '⬇', label: `Invoices ${Y} (CSV)`, sub: 'For the accountant: a spreadsheet for Excel, Numbers or Google Sheets', id: 'mn-csv-invoices', onclick: exportInvoices },
+    { ico: '⬇', label: `Shows and settlements ${Y} (CSV)`, sub: 'For the accountant: each show’s deal, door, merch, costs and profit', id: 'mn-csv-shows', onclick: exportShows },
+  ], { name: 'More money tools', fk: 'mn-more' }));
   const section = (cls, title, ...kids) => h('section', { class: 'mn-sec ' + cls, 'aria-label': title }, h('h3', null, title), ...kids);
   const settledShown = showAllSettled ? settled : settled.slice(0, 5);
   root.append(head,
@@ -217,12 +226,7 @@ function render(root) {
 
     section('mn-payouts', 'Payouts per person', payRows.length ? [h('div', { class: 'card mn-pay-card' }, ...payRows.map(p => h('div', { class: 'card-row mn-payout' }, h('div', null, h('strong', null, p.name), h('div', { class: 'muted small' }, `from ${plural(p.shows, 'show')}` + (p.open ? ` · ${p.open === p.shows ? (p.shows === 1 ? 'not' : 'none') : p.open + ' not'} marked settled yet` : ''))), h('b', null, fmtMoney(r2(p.amount)))))),
       h('p', { class: 'small muted' }, 'Each show’s profit is split by the shares in its settlement. Shows not yet marked settled count as they stand.')]
-      : h('p', { class: 'muted small' }, `No payouts in ${Y}: they come from settled shows with people on them.`)),
-
-    section('mn-export', 'For the accountant', h('div', { class: 'actions' },
-      h('button', { class: 'btn ghost', type: 'button', id: 'mn-csv-invoices', onclick: exportInvoices }, `⬇ Invoices ${Y} (CSV)`),
-      h('button', { class: 'btn ghost', type: 'button', id: 'mn-csv-shows', onclick: exportShows }, `⬇ Shows and settlements ${Y} (CSV)`)),
-      h('p', { class: 'small muted' }, 'Spreadsheets that open in Excel, Numbers or Google Sheets.'))));
+      : h('p', { class: 'muted small' }, `No payouts in ${Y}: they come from settled shows with people on them.`))));
 }
 
 export const money = {
@@ -236,6 +240,6 @@ export const money = {
     { title: 'Unpaid invoices', text: 'Overdue first. Tap one to open the booking, then send a reminder or record the payment.', target: ['.mn-unpaid'] },
     { title: 'By month', text: `Each month’s income: ${ownEarned() ? 'earned' : whatEarned()} in the solid bar, booked ahead in the lighter one.`, target: ['.mn-months'] },
     { title: 'Shows, acts and players', text: 'What each settled show made, the totals per act, and what each person was paid out.', target: ['.mn-settled', '.mn-acts'] },
-    { title: 'For the accountant', text: 'Your invoices and shows as spreadsheets.', target: ['.mn-export'] },
+    { title: 'For the accountant', text: 'Under More: the year’s invoices, and its shows and settlements, as spreadsheets for Excel, Numbers or Google Sheets.', target: ['#page .page-head .more-btn'] },
   ],
 };
