@@ -201,7 +201,7 @@ const sleeve = async page => { await page.click('#deck .dk-list'); await page.wa
   {
     const browser = await chromium.launch();
     const ctx = await browser.newContext({ viewport: { width: 420, height: 900 }, serviceWorkers: 'block' }); await licenceLeg(ctx);
-    await ctx.addInitScript(() => { try { localStorage.setItem('tourbook-tour', 'done'); } catch (e) { /* ignore */ } });
+    await ctx.addInitScript(() => { try { localStorage.setItem('tourbook-tour', 'done'); localStorage.setItem('tourbook-seen-release', '9999'); } catch (e) { /* ignore */ } });
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
@@ -245,7 +245,7 @@ const sleeve = async page => { await page.click('#deck .dk-list'); await page.wa
   {
     const browser = await chromium.launch();
     const ctx = await browser.newContext({ viewport: { width: 420, height: 900 }, serviceWorkers: 'block' }); await licenceLeg(ctx);
-    await ctx.addInitScript(() => { try { localStorage.setItem('tourbook-tour', 'done'); localStorage.setItem('tourbook-prefs', '{"menu":"tape"}'); } catch (e) { /* ignore */ } });
+    await ctx.addInitScript(() => { try { localStorage.setItem('tourbook-tour', 'done'); localStorage.setItem('tourbook-seen-release', '9999'); localStorage.setItem('tourbook-prefs', '{"menu":"tape"}'); } catch (e) { /* ignore */ } });
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
@@ -274,7 +274,7 @@ const sleeve = async page => { await page.click('#deck .dk-list'); await page.wa
   {
     const browser = await chromium.launch();
     const ctx = await browser.newContext({ viewport: { width: 420, height: 900 }, serviceWorkers: 'block' }); await licenceLeg(ctx);
-    await ctx.addInitScript(() => { try { localStorage.setItem('tourbook-tour', 'done'); if (!localStorage.getItem('tourbook-prefs')) localStorage.setItem('tourbook-prefs', '{"menu":"digital"}'); } catch (e) { /* ignore */ } });
+    await ctx.addInitScript(() => { try { localStorage.setItem('tourbook-tour', 'done'); localStorage.setItem('tourbook-seen-release', '9999'); if (!localStorage.getItem('tourbook-prefs')) localStorage.setItem('tourbook-prefs', '{"menu":"digital"}'); } catch (e) { /* ignore */ } });
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
@@ -511,7 +511,7 @@ const sleeve = async page => { await page.click('#deck .dk-list'); await page.wa
   const noMoney = await page.$$eval('#page details.se-sec', ds => ds.map(d => d.dataset.s));
   ok('a role without money: Settings has no Quotes & invoices section', !noMoney.includes('billing') && noMoney.length === 8 && (await page.locator('#se-billing').count()) === 0, noMoney.join(','));
   const noMoneyTut = await page.evaluate(() => import('./js/pages/settings.js').then(m => m.settings.tutorial().map(s => `${s.title}: ${s.text}`)));
-  ok('…its walkthrough leaves it out, and Your details is not said to go on quotes and invoices', noMoneyTut.length === 9 && !noMoneyTut.some(t => /quote|invoice/i.test(t)) && /Your details: Your name and contact details go on day sheets\./.test(noMoneyTut.join('\n')), noMoneyTut.join(' | ').slice(0, 300));
+  ok('…its walkthrough leaves it out, and Your details is not said to go on quotes and invoices', noMoneyTut.length === 10 && /^Feedback and what’s new: /.test(noMoneyTut[1]) && !noMoneyTut.some(t => /quote|invoice/i.test(t)) && /Your details: Your name and contact details go on day sheets\./.test(noMoneyTut.join('\n')), noMoneyTut.join(' | ').slice(0, 300));
   ok('…nor is it on the page', !/quotes|invoices/i.test(await page.textContent('#se-profile')) && /They go on your day sheets and on your contact card below\./.test(await page.textContent('#se-profile')));
   await page.evaluate(() => import('./js/roles.js').then(m => m.setRole('producer')));
   await sleep(300);

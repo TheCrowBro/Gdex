@@ -460,6 +460,15 @@ const SECTIONS = [
   ['erase', 'Erase this device', 'Wipes everything Tourbook keeps on this device. You type ERASE first, so it can’t happen by accident.'],
 ];
 
+// Feedback and What's new: a card of its own at the top, apart from the sections (the owner, 27 Nov 2026: "A feedback
+// button in settings and it should be obvious and separate from the rest of settings"). js/feedback.js and
+// js/whats-new.js are fetched on the first tap.
+const later = (file, fn, what) => () => import(file).then(m => m[fn]()).catch(e => { console.error(e); toast(`${what} could not be opened. Check the connection and try again.`); });
+const feedbackCard = () => h('div', { class: 'card se-fb', id: 'se-fb' },
+  h('button', { type: 'button', class: 'btn primary se-fb-btn', id: 'se-feedback', 'data-fk': 'feedback', onclick: later('../feedback.js', 'openFeedback', 'Feedback') }, '💬 Report a problem or send feedback…'),
+  h('p', { class: 'small muted' }, 'Something not working, or an idea? It opens an email to us with your Tourbook version and device already in it.'),
+  h('button', { type: 'button', class: 'btn ghost se-fb-new', id: 'se-whats-new', 'data-fk': 'whats-new', onclick: later('../whats-new.js', 'showWhatsNew', 'What’s new') }, '📝 What’s new'));
+
 export const settings = {
   id: 'settings', label: 'Settings', icon: '⚙️',
   render(root) {
@@ -500,6 +509,7 @@ export const settings = {
 
     root.append(
       h('div', { class: 'page-head' }, h('h1', null, 'Settings')),
+      feedbackCard(),
       h('div', { class: 'se-list' }, Object.values(sec).filter(Boolean).map(s => s.el)));
     return () => {
       done.forEach(f => { try { f(); } catch { /* already gone */ } });
@@ -508,6 +518,7 @@ export const settings = {
   },
   tutorial: () => [
     { title: 'Settings', text: 'Everything that isn’t a booking or a record. Tap a section to open it; each one says where it stands on its closed line.', target: ['#page .page-head'] },
+    { title: 'Feedback and what’s new', text: 'Something not working, or an idea? Report a problem or send feedback… writes us an email with your Tourbook version already in it. What’s new lists the latest changes.', target: ['#se-fb'] },
     ...SECTIONS.filter(([id]) => (id !== 'billing' || moneyShown()) && (id !== 'sample' || sampleCount() > 0)).map(([id, title, text]) => ({ title: typeof title === 'function' ? title() : title, text: typeof text === 'function' ? text() : text, target: [`#se-${id} > summary`] })),
   ],
 };

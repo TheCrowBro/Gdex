@@ -809,7 +809,7 @@ const dayWords = (page, iso) => page.evaluate(iso => { const [y, m, d] = iso.spl
     const bad = [];
     for (const zone of zones) {
       const ctx = await browser.newContext({ timezoneId: zone, serviceWorkers: 'block' });
-      await ctx.addInitScript(() => { try { localStorage.setItem('tourbook-tour', 'done'); localStorage.setItem('tourbook-role-nudged', '1'); localStorage.setItem('tourbook-ask-seen', 'off'); } catch (e) { /* ignore */ } });
+      await ctx.addInitScript(() => { try { localStorage.setItem('tourbook-tour', 'done'); localStorage.setItem('tourbook-seen-release', '9999'); localStorage.setItem('tourbook-role-nudged', '1'); localStorage.setItem('tourbook-ask-seen', 'off'); } catch (e) { /* ignore */ } });
       const pg = await ctx.newPage();
       await pg.goto(BASE); await pg.waitForSelector('#deck .dk-next');
       const at = (iso, hm) => pg.evaluate(([iso, hm]) => { const [y, mo, d] = iso.split('-').map(Number), [hh, mm] = hm.split(':').map(Number); return new Date(y, mo - 1, d, hh, mm).getTime(); }, [iso, hm]);

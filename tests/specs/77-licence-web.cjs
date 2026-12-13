@@ -70,7 +70,7 @@ async function openLive(browser, errors, srv, { seed = {}, ask = 'off', clockAt 
       if (clockAt && !sessionStorage.getItem('t-clock')) window.__clock(clockAt);
       const kept = sessionStorage.getItem('t-clock'); if (kept) window.__clock(Number(kept));
       if (!localStorage.getItem('t-seeded')) { localStorage.setItem('t-seeded', '1'); for (const [k, v] of Object.entries(seed)) { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } }
-      localStorage.setItem('tourbook-tour', 'done'); localStorage.setItem('tourbook-role-nudged', '1');
+      localStorage.setItem('tourbook-tour', 'done'); localStorage.setItem('tourbook-seen-release', '9999'); localStorage.setItem('tourbook-role-nudged', '1');
       if (ask) localStorage.setItem('tourbook-ask-seen', ask);
     } catch (e) { /* ignore */ }
     window.__toasts = [];

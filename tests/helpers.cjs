@@ -1,6 +1,7 @@
 // Shared by the browser specs: a browser with Tourbook open on a phone-sized screen, the welcome tour marked as seen (and
 // the one-time role card dismissed, so every spec runs as Jack of Trades unless it sets a role), the “Did you see them?”
-// question turned off (tourbook-ask-seen 'off', set on every load, so no sheet opens over a spec's own work),
+// question turned off (tourbook-ask-seen 'off', set on every load, so no sheet opens over a spec's own work), What's new
+// counted as seen (tourbook-seen-release, only when absent: 72-feedback-notes checks it),
 // errors collected, and a PASS / FAIL printer the runner counts.
 //   const { open, ok, sleep } = require('../helpers.cjs');
 //   const { browser, page, errors } = await open({ sample: true });
@@ -31,7 +32,7 @@ async function licenceAt(page, sel = '#deck .dk-next') {
 async function open({ sample = false, viewport = { width: 420, height: 900 }, tab = null, init = null, permissions = [], ask = false, touch = false } = {}) {
   const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
   const ctx = await browser.newContext({ viewport, serviceWorkers: 'block', acceptDownloads: true, permissions, hasTouch: touch });
-  await ctx.addInitScript(keepAsk => { try { localStorage.setItem('tourbook-tour', 'done'); localStorage.setItem('tourbook-role-nudged', '1'); if (!keepAsk) localStorage.setItem('tourbook-ask-seen', 'off'); } catch (e) { /* ignore */ } }, ask); // no welcome tour, no role card, no question
+  await ctx.addInitScript(keepAsk => { try { localStorage.setItem('tourbook-tour', 'done'); localStorage.setItem('tourbook-role-nudged', '1'); if (!localStorage.getItem('tourbook-seen-release')) localStorage.setItem('tourbook-seen-release', '9999'); if (!keepAsk) localStorage.setItem('tourbook-ask-seen', 'off'); } catch (e) { /* ignore */ } }, ask); // no welcome tour, no role card, no question
   // The licence leg: a trial already under way and the terms agreed, before the first page, only when absent (a spec's own later changes survive reloads).
   await licenceLeg(ctx);
   if (init) await ctx.addInitScript(init);

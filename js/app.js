@@ -306,6 +306,7 @@ if (!tourSeen() || startOn()) {
   if (!roleChosen()) idle(() => import('./role-pick.js').then(m => m.nudgeRole(document.getElementById('clockbar'))).catch(e => console.error(e)));
   setTimeout(licenceThenAsk, 900);
 }
+{ const first = !tourSeen() || startOn(); import('./whats-new.js').then(m => m.whatsNewAtOpen({ first })).catch(e => console.error(e)); } // What's new after an update, once the screen is clear; never on a first run
 // The licence's sources (the desktop app's bridge, or the website's licence server where it is live) and its bar.
 idle(() => { initLicenceSource().catch(e => console.error(e)); loadBar(); });
 initUpdates(); // service worker, offline copy, and the "new version" bar
