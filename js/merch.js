@@ -15,7 +15,7 @@ import { db, update, upsert, remove, byId } from './store.js';
 import { merchStock, merchSales, merchSizes, MERCH_SIZES, fmtMoney, currency } from './model.js';
 import { openForm } from './form.js';
 import { sheetTutorial } from './tour.js';
-import { merchByAct, sectionName } from './roles.js';
+import { merchByAct, actWord } from './roles.js';
 
 // What is usually sold at shows: tapped in the Add sheet as "Add <name>". Clothing comes in sizes.
 export const PRESETS = [
@@ -116,7 +116,7 @@ function itemForm({ title, item = {}, actId = '', isNew }) {
     { key: 'name', label: 'Name', required: true, placeholder: 'e.g. Tour T-shirt 2026' },
     { key: 'price', label: `Price (${currency()})`, type: 'number', min: 0, step: 'any', required: true, placeholder: 'e.g. 20', hint: 'What one sells for. Every sale counts at this price.' },
     { key: 'sizes', label: 'Sizes', type: 'checks', options: [{ value: 'sizes', label: 'Counted by size: S, M, L, XL, XXL' }] },
-    ...(byAct && acts.length ? [{ key: 'actId', label: `For which ${sectionName('acts', 'Acts') === 'Artists' ? 'artist' : 'act'}`, type: 'select', options: [['', 'No act'], ...acts.map(a => [a.id, a.name])], hint: 'Each act keeps its own merch and its own counts.' }] : []),
+    ...(byAct && acts.length ? [{ key: 'actId', label: `For which ${actWord()}`, type: 'select', options: [['', 'No act'], ...acts.map(a => [a.id, a.name])], hint: 'Each act keeps its own merch and its own counts.' }] : []),
     ...(isNew ? [
       { key: sizeKey(''), label: 'How many you have', type: 'number', min: 0, step: 1, placeholder: '0' },
       ...MERCH_SIZES.map(z => ({ key: sizeKey(z), label: `How many in ${z}`, type: 'number', min: 0, step: 1, placeholder: '0' })),
@@ -211,7 +211,7 @@ export { merchStock, merchSales, merchSizes };
 const FORM_STEPS = (isNew) => [
   { title: 'Name and price', text: 'What it is and what one sells for. Every sale counts at this price; change it here and the sales already made keep theirs.', target: ['.sheet [data-key=name]', '.sheet [data-key=price]'] },
   { title: 'Sizes', text: 'Tick it for clothing: the count, the sales and the stock are kept for S, M, L, XL and XXL apart.', target: ['.sheet label[for$="-sizes"]'] },
-  ...(merchByAct() ? [{ title: 'For which act', text: 'A producer and a manager keep each act’s merch apart: pick whose this is.', target: ['.sheet [data-key=actId]'] }] : []),
+  ...(merchByAct() ? [{ title: `For which ${actWord()}`, text: `Each ${actWord()} keeps its own merch and counts: pick whose this is.`, target: ['.sheet [data-key=actId]'] }] : []),
   ...(isNew ? [{ title: 'How many you have', text: 'What you have now. More can come in later: Stock on the Merch page.', target: ['.sheet [data-key^=stock_]:not([hidden])', '.sheet .form-actions'] }] : [{ title: 'Delete', text: 'Deletes the item with its count and its sales.', target: ['.sheet .form-actions .btn.danger'] }]),
 ];
 sheetTutorial(PICK_TITLE, [
