@@ -3,7 +3,7 @@
 // device that loaded it before (the tests' fixture) the Sample data section that removes it with references cleaned,
 // the display and Quotes & invoices panels, help, remembered sections, a copy kept in a file, the reminder, and
 // erasing the device.
-const { open, ok, sleep, go, BASE, licenceLeg } = require('../helpers.cjs');
+const { open, ok, sleep, go, BASE, licenceLeg, menuRow } = require('../helpers.cjs');
 const fs = require('fs'), os = require('os'), path = require('path');
 const { chromium } = require('playwright');
 
@@ -303,7 +303,7 @@ const sheetOf = title => `.sheet[aria-label="${title}"]`;
   ok('About shows the version and where data is kept', /Tourbook \d+\.\d+\.\d+/.test(await text(page, '#se-about')) && /stays in this browser, on this device/.test(await text(page, '#se-about')) && (await page.locator('#se-about a[href="privacy.html"]').count()) === 1);
 
   // The ☁ button opens the same panel in a sheet
-  await page.click('#cloudBtn');
+  await menuRow(page, 'cloudBtn');
   await page.waitForSelector(`${sheetOf('Backups')} .se-bk-save`, { timeout: 10000 });
   ok('the ☁ button opens the Backups sheet', (await page.locator(`${sheetOf('Backups')} .se-bk-status`).count()) === 1);
   await page.click(`${sheetOf('Backups')} .sheet-help`);

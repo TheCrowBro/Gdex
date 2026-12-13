@@ -1,7 +1,7 @@
 // Insurance: the empty page, the sample's policies (order, renewal pills, stats), the cover-vs-backline check with the
 // sample (cover 12,000 vs the backline's value) and after lowering the cover, an expired policy not counted, adding a
 // policy with a certificate link (open and send, never the premium), deleting one, blank numbers, and the tutorials.
-const { open, ok: say, sleep, go } = require('../helpers.cjs');
+const { open, ok: say, sleep, go, menuRow } = require('../helpers.cjs');
 const ok = (name, cond, extra = '') => say(name, cond, String(extra).replace(/\s*\n\s*/g, ' / ')); // one line per result
 // Runs fn(store module, arg) in the page (a source string evaluated by devtools: the page's CSP forbids eval).
 const store = (page, fn, arg) => page.evaluate(`import('./js/store.js').then(s => (${fn.toString()})(s, ${JSON.stringify(arg ?? null)}))`);
@@ -122,7 +122,7 @@ const form = (page, title) => page.locator(`.sheet[aria-label="${title}"]`);
   ok('a policy can be deleted', await store(page, (s, id) => !s.byId('insurance', id), van.id) && (await page.locator(`.ins-card[data-id="${van.id}"]`).count()) === 0);
 
   /* ---------- tutorials ---------- */
-  await page.click('#helpBtn');
+  await menuRow(page, 'helpBtn');
   await page.waitForSelector('.tour-card', { timeout: 8000 });
   ok('the page tutorial starts on Insurance', (await page.innerText('.tour-card h2')) === 'Insurance');
   await page.keyboard.press('Escape'); await sleep(250);

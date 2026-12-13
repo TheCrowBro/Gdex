@@ -2,7 +2,7 @@
 // 100 and its dates coming up on the calendar; opening it shows the log (date, where, score, notes), where you log
 // another time (typed, or from a past show; a show marked Didn’t go is not offered), edit one, or delete one. Venues and
 // bookings deleted later leave the log.
-const { open, ok, sleep, go, topSheet } = require('../helpers.cjs');
+const { open, ok, sleep, go, topSheet, menuRow } = require('../helpers.cjs');
 
 // The sample's two acts are in two main genres (item 12), so its list starts in folded groups: open these, as a tap does.
 const openGroups = async (page, ...ids) => { for (const g of ids) { await page.waitForSelector('#ac-grp-' + g); if ((await page.getAttribute('#ac-grp-' + g, 'aria-expanded')) !== 'true') { await page.click('#ac-grp-' + g); await page.waitForSelector(`#ac-grp-${g}[aria-expanded="true"]`); } } };
@@ -157,7 +157,7 @@ const dayIso = n => { const d = new Date(); d.setDate(d.getDate() + n); return `
   ok('its log explains what to log', /score out of 100/.test(await page.textContent('#ac-pnl-t-new')));
 
   /* the list walkthrough */
-  await page.click('#helpBtn');
+  await menuRow(page, 'helpBtn');
   await page.waitForSelector('.tour-card');
   const titles = [];
   for (let i = 0; i < 8 && await page.locator('.tour-card').count(); i++) { titles.push(await page.textContent('#tour-title')); await page.click('.tour-actions .btn.primary'); await sleep(700); }

@@ -8,7 +8,7 @@
 // IndexedDB, a wrong clock and the server's time, the pause).
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const { passStart } = require('../helpers.cjs');
+const { passStart, searchFor } = require('../helpers.cjs');
 const BASE = process.env.TOURBOOK_URL || 'http://localhost:8124/';
 const ok = (name, cond, extra = '') => console.log((cond ? 'PASS ' : 'FAIL ') + name + (extra ? ' — ' + extra : ''));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -620,7 +620,7 @@ const sampleIn = async page => { await page.evaluate(() => import('./js/store.js
       const refresh = () => page.evaluate(() => import('./js/licence-state.js').then(m => { m.refreshLicence(); }));
       const S = '.sheet[aria-label="Search"]';
       ok('before its free days, an Audiophile’s search finds only gigs, bands and venues in the sample', JSON.stringify(await found()) === JSON.stringify(['gigs', 'bands', 'venues']), JSON.stringify(await found()));
-      await page.fill('#srch-box', 'e'); await page.waitForSelector('#srch-q'); await sleep(400);
+      await searchFor(page, 'e'); await sleep(400);
       const t0 = await tabs(), r0 = await recs(), st0 = await state(page);
       ok('…its tabs and All hold no working kind', JSON.stringify(t0) === JSON.stringify(['all', 'gigs', 'bands', 'venues']) && r0.length > 0 && r0.every(k => !PAID.includes(k)), JSON.stringify({ t0, r0 }));
       ok('…and a search starts nothing: the free days not started, no terms sheet, nothing asked of the licence server', st0.mode === 'unstarted' && !st0.started && JSON.stringify(await sheets(page)) === JSON.stringify(['Search']) && srv.asked.length === 0, JSON.stringify({ st0, sheets: await sheets(page), asked: srv.asked }));
@@ -635,7 +635,7 @@ const sampleIn = async page => { await page.evaluate(() => import('./js/store.js
       ok('…a person tapped after the free days ended opens nothing but the offer: logiGo said no (openThere stops)', JSON.stringify(await sheets(page)) === JSON.stringify(['People needs a licence']) && (await page.evaluate(() => window.logiPage())) === 'bookings', JSON.stringify(await sheets(page)));
       await closeTop(page);
       await refresh(); await sleep(200);
-      await page.click('#srch-box'); await page.waitForSelector('#srch-q'); await sleep(400);
+      await page.click('#searchBtn'); await page.waitForSelector('#srch-q'); await sleep(400);
       const t2 = await tabs(), r2 = await recs();
       ok('…and the search opened again has no working kind, All included', t2.every(k => !PAID.includes(k)) && r2.every(k => !PAID.includes(k)) && (await found()).every(k => !PAID.includes(k)), JSON.stringify({ t2, r2 }));
       await closeTop(page);

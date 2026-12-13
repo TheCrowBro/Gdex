@@ -3,7 +3,7 @@ import { createDeck } from './deck.js';
 import * as store from './store.js';
 import { applyPrefs, openDisplaySettings } from './a11y.js';
 import { initInstall } from './install.js';
-import { initSearch } from './search.js';
+import { initSearch, openSearch } from './search.js';
 import { startTour, tourSeen } from './tour.js';
 import { initClockBar } from './clock.js';
 import { initUpdates } from './update.js';
@@ -21,7 +21,30 @@ document.getElementById('helpBtn')?.addEventListener('click', help);
 window.logiHelp = help; // sheets show a ? too
 document.getElementById('displayBtn')?.addEventListener('click', openDisplaySettings);
 initInstall(document.getElementById('installBtn'));
-initSearch(document.getElementById('srch-bar')); // the search box at the top of every page, and "/" (js/search.js)
+// The top bar: logo · 🔍 · ☰ Menu. 🔍 (and "/", Ctrl+K or ⌘K) opens the search over the page (js/search.js); once the
+// top bar has scrolled away, the section menu carries a small 🔍 of its own (#navSearch).
+initSearch();
+document.getElementById('searchBtn')?.addEventListener('click', () => openSearch());
+{
+  const top = document.querySelector('header.top'), small = document.getElementById('navSearch');
+  small?.addEventListener('click', () => openSearch());
+  if (top && small && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => { small.hidden = e.isIntersecting; }).observe(top);
+}
+// ☰ opens the menu (js/menu.js, fetched on the first tap): a panel from the side whose rows are in index.html and keep
+// the ids the top bar's buttons had (#helpBtn, #installBtn, #displayBtn, #cloudBtn: wired here and below as they were),
+// then Settings. The menu closes itself before a row does its work.
+// Rows other features add: list them here, { id, ico, name, sub, run }, in the order they go between Backups and
+// Settings; run() is called once the menu has closed. For example
+//   { id: 'feedbackBtn', ico: '✉', name: 'Send feedback', sub: 'Report a problem or suggest something', run: () => import('./feedback.js').then(m => m.openFeedback()) },
+//   { id: 'whatsNewBtn', ico: '✨', name: 'What’s new', sub: 'The latest changes', run: () => import('./whats-new.js').then(m => m.showWhatsNew()) },
+const MENU_ROWS = [];
+let menu = null;
+const openMenu = () => import('./menu.js').then(m => { menu = m; m.setExtraRows(MENU_ROWS); m.openMenu(); }, e => { console.error(e); toast('The menu could not be loaded. Check the connection and try again.'); });
+document.getElementById('menuBtn')?.addEventListener('click', openMenu);
+document.getElementById('menuClose')?.addEventListener('click', () => menu?.closeMenu());
+document.getElementById('menuSettings')?.addEventListener('click', () => window.logiGo('settings'));
+// Sheets, walkthroughs and the search close it first (js/tour.js, js/menu.js), so it is never left open under one.
+window.tourbookMenu = { open: openMenu, close: opts => menu?.closeMenu(opts), isOpen: () => !!menu && menu.isOpen() };
 initClockBar(document.getElementById('clockbar'));
 
 // Tourbook always opens on Bookings (the calendar), so it loads with the app. Every other section is fetched and parsed the first

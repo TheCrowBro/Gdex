@@ -3,7 +3,7 @@
 // contact card as a QR code and a .vcf file, "Ask if they're free" (no money in it, add to the line-up), editing,
 // deleting with the cascade, a person deleted elsewhere while their sheet is open, and the tutorials.
 const fs = require('fs');
-const { open, ok: say, sleep, go, moreNames, moreTool } = require('../helpers.cjs');
+const { open, ok: say, sleep, go, moreNames, moreTool, menuRow } = require('../helpers.cjs');
 const ok = (name, cond, extra = '') => say(name, cond, String(extra).replace(/\s*\n\s*/g, ' / ')); // one line per result
 // Runs fn(store module, arg) in the page and returns its result (a source string, evaluated by the browser's devtools,
 // so the page's CSP, which forbids eval, is not involved).
@@ -253,7 +253,7 @@ const sheetFor = (page, title) => page.locator(`.sheet[aria-label="${title}"]`);
   await sleep(200);
 
   /* ---------- tutorials ---------- */
-  await page.click('#helpBtn');
+  await menuRow(page, 'helpBtn');
   await page.waitForSelector('.tour-card', { timeout: 8000 });
   ok('the page tutorial starts on People', (await page.innerText('.tour-card h2')) === 'People');
   await page.keyboard.press('Escape'); await sleep(250);

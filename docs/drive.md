@@ -88,11 +88,11 @@ Then:
 
 ## For people using Tourbook
 
-- **Connect:** tap ☁ at the top (or Settings → Backups), then **Connect Google Drive…**, read what it does, and tap
+- **Connect:** tap ☰ Menu → Backups & Google Drive (or Settings → Backups), then **Connect Google Drive…**, read what it does, and tap
   **Continue with Google**. Sign in and allow Tourbook its folder. Do the same on your other phone or computer with the
   same Google account: both end up with everything from both.
 - **About once an hour** Google asks you to sign in again while you use Tourbook (Google gives a web app one hour at a
-  time). The ☁ button then says **Sign in**: one tap on **Sign in again** and you are back. Your changes are kept on the
+  time). The menu’s Backups row then says **Sign in**, and ☰ carries an amber dot: one tap on **Sign in again** and you are back. Your changes are kept on the
   device meanwhile and copied as soon as you have signed in (until then they are only on this device: Erase this device
   says so before it erases them).
 - **In the desktop app** Google's sign-in opens in your web browser (Google does not allow it inside an app window).
@@ -140,7 +140,7 @@ that (when Tourbook opens, at the latest).
 |---|---|
 | `js/drive.js` | Google sign-in (Google Identity Services' token client on the website, `window.tourbookDesktop.googleSignIn` in the desktop app), the token kept for its hour, and `driveAdapter()`: the files in the hidden app folder. Errors in words. |
 | `js/sync.js` | Keeping this device and Drive the same: `sync`, the timed sync after a change, the daily copy, connect / disconnect / delete, the daily copies' list. The Drive state and `onDriveChange`. |
-| `js/backup.js` | The Drive card at the top of `backupPanel()`, the connect sheet, the daily copies' sheet, the chooser with Replace everywhere, the ☁ button (Drive and the file copy, the worse first), `health()`, `backupLine()`, `beforeErase()`. Loads `js/sync.js`, whose `initDrive()` runs when the backups module loads (at idle on every open). |
+| `js/backup.js` | The Drive card at the top of `backupPanel()`, the connect sheet, the daily copies' sheet, the chooser with Replace everywhere, the menu’s Backups row (`#cloudBtn`, Drive and the file copy, the worse first), the menu’s status and the dot on ☰ (`backupStatus()`), `health()`, `backupLine()`, `beforeErase()`. Loads `js/sync.js`, whose `initDrive()` runs when the backups module loads (at idle on every open). |
 | `js/store.js` | `mergeDb` joins an act's times seen (`acts[].seen`) and a take log's takes (`logs[].takes`) entry by entry; `adopt`, `afterWrite`, `replaceAll(…, { everywhere })` and `normalise` dropping `freeDaysFrom` are Part 0's seams. |
 | `js/cloud-config.js` | `CLOUD_APPS.google`: the owner's client id (set on 15 November 2026; `''` would mean Not set up yet). |
 | `css/settings.css` | `.se-bk-drive*`, `.se-bk-connect*`, `.se-bk-copy*`. |

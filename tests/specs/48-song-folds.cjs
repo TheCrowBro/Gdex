@@ -7,7 +7,7 @@
 // opening the folds with a match and leaving out the rest, the folds in place of the act chips (setlists keep theirs),
 // the search at the top finding a song by its album and opening it in its folds, the song sheet, the walkthroughs,
 // every role's words, the press kit and printed setlists unchanged, and 320 px with extra-large text and large buttons.
-const { open, ok, sleep, go, topSheet } = require('../helpers.cjs');
+const { open, ok, sleep, go, topSheet, menuRow, searchFor } = require('../helpers.cjs');
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const T = { timeout: 15000 };
@@ -242,7 +242,7 @@ const seed = page => page.evaluate(() => import('./js/store.js').then(s => { s.l
   await page.focus('#sg-act-s-owls'); await page.keyboard.press('Enter'); // the act folded, so the search has to open it
   await page.waitForSelector('#sg-act-s-owls[aria-expanded="false"]', T);
   await go(page, 'tools');
-  await page.fill('#srch-box', 'midnight sessions');
+  await searchFor(page, 'midnight sessions');
   await page.waitForSelector('#srch-q', T); await sleep(300);
   await page.click('#srch-tab-songs');
   await page.waitForSelector('.srch-rec[data-rec="songs"]', T);
@@ -273,7 +273,7 @@ const seed = page => page.evaluate(() => import('./js/store.js').then(s => { s.l
   await page.reload(); await page.waitForSelector('#deck .dk-next');
   await go(page, 'songs');
   ok('a reload folds every fold again', (await heads(page)).every(x => x[2] === 'false') && !(await shown(page)).length, JSON.stringify(await heads(page)));
-  await page.click('#helpBtn');
+  await menuRow(page, 'helpBtn');
   await page.waitForSelector('.tour-card', T);
   const titles = [];
   for (let i = 0; i < 8 && await page.locator('.tour-card').count(); i++) { titles.push(await page.textContent('#tour-title')); await page.click('.tour-actions .btn.primary'); await sleep(700); }

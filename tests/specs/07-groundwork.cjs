@@ -9,7 +9,7 @@
 // Chromium), the owner's two switches still off in the repository, the licence code format made Tourbook's, the test
 // server keeping off the desktop app's ports, and, with licences off, every answer "open" and nothing asked of a
 // licence server.
-const { open, ok, sleep, go, topSheet, typePick } = require('../helpers.cjs');
+const { open, ok, sleep, go, topSheet, typePick, menuRow } = require('../helpers.cjs');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -358,16 +358,16 @@ const sheetNamed = (page, t) => page.locator(`.sheet[aria-label="${t}"]`);
     }
     ok('record player: the sleeve, tap the record', same(words.record.words, { list: 'the sleeve', tap: 'tap the record', Tap: 'Tap the record' }) && words.record.style === 'record');
     ok('tape deck: the track list, tap Tracks', same(words.tape.words, { list: 'the track list', tap: 'tap Tracks', Tap: 'Tap Tracks' }) && words.tape.style === 'tape');
-    ok('digital player: the track list, tap ☰; the choice is kept as stored', same(words.digital.words, { list: 'the track list', tap: 'tap ☰', Tap: 'Tap ☰' }) && words.digital.style === 'digital');
-    ok('the tour, record player: two sides, the sleeve, and the other two menus named', words.record.all === '12 tracks: 6 on Side A, 6 on Side B. Swipe the record or tap ⏮ ⏭ to change section; tap the record to see them all on the sleeve. Prefer a tape deck or a digital player? Aa → Section menu.' && / Tap the record to open any of them\./.test(words.record.settings), words.record.all);
-    ok('the tour, tape deck: Tracks and the cassette', words.tape.scout === '6 tracks: 3 on Side A, 3 on Side B; the rest are bonus tracks. Swipe the cassette or tap ⏪ ⏩ to change section; tap Tracks (or the cassette) to see them all, bonus tracks too. Prefer a record player or a digital player? Aa → Section menu.' && / Tap Tracks to open any of them\./.test(words.tape.settings), words.tape.scout);
-    ok('the tour, digital player: one list, the bar, the row of tracks and ☰; no sides', words.digital.all === '12 tracks. Swipe the bar or tap ⏮ ⏭ to change section; the row under it has every track one tap away, and ☰ opens the track list. Prefer a record player or a tape deck? Aa → Section menu.'
-      && words.digital.scout === '6 tracks; the rest are bonus tracks. Swipe the bar or tap ⏮ ⏭ to change section; the row under it has every track one tap away, and ☰ opens the track list, bonus tracks too. Prefer a record player or a tape deck? Aa → Section menu.'
-      && / Tap ☰ to open any of them\./.test(words.digital.settings) && !/Side A/.test(words.digital.all + words.digital.scout), `${words.digital.all} | ${words.digital.scout}`);
+    ok('digital player: the track list, tap the list button; the choice is kept as stored', same(words.digital.words, { list: 'the track list', tap: 'tap the list button', Tap: 'Tap the list button' }) && words.digital.style === 'digital');
+    ok('the tour, record player: two sides, the sleeve, and the other two menus named', words.record.all === '12 tracks: 6 on Side A, 6 on Side B. Swipe the record or tap ⏮ ⏭ to change section; tap the record to see them all on the sleeve. Prefer a tape deck or a digital player? Menu → Text size, theme & section menu.' && / Tap the record to open any of them\./.test(words.record.settings), words.record.all);
+    ok('the tour, tape deck: Tracks and the cassette', words.tape.scout === '6 tracks: 3 on Side A, 3 on Side B; the rest are bonus tracks. Swipe the cassette or tap ⏪ ⏩ to change section; tap Tracks (or the cassette) to see them all, bonus tracks too. Prefer a record player or a digital player? Menu → Text size, theme & section menu.' && / Tap Tracks to open any of them\./.test(words.tape.settings), words.tape.scout);
+    ok('the tour, digital player: one list, the bar, the row of tracks and the list button; no sides', words.digital.all === '12 tracks. Swipe the bar or tap ⏮ ⏭ to change section; the row under it has every track one tap away, and the list button opens the track list. Prefer a record player or a tape deck? Menu → Text size, theme & section menu.'
+      && words.digital.scout === '6 tracks; the rest are bonus tracks. Swipe the bar or tap ⏮ ⏭ to change section; the row under it has every track one tap away, and the list button opens the track list, bonus tracks too. Prefer a record player or a tape deck? Menu → Text size, theme & section menu.'
+      && / Tap the list button to open any of them\./.test(words.digital.settings) && !/Side A/.test(words.digital.all + words.digital.scout), `${words.digital.all} | ${words.digital.scout}`);
     await go(page, 'settings');
     await page.evaluate(() => { document.getElementById('se-role').open = true; }); await page.waitForSelector('#se-role .rp-about');
     const about = await page.textContent('#se-role .rp-about');
-    ok('digital player: Your role speaks of the track list (tap ☰), and says Tourbook always opens on the calendar', /bonus tracks on the track list \(tap ☰\)/.test(about) && /Tourbook always opens on the calendar\./.test(about) && !/sleeve|tap Tracks|opens first/.test(about), about);
+    ok('digital player: Your role speaks of the track list (tap the list button), and says Tourbook always opens on the calendar', /bonus tracks on the track list \(tap the list button\)/.test(about) && /Tourbook always opens on the calendar\./.test(about) && !/sleeve|tap Tracks|opens first/.test(about), about);
 
     // Erase this device keeps the display preferences (the theme, the calendar's view), not the role or the question.
     const kept = await page.evaluate(() => import('./js/store.js').then(s => {
@@ -394,13 +394,13 @@ const sheetNamed = (page, t) => page.locator(`.sheet[aria-label="${t}"]`);
     ok('with storage full, Never ask and Always ask still hold for the visit', same(full.off, ['off', false, null]) && same(full.on, ['on', true, null]), JSON.stringify(full));
     ok('…and once a choice can be written again, storage is what is read', same(full.kept, ['off', 'off']) && full.read === 'on' && same(full.cleared, ['', null]), JSON.stringify(full));
     await page.evaluate(() => { window.__setItem = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new DOMException('The quota has been exceeded.', 'QuotaExceededError'); }; });
-    await page.click('#displayBtn'); await page.locator('.sheet [data-pref="menu:tape"]').click(); await sleep(250);
+    await menuRow(page, 'displayBtn'); await page.locator('.sheet [data-pref="menu:tape"]').click(); await sleep(250);
     const fullMenu = await page.evaluate(() => Promise.all([import('./js/a11y.js'), import('./js/tour.js')]).then(([a, t]) => ({ style: a.menuStyle(), stored: JSON.parse(localStorage.getItem('tourbook-prefs')).menu, attr: document.documentElement.dataset.menu, deck: !!document.querySelector('#deck .dk-cassette'),
       tracks: t.welcomeSteps().find(x => x.title === 'Your sections are tracks').text, last: (x => x[x.length - 1].text)(t.welcomeSteps()) })));
     await page.evaluate(() => { Storage.prototype.setItem = window.__setItem; });
     await page.keyboard.press('Escape'); await sleep(200);
     ok('a menu chosen while storage is full is the menu for the visit (the tape deck; storage still holds the digital player)', fullMenu.style === 'tape' && fullMenu.stored === 'digital' && fullMenu.attr === 'tape' && fullMenu.deck, JSON.stringify(fullMenu));
-    ok('…and the tour speaks of the menu in use, the cassette and Tracks, not of the one in storage', /Swipe the cassette or tap ⏪ ⏩/.test(fullMenu.tracks) && !/☰|the bar/.test(fullMenu.tracks) && !/Tap ☰/.test(fullMenu.last), `${fullMenu.tracks} | ${fullMenu.last}`);
+    ok('…and the tour speaks of the menu in use, the cassette and Tracks, not of the one in storage', /Swipe the cassette or tap ⏪ ⏩/.test(fullMenu.tracks) && !/list button|the bar/.test(fullMenu.tracks) && !/Tap the list button/.test(fullMenu.last), `${fullMenu.tracks} | ${fullMenu.last}`);
     ok('no errors in the console (preferences and words)', errors.length === 0, errors.slice(0, 5).join(' | '));
     await browser.close();
   }

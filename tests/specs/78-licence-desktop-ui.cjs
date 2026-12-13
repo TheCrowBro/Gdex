@@ -7,6 +7,7 @@
 // web browser (a page on one of the desktop's ports without the bridge): nothing paid opens there (the build spec [S-42]).
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
+const { menuRow } = require('../helpers.cjs');
 const BASE = process.env.TOURBOOK_URL || 'http://localhost:8124/';
 const ok = (name, cond, extra = '') => console.log((cond ? 'PASS ' : 'FAIL ') + name + (extra ? ' — ' + extra : ''));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -306,7 +307,7 @@ const UNSTARTED = { kind: 'desktop', enabled: true, mode: 'unstarted', canEdit: 
         await ctx.route('**/js/cloud-config.js', r => r.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8', body: "export const CLOUD_APPS = { google: 'tourbook-test.apps.googleusercontent.com' };\n" }));
         await page.reload(); await page.waitForSelector('#deck .dk-next'); await sleep(300);
         while ((await sheets(page)).length) await closeTop(page);
-        await page.click('#cloudBtn');
+        await menuRow(page, 'cloudBtn');
         await page.waitForSelector('.sheet[aria-label="Backups"] .se-bk-drive', { timeout: 10000 });
         const card = page.locator('.sheet[aria-label="Backups"] .se-bk-drive');
         ok('…Google Drive: the Backups card says “Open Tourbook from its desktop app to connect Google Drive.” and has no button', (await card.getAttribute('data-state')) === 'away' && (await card.innerText()).includes('Open Tourbook from its desktop app to connect Google Drive.') && (await card.locator('button').count()) === 0, await card.innerText());

@@ -6,7 +6,7 @@
 // Escape, ✕ Close or Back, the focus back on Show big); Settings → Your details with a line and a button to My card
 // instead of the QR; the words in each role's terms; the walkthrough; the search box and no new kind of result; the
 // keyboard, the focus and a screen reader's words; 320 px with extra-large text and large buttons; nothing sent anywhere.
-const { open, ok, sleep, go } = require('../helpers.cjs');
+const { open, ok, sleep, go, menuRow } = require('../helpers.cjs');
 const fs = require('fs');
 
 const PROFILE = { name: 'Maya Brooks', business: 'Night Owls, Ltd', role: 'Band leader', phone: '+1 555 0141', email: 'maya@example.com', website: 'nightowls.example.com', location: 'Harbourtown', address: '12 Quay Street\nHarbourtown HT1 2AB' };
@@ -48,7 +48,7 @@ const wake = page => page.evaluate(() => window.tourbookAudioState().wakeLock);
 async function toCard(page) { await go(page, 'card'); await page.waitForSelector('#page [data-page="card"]'); await sleep(150); }
 // Every card of the page's walkthrough (?), title by title.
 async function tourTitles(page) {
-  await page.click('#helpBtn'); await page.waitForSelector('.tour-card');
+  await menuRow(page, 'helpBtn'); await page.waitForSelector('.tour-card');
   const titles = [];
   for (let i = 0; i < 12; i++) {
     await sleep(300);
@@ -252,9 +252,9 @@ async function tourTitles(page) {
   ok('too much for a QR code: it says so, and a screen reader is not told there is a code', (await text(page, '.cd-qr')) === 'Too much for a QR code: shorten your details.' && (await page.getAttribute('.cd-qr', 'role')) === null && (await page.getAttribute('.cd-qr', 'aria-label')) === null);
   await setProfile(page, PROFILE); await setRole(page, 'all'); await sleep(400);
 
-  /* ---------------- the search: on the page, and no new kind ---------------- */
-  const search = await page.evaluate(() => import('./js/search.js').then(m => { const box = document.getElementById('srch-box'), r = box.getBoundingClientRect(); return { kinds: m.searchKinds(), box: !!box && r.height > 0 && !!box.closest('#deck') }; }));
-  ok('the search box is on My card too, and the card is no kind of search result', search.box && !search.kinds.includes('card') && search.kinds.length > 0, JSON.stringify(search));
+  /* ---------------- the search: in the top bar, and no new kind ---------------- */
+  const search = await page.evaluate(() => import('./js/search.js').then(m => { const box = document.getElementById('searchBtn'), r = box.getBoundingClientRect(); return { kinds: m.searchKinds(), box: !!box && r.height > 0 && !!box.closest('header.top') }; }));
+  ok('🔍 is in the top bar on My card too, and the card is no kind of search result', search.box && !search.kinds.includes('card') && search.kinds.length > 0, JSON.stringify(search));
 
   ok('nothing was sent anywhere', away.length === 0, away.slice(0, 3).join(' | '));
   ok('no errors in the console', errors.length === 0, errors.slice(0, 5).join(' | '));
