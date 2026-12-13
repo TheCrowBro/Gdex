@@ -17,8 +17,9 @@ import clock from './clock.js';
 import takes from './takes.js';
 import worksongs from './worksongs.js';
 import deliverables from './deliverables.js';
+import merch from './merch.js';
 
-export const BLOCKS = [lineup, advance, notes, deal, running, guests, settlement, daysheet, setlist, money, budget, clock, takes, worksongs, deliverables].sort((a, b) => a.order - b.order);
+export const BLOCKS = [lineup, advance, notes, deal, running, guests, settlement, daysheet, setlist, money, budget, clock, takes, worksongs, deliverables, merch].sort((a, b) => a.order - b.order);
 // The boxes for a kind of booking, without the ones the role does not use (js/roles.js: hide). Their data stays.
 export const blocksFor = kind => BLOCKS.filter(x => (x.kinds || []).includes(kind) && blockShown(x.id));
 // The boxes for a kind that the role keeps under "More boxes" (still drawn, closed, in the fold). A money box for a role

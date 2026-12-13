@@ -22,7 +22,9 @@ const soldOf = m => num(m.start) - num(m.end) - num(m.comps);
 const weightOf = (b, id) => { const w = (sOf(b).shares || {})[id]; return known(w) ? Math.max(0, num(w)) : 1; };
 export const isSettled = b => !!(sOf(b).settledAt || (b && b.status === 'settled'));
 // Has anything been filled in for the night yet?
-export const hasFigures = b => { const s = sOf(b); return known(s.tickets) || known(s.received) || merchOf(b).length > 0 || costsOf(b).length > 0 || num(s.merchTotal) > 0; };
+export const hasFigures = b => { const s = sOf(b); return known(s.tickets) || known(s.received) || merchOf(b).length > 0 || costsOf(b).length > 0 || num(s.merchTotal) > 0 || settle(b).merchSold > 0; };
+// The sales recorded in the show's Merch box (js/blocks/merch.js), which settle() adds to the counts by hand.
+const SOLD_WORDS = 'Sold in the Merch box';
 
 /* ------------------------------- changes ------------------------------- */
 function markSettled(b) {
@@ -93,6 +95,7 @@ export function settlementDoc(b, sym = currency()) {
       merch.length ? h('table', null, h('thead', null, h('tr', null, h('th', null, 'Item'), h('th', { class: 'num' }, 'Start'), h('th', { class: 'num' }, 'End'), h('th', { class: 'num' }, 'Given'), h('th', { class: 'num' }, 'Sold'), h('th', { class: 'num' }, 'Price'), h('th', { class: 'num' }, 'Total'))),
         h('tbody', null, merch.map(x => h('tr', null, h('td', null, x.item || 'Item'), h('td', { class: 'num' }, String(num(x.start))), h('td', { class: 'num' }, String(num(x.end))), h('td', { class: 'num' }, String(num(x.comps))), h('td', { class: 'num' }, String(Math.max(0, soldOf(x)))), h('td', { class: 'num' }, m(num(x.price))), h('td', { class: 'num' }, m(Math.max(0, soldOf(x)) * num(x.price)))))))
         : null,
+      r.merchSold > 0 && kv(SOLD_WORDS, m(r.merchSold)),
       kv('Merch total', m(r.merch))),
     costs.length > 0 && h('div', { class: 'cs-sec' }, h('h4', null, 'Costs'),
       h('table', null, h('tbody', null, costs.map(([what, amt, from]) => h('tr', null, h('td', null, what), h('td', null, from), h('td', { class: 'num' }, m(num(amt))))))),
@@ -113,7 +116,7 @@ export function settlementText(b, sym = currency()) {
   if (r.depositPaid && r.deposit > 0) L.push(`Deposit paid before: −${m(r.deposit)}`);
   L.push(`Owed on the night: ${m(r.owedOnNight)}`);
   if (r.received != null) L.push(`Received: ${m(r.received)}${r.short > 0.005 ? ` (still owed ${m(r.short)})` : ''}`);
-  if (r.merch > 0 || merchOf(b).length) L.push('', `Merch: ${m(r.merch)}`, ...merchOf(b).map(x => `  ${x.item || 'Item'}: ${Math.max(0, soldOf(x))} sold × ${m(num(x.price))}`));
+  if (r.merch > 0 || merchOf(b).length) L.push('', `Merch: ${m(r.merch)}`, ...merchOf(b).map(x => `  ${x.item || 'Item'}: ${Math.max(0, soldOf(x))} sold × ${m(num(x.price))}`), ...(r.merchSold > 0 ? [`  ${SOLD_WORDS}: ${m(r.merchSold)}`] : []));
   if (r.costs > 0) L.push('', `Costs: ${m(r.costs)}`, ...costsOf(b).map(c => `  ${c.desc || 'Cost'}: ${m(num(c.amount))}`), ...budgetOf(b).map(c => `  ${[c.cat, c.desc].filter(Boolean).join(': ') || 'Budget'}: ${m(num(c.amount))}`));
   L.push('', `Profit: ${m(r.profit)}`);
   if (r.payouts.length) L.push(...r.payouts.map(p => `  ${(byId('people', p.personId) || {}).name || ''}${p.weight !== 1 ? ` (share ${p.weight})` : ''}: ${m(p.amount)}`));
@@ -173,8 +176,9 @@ export default {
         h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Item'), h('th', { scope: 'col', class: 'num' }, 'Sold'), h('th', { scope: 'col', class: 'num' }, 'Total'))),
         h('tbody', null, merch.map(x => h('tr', { class: soldOf(x) < 0 ? 'sh-badrow' : '' }, h('th', { scope: 'row' }, x.item || 'Item'),
           h('td', { class: 'num' }, `${Math.max(0, soldOf(x))} × ${m(num(x.price))}`), h('td', { class: 'num' }, m(Math.max(0, soldOf(x)) * num(x.price)))))),
-        h('tfoot', null, h('tr', null, h('th', { scope: 'row' }, 'Merch'), h('td'), h('td', { class: 'num' }, m(r.merch))))))
+        h('tfoot', null, h('tr', null, h('th', { scope: 'row' }, 'Merch'), h('td'), h('td', { class: 'num' }, m(r.merchHand))))))
         : h('div', { class: 'sh-st-inputs' }, numBox('sh-st-merchtotal', 'Merch takings', s.merchTotal, v => setS(b, { merchTotal: v }), { decimal: true, placeholder: '0' })),
+      r.merchSold > 0 && h('div', { class: 'sh-lines sh-st-sold' }, line(SOLD_WORDS, m(r.merchSold)), line('Merch', m(r.merch), 'strong')),
       bad.length > 0 && h('p', { class: 'warn' }, `${bad.map(x => x.item || 'An item').join(', ')}: the end count is more than the start. Those lines count as nothing until fixed.`),
       h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn ghost small', id: 'sh-st-merch', onclick: () => editMerch(b) }, merch.length ? '✎ Merch counts' : '+ Count each item')));
 

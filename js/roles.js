@@ -4,7 +4,7 @@
 // shows. Changing role never deletes or hides data: a section that is not on a role's menu is a bonus track on the
 // sleeve, and any link to it opens it. The choice is kept on this device (like the display settings), under tourbook-role.
 const KEY = 'tourbook-role';
-export const SECTIONS = ['bookings', 'acts', 'people', 'songs', 'sessions', 'backline', 'venues', 'money', 'tools', 'insurance', 'card', 'settings'];
+export const SECTIONS = ['bookings', 'acts', 'people', 'songs', 'sessions', 'backline', 'venues', 'money', 'merch', 'tools', 'insurance', 'card', 'settings'];
 
 // Each role, in the shape the app reads (docs/developers.md → Roles):
 //   label, icon, blurb   its card in the first-run question and Settings → Your role; sub: a line under the name (optional).
@@ -20,6 +20,8 @@ export const SECTIONS = ['bookings', 'acts', 'people', 'songs', 'sessions', 'bac
 //   (words)    not a key: an act and a show on the add buttons, the new and edit forms, their toasts and a booking page's
 //              kind line are in the role's words in every role, actWord() and pages/bookings.js showWord() ("+ New band",
 //              "Edit artist", "New gig", "Gig added", "Gig · <day>"); a role whose words are act and show reads them so.
+//   merch      false: no Merch section, on the menu or as a bonus track, and no Merch box on a show (the Audiophile's);
+//              every other role sells merch at shows (owner list 27 Nov, item 1). merchByAct() below says whose is per act.
 //   welcome, tour   the welcome tour's first card and its stops ({ id, text }, at most five, in menu order).
 //   pages      small defaults on existing pages, read with pageOpt(page, key, fallback):
 //              bookings.open { kind: [box ids open at first] }, bookings.score (Score this show on a show you went to),
@@ -37,7 +39,7 @@ const HIDE_ALL = ['lineup', 'advance', 'deal', 'running', 'guests', 'settlement'
 export const ROLES = [
   { id: 'producer', label: 'Producer', icon: '🎛️', what: 'Producer',
     blurb: 'Studio sessions on the clock, take logs, songs and splits, your artists and the invoices.',
-    sections: ['bookings', 'sessions', 'songs', 'acts', 'backline', 'money', 'people', 'venues', 'tools'], start: 'bookings', names: { acts: 'Artists' },
+    sections: ['bookings', 'sessions', 'songs', 'acts', 'backline', 'money', 'merch', 'people', 'venues', 'tools'], start: 'bookings', names: { acts: 'Artists' }, merch: true,
     newKind: 'session', kinds: ['session', 'show', 'other', 'rehearsal'], hide: ['guests', 'settlement'], money: true,
     kindHelp: { session: 'Studio time with an artist: the rate, the clock, the songs, the take log and what you deliver.', show: 'A live date you are producing or playing: times, the deal, the setlist and the day sheet.' },
     welcome: 'Tourbook is set up for a producer: studio sessions on one calendar, a clock for the hours, take logs, songs and split sheets, your artists and invoices. This takes about a minute. Tap Skip any time.',
@@ -51,7 +53,7 @@ export const ROLES = [
     pages: { bookings: { open: { session: ['clock', 'takes'] } }, acts: { seen: 'logged', empty: 'Add an artist you produce: their name, links and members. Their page keeps the tech rider and their sessions coming up.' }, people: { group: 'session' }, venues: { first: 'studio' }, tools: { tool: 'tempo' } } },
   { id: 'manager', label: 'Manager', icon: '💼', what: 'Artist manager',
     blurb: 'Your acts’ dates, deals and deposits, advancing, settlements and the people around them.',
-    sections: ['bookings', 'acts', 'backline', 'money', 'people', 'venues', 'insurance'], start: 'bookings', names: { acts: 'Roster' },
+    sections: ['bookings', 'acts', 'backline', 'money', 'merch', 'people', 'venues', 'insurance'], start: 'bookings', names: { acts: 'Roster' }, merch: true,
     newKind: 'show', kinds: ['show', 'session', 'rehearsal', 'other'], hide: ['clock', 'takes'], money: true,
     kindHelp: { show: 'A date for one of your acts: the deal and deposit, advancing, the guest list, settlement and invoice.', session: 'Studio time for one of your acts: the songs, the rate and what gets delivered.' },
     welcome: 'Tourbook is set up for a manager: your whole roster on one calendar, with holds, offers, deals, deposits, advancing, settlements and payouts. This takes about a minute. Tap Skip any time.',
@@ -65,7 +67,7 @@ export const ROLES = [
     pages: { bookings: { open: { show: ['deal', 'advance'] } }, acts: { seen: 'logged', empty: 'Add an act on your roster: its name, members and links. Its page keeps the press kit and the tech rider to send to promoters, and its dates coming up.' }, people: { group: 'contact' }, money: { earned: 'your acts earned' } } },
   { id: 'band', label: 'Band', icon: '🥁', what: 'Musician',
     blurb: 'Gigs and rehearsals, setlists, who brings what gear, and the split after the show.',
-    sections: ['bookings', 'songs', 'backline', 'tools', 'acts', 'money', 'people', 'venues'], start: 'bookings', names: { acts: 'Bands' },
+    sections: ['bookings', 'songs', 'backline', 'tools', 'acts', 'money', 'merch', 'people', 'venues'], start: 'bookings', names: { acts: 'Bands' }, merch: true,
     newKind: 'show', kinds: ['show', 'rehearsal', 'session', 'other'], hide: ['clock', 'takes'], money: true,
     kindHelp: { show: 'A gig: load-in, set times, the deal, the setlist, guest list and the split after.', rehearsal: 'Band practice: the room, the times and the setlist to run.' },
     welcome: 'Tourbook is set up for a band: gigs and rehearsals, setlists, who brings what gear, a tuner and set timer, and the split after the show. This takes about a minute. Tap Skip any time.',
@@ -79,7 +81,7 @@ export const ROLES = [
     pages: { bookings: { open: { show: ['running', 'setlist'], rehearsal: ['setlist'] }, ask: false }, acts: { sampleWork: false, seen: 'logged', empty: 'Add your band: its name, members and links. Its page keeps the press kit and the tech rider, and its gigs coming up. Add any other band you play in too.' }, songs: { view: 'setlists' } } },
   { id: 'solo', label: 'Solo artist', icon: '🎤', what: 'Singer-songwriter',
     blurb: 'Your own gigs and studio days, songs and setlists, your press kit and getting paid.',
-    sections: ['bookings', 'songs', 'money', 'acts', 'venues', 'people', 'tools'], start: 'bookings', names: { acts: 'My act' },
+    sections: ['bookings', 'songs', 'money', 'merch', 'acts', 'venues', 'people', 'tools'], start: 'bookings', names: { acts: 'My act' }, merch: true,
     newKind: 'show', kinds: ['show', 'session', 'other', 'rehearsal'], hide: ['takes'], money: true,
     kindHelp: { show: 'A gig, public or private (a wedding, party or corporate date): set times, the deal and deposit, your setlist, the day sheet and getting paid.', session: 'Session or topline work: the rate, the clock, the songs and what to deliver.' },
     welcome: 'Tourbook is set up for a solo artist: gigs and studio days, songs, setlists and split sheets, your press kit, rider and invoices. This takes about a minute. Tap Skip any time.',
@@ -93,7 +95,7 @@ export const ROLES = [
     pages: { bookings: { open: { show: ['deal', 'setlist'] }, noActs: 'Add yourself on the My act page to pick it here.', ask: false }, acts: { sampleWork: false, seen: 'logged', empty: 'Add yourself as an act: your name, bio and links. Its page keeps a one-page press kit and the tech rider to send ahead.' }, people: { group: 'session' } } },
   { id: 'scout', label: 'Scout', icon: '🔭', what: 'A&R scout',
     blurb: 'Acts you’re watching: a score out of 100 each time you see them, and where they play next.',
-    sections: ['bookings', 'acts', 'people', 'venues'], start: 'bookings', names: { bookings: 'Shows' },
+    sections: ['bookings', 'acts', 'people', 'venues', 'merch'], start: 'bookings', names: { bookings: 'Shows' }, merch: true,
     newKind: 'show', kinds: ['show', 'other', 'session', 'rehearsal'], hide: HIDE_ALL, money: false,
     kindHelp: { show: 'A show or showcase you’re going to: the act you’re there to see, where, doors and their time on stage. Score them on the night or after.', other: 'A meeting or call with an act or their team.', session: 'A studio visit or a demo playback.', rehearsal: 'An open rehearsal or soundcheck you’re invited to.' },
     welcome: 'Tourbook is set up for scouting: the acts you’re watching, a score out of 100 each time you see them, where they play next, and the managers and agents around them. Fees and settlements stay off your pages. This takes about a minute. Tap Skip any time.',
@@ -106,7 +108,7 @@ export const ROLES = [
     pages: { bookings: { open: { show: ['notes'], other: ['notes'], session: ['notes'], rehearsal: ['notes'] }, score: true }, acts: { sampleWork: false, order: 'latest', tabs: ['about'], empty: 'Add an act you’re watching: their name and links. Each time you see them, log a score out of 100; the card keeps the count, your average and latest score, and where they play next.' }, people: { group: 'contact' } } },
   { id: 'audiophile', label: 'Audiophile', icon: '🎧', what: '',
     blurb: 'Bands you’ve seen with a score each time, gigs coming up, the rooms and the sound meter. For personal use, not for work.',
-    sections: ['bookings', 'acts', 'venues', 'tools'], start: 'bookings', names: { acts: 'Bands', bookings: 'Gigs' },
+    sections: ['bookings', 'acts', 'venues', 'tools'], start: 'bookings', names: { acts: 'Bands', bookings: 'Gigs' }, merch: false,
     newKind: 'show', kinds: ['show', 'other', 'session', 'rehearsal'], hide: HIDE_ALL, money: false,
     kindHelp: { show: 'A gig you’re going to (an in-store or a listening session too): the band, the venue, doors and set time. Score it on the night or after.', other: 'A record fair or anything else in the diary.', session: 'A studio visit or a playback.', rehearsal: 'An open rehearsal or soundcheck.' },
     welcome: 'Tourbook is set up for a gig-goer who listens closely: bands you’ve seen with a score out of 100 each time, gigs coming up, the rooms you go to and a sound level meter. This takes about a minute. Tap Skip any time.',
@@ -122,7 +124,7 @@ export const ROLES = [
 // and a profile anyone can pick: the first card in the first-run question and in Settings → Your role (js/role-pick.js
 // CARDS), over the six roles. Its id stays 'all' (what is stored under tourbook-role), and EVERYTHING stays its name in
 // the code. sub: a line read under the name on its card (and with it, by a screen reader); only this profile has one.
-export const EVERYTHING = { id: 'all', label: 'Jack of Trades', sub: 'Master of None', icon: '🧰', what: '', blurb: 'A bit of all of it: every section on the menu, and every box on a booking’s page.', sections: SECTIONS.slice(), start: 'bookings', names: {}, newKind: 'show', hide: [], money: true, pages: {} };
+export const EVERYTHING = { id: 'all', label: 'Jack of Trades', sub: 'Master of None', icon: '🧰', what: '', blurb: 'A bit of all of it: every section on the menu, and every box on a booking’s page.', sections: SECTIONS.slice(), start: 'bookings', names: {}, newKind: 'show', hide: [], money: true, merch: true, pages: {} };
 // The licence (decisions §9): the Audiophile is free for ever; every other role, Jack of Trades included, needs a licence
 // after 30 free days. FREE_SECTIONS are the Audiophile's own sections (07-groundwork checks they match its menu), My card
 // among them: it is free in every role (item 14).
@@ -135,14 +137,16 @@ const ALL = [...ROLES, EVERYTHING];
 const read = () => { try { const v = localStorage.getItem(KEY); return ALL.some(r => r.id === v) ? v : ''; } catch { return ''; } };
 let current = read();
 // The menu always ends with My card and Settings (every role has both), has no unknown or repeated ids, and keeps the start section on it.
-const clean = r => { const seen = new Set(); const list = (r.sections || []).filter(id => SECTIONS.includes(id) && id !== 'settings' && id !== 'card' && !seen.has(id) && seen.add(id)); return [...list, 'card', 'settings']; };
+const clean = r => { const seen = new Set(); const list = (r.sections || []).filter(id => sectionAvailable(id, r) && id !== 'settings' && id !== 'card' && !seen.has(id) && seen.add(id)); return [...list, 'card', 'settings']; };
 
+// A section the role has at all, on its menu or as a bonus track: Merch only for a role that sells merch (merch not false).
+export const sectionAvailable = (id, r = role()) => SECTIONS.includes(id) && (id !== 'merch' || (r || EVERYTHING).merch !== false);
 export const roleChosen = () => !!current;
 export const roleId = () => current || 'all';
 export const role = () => ALL.find(r => r.id === roleId()) || EVERYTHING;
 export const roleOf = id => ALL.find(r => r.id === id) || null;
 export const menuSections = (r = role()) => clean(r);
-export const offMenu = (r = role()) => SECTIONS.filter(id => !clean(r).includes(id));
+export const offMenu = (r = role()) => SECTIONS.filter(id => sectionAvailable(id, r) && !clean(r).includes(id));
 export const startSection = (r = role()) => (clean(r).includes(r.start) ? r.start : clean(r)[0]);
 export const sectionName = (id, fallback) => role().names[id] || fallback;
 // One act in the role's words, for labels like "Artist" on the booking form: 'artist', 'band' or 'act'.
@@ -153,8 +157,10 @@ export const cardAudience = () => ({ producer: 'the artists you record, and the 
 export const MONEY_BLOCKS = ['deal', 'settlement', 'money', 'budget'];
 const moneyOff = (rl = role()) => rl.money === false;
 // A box on a booking's page: shown, under "More boxes" (folded), or left off (a money box for a role without money).
-export const blockShown = id => !(role().hide || []).includes(id) && !(moneyOff() && MONEY_BLOCKS.includes(id));
-export const blockFolded = id => !blockShown(id) && !(moneyOff() && MONEY_BLOCKS.includes(id));
+// The Merch box is left off altogether for a role without merch (the Audiophile), like a money box without money.
+const merchOff = id => id === 'merch' && !merchOn();
+export const blockShown = id => !(role().hide || []).includes(id) && !(moneyOff() && MONEY_BLOCKS.includes(id)) && !merchOff(id);
+export const blockFolded = id => !blockShown(id) && !(moneyOff() && MONEY_BLOCKS.includes(id)) && !merchOff(id);
 export const newKind = () => role().newKind || 'show';
 export const kindHelp = kind => (role().kindHelp || {})[kind] || '';
 export const moneyShown = () => role().money !== false;
@@ -162,6 +168,12 @@ export const moneyShown = () => role().money !== false;
 // producer and a manager (Backline is on their menus, right after their acts) and Jack of Trades. A page reads it here.
 const GEAR_BY_BAND = ['producer', 'manager', 'all'];
 export const gearByBand = () => GEAR_BY_BAND.includes(roleId());
+// Merch (owner list 27 Nov, item 1): every role but the Audiophile keeps an inventory of merch and sells it at shows
+// (js/pages/merch.js, js/blocks/merch.js). A producer and a manager keep a separate inventory for each act they work
+// with; everyone else, Jack of Trades included, keeps one. Kept in a list of its own, as gearByBand is.
+const MERCH_BY_ACT = ['producer', 'manager'];
+export const merchOn = () => role().merch !== false;
+export const merchByAct = () => merchOn() && MERCH_BY_ACT.includes(roleId());
 // A page's default for this role (see pages above): pageOpt('tools', 'tool', 'tuner').
 export const pageOpt = (page, key, fallback) => { const v = ((role().pages || {})[page] || {})[key]; return v === undefined ? fallback : v; };
 // The kinds of booking in the order the role uses them: its usual kind first.

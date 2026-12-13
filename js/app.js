@@ -41,6 +41,7 @@ const ALL_TABS = [
   section('backline', 'Backline', '🎛️', () => import('./pages/backline.js').then(m => m.backline), () => ({ n: store.db.gear.reduce((t, g) => t + store.qtyOf(g), 0), one: 'item', many: 'items' })), // pieces, as the Backline page counts them
   section('venues', 'Venues', '📍', () => import('./pages/venues.js').then(m => m.venues), many('venues', 'place', 'places')),
   section('money', 'Money', '💰', () => import('./pages/money.js').then(m => m.money)),
+  section('merch', 'Merch', '👕', () => import('./pages/merch.js').then(m => m.merch), many('merch', 'item', 'items')),
   section('tools', 'Tools', '🎚️', () => import('./pages/tools.js').then(m => m.tools), () => ({ n: 5, one: 'tool', many: 'tools' })),
   section('insurance', 'Insurance', '🛡️', () => import('./pages/insurance.js').then(m => m.insurance), many('insurance', 'policy', 'policies')),
   section('card', 'My card', '🪪', () => import('./pages/card.js').then(m => m.card)), // the contact card as a big QR code, on every menu just before Settings
