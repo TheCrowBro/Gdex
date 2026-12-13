@@ -7,7 +7,8 @@
 // words for someone going to shows. The score row keeps the focus, and says what to do when the show has no act yet.
 // The act filter chip, the solo artist's hint, the Studio log's focus after Start a take log, and the booking page at
 // 320px with extra-large text.
-const { open, ok, sleep, go, toMonth, typePick } = require('../helpers.cjs');
+const { open, ok, sleep, go, toMonth, typePick, moreTool } = require('../helpers.cjs');
+const HEAD = '.bk-page > .page-head'; // where the page's ⋯ More is
 
 const setRole = async (page, id) => { await page.evaluate(x => import('./js/roles.js').then(m => m.setRole(x)), id); await sleep(400); };
 const openB = async (page, id) => { await page.evaluate(x => import('./js/pages/bookings.js').then(m => m.openBooking(x)), id); await page.waitForSelector('.bk-page'); await sleep(350); };
@@ -29,7 +30,12 @@ const expected = (page, kind) => page.evaluate(k => Promise.all([import('./js/ro
   const all = b.BLOCKS.filter(x => (x.kinds || []).includes(k) && (x.id !== 'tickets' || rl.tickets === true)), left = x => (!money && r.MONEY_BLOCKS.includes(x.id)) || (x.id === 'merch' && rl.merch === false);
   const folded = all.filter(x => hide.includes(x.id) && !left(x));
   const open = (((rl.pages || {}).bookings || {}).open || {})[k] || [];
-  return { money, all: all.map(x => x.id), shown: all.filter(x => !hide.includes(x.id) && !left(x)).map(x => x.id), folded: folded.map(x => x.id), titles: folded.map(x => x.title), open };
+  // On the page the boxes sit under headings (js/blocks/index.js GROUPS) in the role's group order (pages.bookings.groups;
+  // false: one list), each group's boxes in block order.
+  const want = ((rl.pages || {}).bookings || {}).groups, order = want === false ? [] : [...(want || []), ...b.GROUPS.map(g => g[0])];
+  const rank = x => (want === false ? 0 : order.indexOf(x.group));
+  const paged = list => list.map((x, i) => [x, i]).sort((p, q) => rank(p[0]) - rank(q[0]) || p[1] - q[1]).map(p => p[0]);
+  return { money, all: paged(all).map(x => x.id), shown: paged(all.filter(x => !hide.includes(x.id) && !left(x))).map(x => x.id), folded: folded.map(x => x.id), titles: folded.map(x => x.title), open };
 }), kind);
 const closedLine = t => (t.length <= 3 ? (t.length < 2 ? t.join('') : `${t.slice(0, -1).join(', ')} and ${t[t.length - 1]}`) : `${t.slice(0, 2).join(', ')} and ${t.length - 2} more`);
 
@@ -40,7 +46,8 @@ const closedLine = t => (t.length <= 3 ? (t.length < 2 ? t.join('') : `${t.slice
   /* ---------------- each role's boxes, the fold, money, and the boxes open at first ---------------- */
   for (const id of ['all', 'producer', 'manager', 'band', 'solo', 'scout', 'audiophile']) {
     await setRole(page, id);
-    await page.reload(); await page.waitForSelector('#deck .dk-next'); await sleep(500); // a new visit: nothing opened yet
+    await page.evaluate(() => localStorage.removeItem('tourbook-bk-open')); // nothing opened on this device yet
+    await page.reload(); await page.waitForSelector('#deck .dk-next'); await sleep(500);
     for (const [bid, kind] of [['s-show1', 'show'], ['s-sess1', 'session'], ['s-reh', 'rehearsal']]) {
       await openB(page, bid);
       const E = await expected(page, kind);
@@ -85,6 +92,7 @@ const closedLine = t => (t.length <= 3 ? (t.length < 2 ? t.join('') : `${t.slice
 
   /* the person's own open and close win over the role's first open */
   await setRole(page, 'manager');
+  await page.evaluate(() => localStorage.removeItem('tourbook-bk-open')); // the folds are remembered on the device: none yet
   await page.reload(); await page.waitForSelector('#deck .dk-next'); await sleep(500);
   await openB(page, 's-show1');
   ok('manager: a show opens with Deal & fee and the advance checklist open', same(await ids(page, 'details.blk[open]'), ['deal', 'advance']));
@@ -202,6 +210,7 @@ const closedLine = t => (t.length <= 3 ? (t.length < 2 ? t.join('') : `${t.slice
   ok('a time seen logged from the act’s card on that day counts: the show shows its score', /Scored 64\/100/.test(await page.locator('.bk-score').innerText()) && (await page.locator('#bk-score').count()) === 0);
 
   /* ---------------- new and duplicated shows for a role without money ---------------- */
+  await page.evaluate(() => localStorage.removeItem('tourbook-bk-open')); // the folds opened above are remembered for shows: none, so the role's first open shows
   await page.evaluate(() => import('./js/pages/bookings.js').then(m => m.newBooking({})));
   await sheetNamed(page, 'What are you booking?').waitFor(); await sleep(150);
   const R = await page.evaluate(() => import('./js/roles.js').then(m => JSON.parse(JSON.stringify(m.ROLES))));
@@ -236,11 +245,11 @@ const closedLine = t => (t.length <= 3 ? (t.length < 2 ? t.join('') : `${t.slice
   ok('…and no money in its words or its walkthrough', !/money|paid/i.test(await sheetNamed(page, 'Booking status').innerText()) && !/money|paid/i.test(await sheetText(page, 'Booking status'))
     && (await page.locator('.bk-status-opt[data-status="cancelled"] .muted').innerText()) === 'Off. Stays in your records, out of clashes.');
   await page.keyboard.press('Escape'); await sleep(150);
-  await page.click('.bk-actions .bk-delete');
+  await moreTool(page, 'Delete…', HEAD);
   await sheetNamed(page, 'Delete this booking?').waitFor();
   ok('Delete names only what the role keeps on a booking', (await sheetNamed(page, 'Delete this booking?').locator('.stack > p.small').innerText()) === 'Its notes, checklist ticks, running order and guest list go with it. Your act, venue and people stay. This cannot be undone.');
   await page.keyboard.press('Escape'); await sleep(150);
-  await page.locator('.bk-actions button', { hasText: 'Duplicate' }).click();
+  await moreTool(page, 'Duplicate', HEAD);
   await sheetNamed(page, 'Duplicate booking').waitFor();
   const dupText = await sheetNamed(page, 'Duplicate booking').innerText();
   ok('Duplicate says the copy starts confirmed, not on hold', /starts confirmed/.test(dupText) && !/on hold|deal|settlement|invoice/.test(dupText), dupText.replace(/\n/g, ' / '));
@@ -289,7 +298,7 @@ const closedLine = t => (t.length <= 3 ? (t.length < 2 ? t.join('') : `${t.slice
     ok(`${r}: a session’s checklist has no invoice or paid lines`, (await page.locator('#blk-advance [data-line="ses-invoice"], #blk-advance [data-line="ses-paid"]').count()) === 0 && (await page.locator('#blk-advance [data-line="ses-deliver"]').count()) === 1);
     ok(`${r}: the studio email asks nothing about being paid`, !/paid/i.test(await page.locator('#blk-advance .bk-mail-text').textContent()));
     ok(`${r}: the walkthrough of those boxes has no money in it`, !/invoice|paid|settling/i.test(await page.evaluate(() => import('./js/pages/bookings.js').then(m => m.bookings.tutorial().filter(s => /Hours|Checklist/.test(s.title)).map(s => s.text).join(' ')))));
-    await page.click('.bk-actions .bk-delete');
+    await moreTool(page, 'Delete…', HEAD);
     await sheetNamed(page, 'Delete this booking?').waitFor();
     // The clock's shifts are deleted with the session, so the sheet says so (and still no quote or invoice).
     ok(`${r}: deleting a session names its clocked hours, and no quote or invoice`, (await sheetNamed(page, 'Delete this booking?').locator('.stack > p.small').innerText()) === `Its notes, checklist ticks and clocked hours go with it. Your ${r === 'audiophile' ? 'band' : 'act'}, venue and people stay. Take logs stay in the Studio log, unlinked. This cannot be undone.`);
@@ -321,7 +330,7 @@ const closedLine = t => (t.length <= 3 ? (t.length < 2 ? t.join('') : `${t.slice
   ok('Everything: the words are as they were (Notes, Status, Delete, the sheets)', (await page.locator('#blk-notes .bk-notes-state').innerText()) === 'Saved when you leave the box. Notes go on the band’s day sheet unless you leave them off it.'
     && /merch float/.test(await page.getAttribute('#bk-notes-text', 'placeholder')) && /done, paid\. A cancelled booking stays in your records, out of clashes and money\./.test(await stepText(page, 'Status'))
     && /band’s day sheet/.test(await stepText(page, 'Notes')) && /a cancelled one stays in your records, out of clashes and money/.test(await sheetText(page, 'Booking status')) && /a show has a deal and a guest list/.test(await sheetText(page, 'What are you booking?')));
-  await page.click('.bk-actions .bk-delete');
+  await moreTool(page, 'Delete…', HEAD);
   await sheetNamed(page, 'Delete this booking?').waitFor();
   ok('Everything: Delete still lists the deal, settlement, quote and invoice', /^Its deal, running order, guest list, settlement, checklist ticks, quote and invoice go with it\./.test(await sheetNamed(page, 'Delete this booking?').locator('.stack > p.small').innerText()));
   await page.keyboard.press('Escape'); await sleep(150);
@@ -476,7 +485,7 @@ const closedLine = t => (t.length <= 3 ? (t.length < 2 ? t.join('') : `${t.slice
     await browser.close();
   }
 
-  /* ---------------- 320px, extra-large text: the action buttons and the status sheet ---------------- */
+  /* ---------------- 320px, extra-large text: the page's head and the status sheet ---------------- */
   for (const [text, w] of [['xlarge', 320], ['large', 320], ['normal', 320], ['normal', 420]]) {
     const { browser, page, errors } = await open({ sample: true, viewport: { width: w, height: 700 } });
     await page.evaluate(x => { localStorage.setItem('tourbook-prefs', x); }, JSON.stringify(text === 'normal' ? {} : { text, targets: 'large' }));
@@ -484,15 +493,9 @@ const closedLine = t => (t.length <= 3 ? (t.length < 2 ? t.join('') : `${t.slice
     for (const r of ['scout', 'all']) {
       await setRole(page, r);
       await openB(page, 's-show1');
-      // Each button's label, line by line as drawn: every line is made of whole words.
-      const labels = await page.$$eval('.bk-actions .btn', els => els.map(b => {
-        const out = [], range = document.createRange(), walk = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
-        let n; while ((n = walk.nextNode())) { if (n.parentElement.getAttribute('aria-hidden') === 'true') continue; for (let i = 0; i < n.length; i++) { range.setStart(n, i); range.setEnd(n, i + 1); const rc = range.getClientRects()[0]; if (!rc) continue; const y = Math.round(rc.top), last = out[out.length - 1]; if (last && Math.abs(last.y - y) < 3) last.t += n.data[i]; else out.push({ y, t: n.data[i] }); } }
-        return { label: b.textContent.replace(/[^A-Za-z ]/g, '').trim(), lines: out.map(x => x.t.trim()), over: b.scrollWidth > b.clientWidth + 1, top: Math.round(b.getBoundingClientRect().top) };
-      }));
-      ok(`${w}px, ${text} text, ${r}: Duplicate, Add to calendar and Delete break only between words`, labels.length === 3 && labels.every(l => l.lines.join(' ') === l.label && l.lines.every(x => l.label.split(' ').includes(x.split(' ')[0]) && l.label.includes(x)) && !l.over), JSON.stringify(labels.map(l => l.lines)));
-      if (w === 420 && text === 'normal') ok(`${w}px, ${text} text, ${r}: the three sit in one row`, new Set(labels.map(l => l.top)).size === 1);
-      if (text === 'xlarge') ok(`${w}px, ${text} text, ${r}: each takes a row of its own`, new Set(labels.map(l => l.top)).size === 3);
+      // The head: ‹ date, ⋯ More and ✎ Edit all on screen, none running out of itself.
+      const head = await page.$$eval('.bk-page > .page-head button', els => els.map(b => { const r = b.getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), over: b.scrollWidth > b.clientWidth + 1 }; }));
+      ok(`${w}px, ${text} text, ${r}: Back, More and Edit fit on the screen`, head.length === 3 && head.every(x => x.l >= 0 && x.r <= w && !x.over), JSON.stringify(head));
       ok(`${w}px, ${text} text, ${r}: the page does not scroll sideways`, (await page.evaluate(() => document.documentElement.scrollWidth)) <= w);
       await page.click('#bk-status');
       await sheetNamed(page, 'Booking status').waitFor(); await sleep(250);

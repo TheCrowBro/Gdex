@@ -75,19 +75,28 @@ const S = { view: 'cal', mode: calMode(), day: todayISO(), id: null, kind: '', a
 // Not in the database, so not in backups; Erase this device removes it (js/store.js). While nothing is saved for a kind,
 // the role's pages.bookings.open (js/roles.js: { show: ['deal', 'advance'] }) says which boxes start open.
 const OPEN_KEY = 'tourbook-bk-open';
-const SAVED = (() => { try { const o = JSON.parse(localStorage.getItem(OPEN_KEY)); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { return {}; } })();
+// Read from storage each time (another tab, or Erase, may have changed it), unless the last change could not be kept
+// there (blocked or full storage): then this visit's copy holds.
+let openMem = {}, openMemOnly = false;
+const savedOpen = () => {
+  if (openMemOnly) return openMem;
+  let raw = null;
+  try { raw = localStorage.getItem(OPEN_KEY); } catch { return openMem; }
+  try { const o = JSON.parse(raw); openMem = o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { openMem = {}; }
+  return openMem;
+};
 const firstOpen = kind => {
   const want = (pageOpt('bookings', 'open', {}) || {})[kind];
   return Array.isArray(want) ? want.filter(x => blocksFor(kind).some(blk => blk.id === x)) : [];
 };
 // The open set for a kind (a copy: change it with keepOpen).
-const openSet = kind => new Set(Array.isArray(SAVED[kind]) ? SAVED[kind].filter(x => typeof x === 'string') : firstOpen(kind));
+const openSet = kind => { const o = savedOpen(); return new Set(Array.isArray(o[kind]) ? o[kind].filter(x => typeof x === 'string') : firstOpen(kind)); };
 function keepOpen(kind, k, on) {
   const set = openSet(kind);
   if (on === set.has(k)) return;
   if (on) set.add(k); else set.delete(k);
-  SAVED[kind] = [...set];
-  try { localStorage.setItem(OPEN_KEY, JSON.stringify(SAVED)); } catch { /* blocked storage: for this visit only */ }
+  openMem = { ...savedOpen(), [kind]: [...set] };
+  try { localStorage.setItem(OPEN_KEY, JSON.stringify(openMem)); openMemOnly = false; } catch { openMemOnly = true; /* blocked storage: for this visit only */ }
 }
 const FILL = new WeakMap(); // a box (details element) → fills its body now, if it is not filled yet
 let ROOT = null;
