@@ -2,7 +2,7 @@
 // Services' token client on the website and the desktop app's trip through the web browser (window.tourbookDesktop), asks
 // for one permission only, drive.appdata (a hidden folder in the person's Drive that only Tourbook can open), and keeps
 // the token for its hour. driveAdapter() reads and writes the files in that folder: tourbook-db.json (the copy every device
-// shares) and the daily copies. Nothing here contacts Google until the person taps Connect Google Drive… or Drive is
+// shares), the daily copies and one file per ticket (the Audiophile's, js/tickets.js). Nothing here contacts Google until the person taps Connect Google Drive… or Drive is
 // already linked (js/backup.js's connect sheet and js/sync.js decide when).
 import { CLOUD_APPS } from './cloud-config.js';
 import { toast } from './util.js';
@@ -12,13 +12,17 @@ const LS = {
   set: (k, v) => { try { localStorage.setItem(k, String(v)); } catch { /* private mode */ } },
   del: k => { try { localStorage.removeItem(k); } catch { /* private mode */ } },
 };
-const K = { on: 'tourbook-drive', file: 'tourbook-drive-file', tokens: 'tourbook-google-tokens', email: 'tourbook-google-email', who: 'tourbook-drive-who' };
+const K = { on: 'tourbook-drive', file: 'tourbook-drive-file', tokens: 'tourbook-google-tokens', email: 'tourbook-google-email', who: 'tourbook-drive-who', tickets: 'tourbook-drive-tickets' };
+// The tickets this device knows are in Drive (js/sync.js): the ids, so a sync with nothing new asks Drive nothing more.
+export const TICKETS_KEY = K.tickets;
 export const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 export const DB_FILE = 'tourbook-db.json';
 const API = 'https://www.googleapis.com/drive/v3', UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
 const FIELDS = 'files(id,name,modifiedTime,size)';
 // The daily copies: one per weekday (overwritten each week) and one per month.
 export const COPY_NAME = /^tourbook-backup-(mon|tue|wed|thu|fri|sat|sun|\d{4}-\d{2})\.json$/;
+// A ticket's file: { app: 'tourbook', id, type, data (base64) }, made once and deleted with its ticket.
+export const TICKET_NAME = /^tourbook-ticket-([A-Za-z0-9_-]{1,64})\.json$/;
 
 // Words on screen (the build spec §9.8).
 export const WORDS = {
@@ -309,6 +313,14 @@ export function driveAdapter() {
       return made;
     },
     deleteCopy: id => remove(id),
+    // The tickets' files: [{ id (Drive's), ticket (the ticket's id) }]; one read; one made.
+    listTickets: async () => (await list('')).filter(f => TICKET_NAME.test(f.name)).map(f => ({ id: f.id, ticket: TICKET_NAME.exec(f.name)[1] })),
+    readTicket: async id => {
+      const text = await media(id);
+      let d = null; try { d = JSON.parse(text); } catch { /* not a ticket */ }
+      return d && d.app === 'tourbook' && typeof d.type === 'string' && typeof d.data === 'string' ? d : null;
+    },
+    writeTicket: (ticketId, text) => create(`tourbook-ticket-${ticketId}.json`, text),
     // Every file in Tourbook's hidden folder: the shared copy and every daily copy. Returns how many went.
     deleteAll: async () => {
       let n = 0;

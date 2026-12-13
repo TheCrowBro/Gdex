@@ -15,6 +15,8 @@ export const SECTIONS = ['bookings', 'acts', 'people', 'songs', 'sessions', 'bac
 //   what       fills "What you do" in the welcome tour when it is empty ('' leaves it empty).
 //   newKind    the kind + New offers first; kinds: the order of the rest; kindHelp: the role's words for each kind.
 //   hide       booking boxes (js/blocks) the role keeps under "More boxes" on a booking's page.
+//   tickets    true: a gig's page has the Tickets box (js/blocks/tickets.js), the person's own tickets to the show. Only the
+//              Audiophile's (the owner's list of 27 November, item 3); read it with ticketsShown().
 //   money      false: the deal, settlement, quote & invoice and costs boxes are left off booking pages altogether (their
 //              data stays, and comes back with a role that uses money); new shows start Confirmed, not on Hold.
 //   (words)    not a key: an act and a show on the add buttons, the new and edit forms, their toasts and a booking page's
@@ -107,7 +109,7 @@ export const ROLES = [
   { id: 'audiophile', label: 'Audiophile', icon: '🎧', what: '',
     blurb: 'Bands you’ve seen with a score each time, gigs coming up, the rooms and the sound meter. For personal use, not for work.',
     sections: ['bookings', 'acts', 'venues', 'tools'], start: 'bookings', names: { acts: 'Bands', bookings: 'Gigs' },
-    newKind: 'show', kinds: ['show', 'other', 'session', 'rehearsal'], hide: HIDE_ALL, money: false,
+    newKind: 'show', kinds: ['show', 'other', 'session', 'rehearsal'], hide: HIDE_ALL, money: false, tickets: true,
     kindHelp: { show: 'A gig you’re going to (an in-store or a listening session too): the band, the venue, doors and set time. Score it on the night or after.', other: 'A record fair or anything else in the diary.', session: 'A studio visit or a playback.', rehearsal: 'An open rehearsal or soundcheck.' },
     welcome: 'Tourbook is set up for a gig-goer who listens closely: bands you’ve seen with a score out of 100 each time, gigs coming up, the rooms you go to and a sound level meter. This takes about a minute. Tap Skip any time.',
     tour: [
@@ -153,8 +155,10 @@ export const cardAudience = () => ({ producer: 'the artists you record, and the 
 export const MONEY_BLOCKS = ['deal', 'settlement', 'money', 'budget'];
 const moneyOff = (rl = role()) => rl.money === false;
 // A box on a booking's page: shown, under "More boxes" (folded), or left off (a money box for a role without money).
-export const blockShown = id => !(role().hide || []).includes(id) && !(moneyOff() && MONEY_BLOCKS.includes(id));
-export const blockFolded = id => !blockShown(id) && !(moneyOff() && MONEY_BLOCKS.includes(id));
+// The Tickets box is the Audiophile's alone: shown for a role with tickets, and for any other neither shown nor folded.
+export const ticketsShown = () => role().tickets === true;
+export const blockShown = id => (id === 'tickets' ? ticketsShown() : !(role().hide || []).includes(id) && !(moneyOff() && MONEY_BLOCKS.includes(id)));
+export const blockFolded = id => id !== 'tickets' && !blockShown(id) && !(moneyOff() && MONEY_BLOCKS.includes(id));
 export const newKind = () => role().newKind || 'show';
 export const kindHelp = kind => (role().kindHelp || {})[kind] || '';
 export const moneyShown = () => role().money !== false;

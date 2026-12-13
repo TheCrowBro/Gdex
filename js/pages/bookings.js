@@ -467,7 +467,7 @@ function statusPicker(b) {
 export function copyOf(b, date) {
   const off = isoOk(b.date) && isoOk(date) ? daysBetween(b.date, date) : 0;
   const c = JSON.parse(JSON.stringify(b));
-  for (const k of ['id', 'createdAt', 'updatedAt', 'sample', 'settlement', 'quote', 'invoice', 'daySheet', 'went']) delete c[k];
+  for (const k of ['id', 'createdAt', 'updatedAt', 'sample', 'settlement', 'quote', 'invoice', 'daySheet', 'went', 'tickets']) delete c[k]; // tickets: the copy never shares the original's (js/tickets.js)
   c.status = moneyShown() ? 'hold' : 'confirmed'; c.checks = {}; c.date = date;
   if (c.endDate) c.endDate = addDays(c.endDate, off);
   if (Array.isArray(c.guestList)) c.guestList = c.guestList.map(g => ({ ...g, in: false }));

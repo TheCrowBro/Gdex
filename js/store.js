@@ -36,6 +36,7 @@ export function normalise(raw) {
   for (const k of ['templates', 'billing', 'priceList']) out[k] = raw && raw[k] && typeof raw[k] === 'object' ? raw[k] : b[k];
   out.app = 'tourbook';
   delete out.freeDaysFrom; // the free days' start a Drive copy or a backup file carries (js/sync.js, js/backup.js): never part of the database
+  delete out.ticketFiles;  // the tickets' files a backup file carries (js/backup.js, js/tickets.js): they live in IndexedDB
   return out;
 }
 
@@ -166,6 +167,8 @@ export function remove(list, id) {
       d.acts.forEach(a => { let hit = false; (a.seen || []).forEach(x => { if (x.bookingId === id) { x.bookingId = ''; hit = true; } }); if (hit) touch(a); }); // a sighting stays: you still saw them
       d.shifts.filter(x => x.bookingId === id).forEach(x => { d.deleted[x.id] = now; });
       d.shifts = d.shifts.filter(x => x.bookingId !== id);
+      // Its tickets go with it, each with a tombstone, so their files go everywhere too (js/tickets.js, js/sync.js).
+      (gone && Array.isArray(gone.tickets) ? gone.tickets : []).forEach(t => { if (t && t.id) d.deleted[t.id] = now; });
     }
   });
 }
@@ -237,12 +240,13 @@ export const gearClash = (booking, gearId) => {
 };
 
 /* ------------------------------- whole database ------------------------------- */
-// The ids of a database's times seen (acts[].seen[].id) and takes (logs[].takes[].id): entries inside a record, which
+// The ids of a database's times seen (acts[].seen[].id), takes (logs[].takes[].id) and tickets (bookings[].tickets[].id): entries inside a record, which
 // Google Drive's merge joins one by one, so a removed one needs a tombstone of its own in db.deleted.
 const entryIds = d => {
   const ids = new Set();
   for (const a of d.acts || []) for (const e of Array.isArray(a.seen) ? a.seen : []) if (e && e.id) ids.add(e.id);
   for (const l of d.logs || []) for (const t of Array.isArray(l.takes) ? l.takes : []) if (t && t.id) ids.add(t.id);
+  for (const b of d.bookings || []) for (const t of Array.isArray(b.tickets) ? b.tickets : []) if (t && t.id) ids.add(t.id);
   return ids;
 };
 // This device's data becomes the backup's. With { everywhere: true } (Google Drive linked: "Replace this device's
@@ -290,7 +294,8 @@ const joinEntries = key => (x, y, dead) => {
   const keep = own.filter(e => !(e && e.id && dead[e.id] > ts(win)));
   return add.length || keep.length !== own.length ? { ...win, [key]: [...keep, ...add] } : win;
 };
-const JOIN = { acts: joinEntries('seen'), logs: joinEntries('takes') };
+// A gig's tickets (the Audiophile's, js/tickets.js) are joined the same way: a ticket added on each of two devices stays.
+const JOIN = { acts: joinEntries('seen'), logs: joinEntries('takes'), bookings: joinEntries('tickets') };
 function mergeList(a, b, dead, mergeOne = newer) {
   const m = new Map(); (a || []).forEach(x => m.set(x.id, x));
   (b || []).forEach(y => { const x = m.get(y.id); m.set(y.id, x ? mergeOne(x, y, dead) : y); });

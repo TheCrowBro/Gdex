@@ -8,7 +8,8 @@
 // Status changes go only to onDriveChange listeners (the ☁ button and the backups panel), never to the store's redraw.
 import * as store from './store.js';
 import { ymd } from './util.js';
-import { driveAdapter, configured, desktopFilesInBrowser, inDesktopApp, loadGIS, who, WORDS, COPY_NAME, clockSkew } from './drive.js';
+import { driveAdapter, configured, desktopFilesInBrowser, inDesktopApp, loadGIS, who, WORDS, COPY_NAME, clockSkew, TICKETS_KEY } from './drive.js';
+import * as tickets from './tickets.js';
 import { freeDaysFrom, adoptFreeDaysFrom } from './licence-state.js';
 
 const LS = {
@@ -49,7 +50,7 @@ const payload = from => JSON.stringify(from > 0 ? { ...store.db, freeDaysFrom: f
 // changes in the same millisecond; comparing in order would make every sync write).
 const idOf = x => String((x && x.id) || '');
 const byId = (x, y) => (idOf(x) < idOf(y) ? -1 : idOf(x) > idOf(y) ? 1 : 0);
-const ENTRIES = { acts: 'seen', logs: 'takes' };
+const ENTRIES = { acts: 'seen', logs: 'takes', bookings: 'tickets' };
 function canon(d) {
   const n = store.normalise(d);
   for (const c of store.COLLECTIONS) {
@@ -103,6 +104,8 @@ async function runSync({ ask = false, quiet = false } = {}) {
       if (!alive()) return;
     }
     for (const x of extras) if (x.data) { await a.deleteCopy(x.id); if (!alive()) return; }
+    await syncTickets(a, alive);
+    if (!alive()) return;
     LS.set(K.at, Date.now());
     setStatus('synced');
     await dailyCopy(a, from, alive);
@@ -114,6 +117,41 @@ async function runSync({ ask = false, quiet = false } = {}) {
     // A shared copy Tourbook can't read is left alone, but the day still gets its dated copy, from this device's data.
     if (e.unreadable) await dailyCopy(a, earliest(freeDaysFrom()), alive);
   }
+}
+
+/* ------------------------------- the tickets' files ------------------------------- */
+// The Audiophile's tickets (js/tickets.js) travel as one file each, tourbook-ticket-<id>.json, beside the shared copy:
+// made once by the device that has the file, read by a device that lacks it, deleted once the ticket has a tombstone.
+// TICKETS_KEY keeps the ids this device knows are in Drive, so a sync with nothing new makes no request for them.
+async function syncTickets(a, alive) {
+  const ids = tickets.ticketIds(), dead = id => Number((store.db.deleted || {})[id]) > 0 && !ids.has(id);
+  let known; try { known = new Set(JSON.parse(LS.get(TICKETS_KEY)) || []); } catch { known = new Set(); }
+  const missing = [];
+  for (const id of ids) if (!(await tickets.hasTicket(id))) missing.push(id);
+  const up = [...ids].filter(id => !known.has(id) && !missing.includes(id)), gone = [...known].filter(dead);
+  if (!up.length && !missing.length && !gone.length) return;
+  const files = await a.listTickets();
+  if (!alive()) return;
+  const there = new Set();
+  for (const f of files) {
+    if (dead(f.ticket) || there.has(f.ticket)) { await a.deleteCopy(f.id); if (!alive()) return; continue; } // deleted, or made twice
+    there.add(f.ticket);
+    if (missing.includes(f.ticket)) {
+      const t = await a.readTicket(f.id);
+      if (!alive()) return;
+      if (t && tickets.goodType(t.type)) await tickets.putTicket(f.ticket, { type: t.type, bytes: tickets.fromB64(t.data) });
+    }
+  }
+  for (const id of up) {
+    if (there.has(id)) continue;
+    const v = await tickets.readTicket(id);
+    if (!v) continue;
+    await a.writeTicket(id, JSON.stringify({ app: 'tourbook', id, type: v.type, data: tickets.toB64(v.bytes) }));
+    if (!alive()) return;
+    there.add(id);
+  }
+  LS.set(TICKETS_KEY, JSON.stringify([...ids].filter(id => there.has(id))));
+  if (missing.some(id => there.has(id))) store.redraw(); // the box draws the pictures it now has
 }
 
 /* ------------------------------- the daily copy ------------------------------- */

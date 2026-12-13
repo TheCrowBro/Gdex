@@ -49,7 +49,7 @@ const pdf = (name, size = 900) => ({ name, mimeType: 'application/pdf', buffer: 
   await openBox(page);
   ok('…open: Take a photo (the camera) and Add a file (a picture or a PDF)', /Take a photo/.test(await page.locator('#tk-photo-btn').innerText()) && /Add a file/.test(await page.locator('#tk-file-btn').innerText())
     && (await page.getAttribute('#tk-photo', 'capture')) === 'environment' && (await page.getAttribute('#tk-photo', 'accept')) === 'image/*' && /application\/pdf/.test(await page.getAttribute('#tk-file', 'accept')));
-  ok('…and says where tickets are kept', /backups/.test(await page.locator('#blk-tickets .blk-body').innerText()), await page.locator('#blk-tickets .blk-body').innerText());
+  ok('…and says where tickets are kept', /backups/.test(await page.locator('#blk-tickets .blk-body').innerText()));
 
   // A photo: made smaller.
   await page.setInputFiles('#tk-photo', await bigPhoto(page));
@@ -86,7 +86,7 @@ const pdf = (name, size = 900) => ({ name, mimeType: 'application/pdf', buffer: 
   // 30 in all, 15 MB in all (records seeded on other bookings).
   await page.evaluate(() => import('./js/store.js').then(s => s.update(d => { const b = d.bookings.find(x => x.id === 's-past'); b.tickets = Array.from({ length: 6 }, (_, i) => ({ id: 'seed-a' + i, name: 'Old ' + i, type: 'image/jpeg', size: 1000, at: 1 })); b.updatedAt = Date.now();
     const rest = d.bookings.filter(x => !['s-past', 's-show1'].includes(x.id)).slice(0, 3); rest.forEach((r, j) => { r.tickets = Array.from({ length: 6 }, (_, i) => ({ id: `seed-${j}-${i}`, name: 'Old', type: 'image/jpeg', size: 1000, at: 1 })); r.updatedAt = Date.now(); }); })));
-  const other = await page.evaluate(() => import('./js/store.js').then(s => s.db.bookings.find(b => b.kind === 'show' && !(b.tickets || []).length).id));
+  const other = await page.evaluate(() => import('./js/store.js').then(s => { const d = new Date(); d.setDate(d.getDate() + 20); return s.upsert('bookings', { kind: 'show', status: 'confirmed', title: 'Another gig', date: d.toISOString().slice(0, 10) }).id; }));
   await openB(page, other); await openBox(page);
   await page.setInputFiles('#tk-file', smallPng('One too many.png'));
   ok('at most 30 in all: the 31st is refused, and the box says why', await toastSeen(page, /up to 30 tickets/) && (await ticketsOf(page, other)).length === 0);
@@ -101,9 +101,9 @@ const pdf = (name, size = 900) => ({ name, mimeType: 'application/pdf', buffer: 
   await openB(page, 's-show1'); await openBox(page);
   await page.click(`#blk-tickets .tk-thumb[data-id="${photo.id}"]`);
   await page.waitForSelector('.sheet .tk-view');
-  ok('tapping a ticket opens it full screen, named', (await page.locator('.sheet .tk-view img.tk-view-img[src^="blob:"]').count()) === 1 && (await page.getAttribute('.sheet:has(.tk-view)', 'aria-label')) === 'IMG_2041.jpg'
+  ok('tapping a ticket opens it full screen, named', (await page.locator('.sheet .tk-view img.tk-view-img[src^="blob:"]').count()) === 1 && (await page.getAttribute('.sheet:has(.tk-view)', 'aria-label')) === 'Ticket' && (await page.locator('.tk-view .tk-view-name').innerText()) === 'IMG_2041.jpg'
     && await page.evaluate(() => { const r = document.querySelector('.sheet:has(.tk-view)').getBoundingClientRect(); return r.width >= innerWidth - 2 && r.height >= innerHeight - 2; }));
-  ok('…pinch-zoom friendly, with a zoom button', /pinch-zoom/.test(await page.$eval('.tk-view-img', e => getComputedStyle(e).touchAction + ' ' + getComputedStyle(e.parentElement).touchAction)) && (await page.locator('.tk-view .tk-zoom').count()) === 1);
+  ok('…pinch-zoom friendly, with a zoom button', /pinch-zoom|manipulation/.test(await page.$eval('.tk-view-img', e => getComputedStyle(e).touchAction + ' ' + getComputedStyle(e.parentElement).touchAction)) && (await page.locator('.tk-view .tk-zoom').count()) === 1);
   await page.click('.tk-view .tk-zoom'); await sleep(100);
   ok('…Zoom in shows it full size, Fit to screen puts it back', (await page.locator('.tk-view.tk-zoomed').count()) === 1 && /Fit/.test(await page.locator('.tk-view .tk-zoom').innerText()));
   await page.keyboard.press('Escape'); await sleep(250);
@@ -111,9 +111,12 @@ const pdf = (name, size = 900) => ({ name, mimeType: 'application/pdf', buffer: 
   await page.click(`#blk-tickets .tk-thumb[data-id="${doc.id}"]`);
   await page.waitForSelector('.sheet .tk-view');
   ok('a PDF opens with Open the PDF and Save a copy', (await page.locator('.tk-view .tk-open').count()) === 1 && (await page.locator('.tk-view .tk-save').count()) === 1);
-  const [pop] = await Promise.all([page.context().waitForEvent('page', { timeout: 5000 }).catch(() => null), page.click('.tk-view .tk-open')]);
-  ok('…Open the PDF opens it in a new tab', !!pop && /^blob:/.test(pop.url()), pop && pop.url());
-  if (pop) await pop.close();
+  // (Headless Chromium has no PDF viewer: the new tab is asked for, and its address checked.)
+  await page.evaluate(() => { window.__opened = []; window.open = (u, t) => { window.__opened.push([String(u), t]); return {}; }; });
+  await page.click('.tk-view .tk-open');
+  const opened = await page.evaluate(() => window.__opened);
+  const isPdf = opened.length === 1 && opened[0][0] === await page.evaluate(id => import('./js/tickets.js').then(t => t.ticketUrl(id)), doc.id); // the PDF's own file
+  ok('…Open the PDF opens it in a new tab', opened.length === 1 && /^blob:/.test(opened[0][0]) && opened[0][1] === '_blank' && isPdf, JSON.stringify(opened));
   await page.keyboard.press('Escape'); await sleep(200);
 
   /* ---------------- delete ---------------- */

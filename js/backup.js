@@ -16,6 +16,7 @@ import { kv } from './kv.js';
 import * as drive from './sync.js';
 import { loadGIS, WORDS as DRIVE_WORDS } from './drive.js';
 import { freeDaysFrom, adoptFreeDaysFrom, freeDaysWith, endsWords, onLicenceChange } from './licence-state.js';
+import { ticketFiles, restoreTicketFiles } from './tickets.js';
 
 const ls = {
   get: k => { try { return localStorage.getItem(k); } catch { return null; } },
@@ -117,10 +118,16 @@ async function save(text, name) {
 // A whole-database file (Save a backup, the locked one inside its encryption, the copy kept in a file) carries the day
 // the working roles' free days started here, as Google Drive's copy does (js/sync.js): the database's own keys, then
 // freeDaysFrom. While licences are off or paused, or before the days start, there is none: the file is exactly
-// store.exportJSON(), as before.
-const fileText = () => { const from = freeDaysFrom(); return from > 0 ? JSON.stringify({ ...store.db, freeDaysFrom: from }, null, 2) : store.exportJSON(); };
+// store.exportJSON(), as before. The Audiophile's tickets' files come last, as ticketFiles (id → { type, data in
+// base64 }: js/tickets.js), only when there are any. Read afresh for a backup saved by hand; the copy kept in a file
+// passes its cache, so an edit does not read every picture again.
+async function fileText({ cache = null } = {}) {
+  const from = freeDaysFrom(), files = await ticketFiles({ cache }).catch(() => ({}));
+  const extra = { ...(from > 0 ? { freeDaysFrom: from } : {}), ...(Object.keys(files).length ? { ticketFiles: files } : {}) };
+  return Object.keys(extra).length ? JSON.stringify({ ...store.db, ...extra }, null, 2) : store.exportJSON();
+}
 // Everything in one file: tourbook-backup-YYYY-MM-DD.json.
-export const exportBackup = () => save(fileText(), `tourbook-backup-${fileDate()}.json`);
+export const exportBackup = async () => save(await fileText(), `tourbook-backup-${fileDate()}.json`);
 
 // The same, locked with a passphrase (AES-GCM, the key made from the passphrase with PBKDF2).
 const canLock = () => !!(window.crypto && crypto.subtle && window.isSecureContext !== false);
@@ -135,7 +142,7 @@ export async function exportLocked() {
   if (!pass) return false;
   const salt = C.bytes(16), iter = C.PBKDF2_ITERATIONS;
   let box;
-  try { box = await C.encrypt(await C.pbkdf2Key(pass, salt, iter), fileText()); } catch (e) { toast('The backup could not be locked: ' + (e.message || e)); return false; }
+  try { box = await C.encrypt(await C.pbkdf2Key(pass, salt, iter), await fileText()); } catch (e) { toast('The backup could not be locked: ' + (e.message || e)); return false; }
   const text = JSON.stringify({ tourbook: 'encrypted-backup', v: 1, exported: new Date().toISOString(), kdf: { salt: C.toB64(salt), iter }, iv: box.iv, ct: box.ct });
   return save(text, `tourbook-backup-${fileDate()}.locked.json`);
 }
@@ -230,6 +237,8 @@ const nameOf = (c, r) => String(r.title || r.name || r.type || r.date || (NAMES[
 // copies. Only a file Tourbook saved under its own name carries one (app 'tourbook': fileText above, and Drive's
 // copies); anything else's is dropped unread. [the data without it, the start or undefined]
 const takeFreeDays = d => { const { freeDaysFrom: from, ...rest } = d; return [rest, d.app === 'tourbook' ? from : undefined]; };
+// The tickets' files a file carries come out the same way, and go back into IndexedDB once the file has been brought back.
+const takeTickets = d => { const { ticketFiles: files, ...rest } = d; return [rest, files]; };
 // The chooser's line when bringing the file back changes this device's free days (freeDaysWith: licences on, an
 // earlier start, the count or the last day moved): from which day, how many are left and until when, or that they are
 // over. Dates in the words of the toast that says the free days started ("Dec 3"). what: 'backup' or 'copy'. A daily
@@ -257,7 +266,8 @@ function daysLine(d, what, linked) {
 // the owner's pause too, as Google Drive's is) once the file has really been brought back: never on Cancel, a refused
 // change or Drive unread.
 function chooseHow(raw, name, { drive: linked = false, copy = false } = {}) {
-  const [data, from] = takeFreeDays(raw);
+  const [noTickets, files] = takeTickets(raw);
+  const [data, from] = takeFreeDays(noTickets);
   return new Promise(resolve => {
     let done = false;
     const finish = v => { if (!done) { done = true; resolve(v); } };
@@ -301,6 +311,7 @@ function chooseHow(raw, name, { drive: linked = false, copy = false } = {}) {
         const msg = `${copy ? 'Daily copy' : 'Backup'} brought back: ${plural(nFile, 'record')}.${linked ? ' Every device connected to this Google Drive follows at its next sync.' : ''}`;
         toast(msg); announce(msg);
       } else merge(data, { revive: !!(revive && revive.checked), what });
+      if (files) restoreTicketFiles(files).catch(e => console.error(e)); // the tickets now in the database get their files back
       if (from !== undefined) adoptFreeDaysFrom(from).catch(e => console.error(e)); // the data first: a bridge that fails never holds it up
     };
     const reviveLine = revive && h('label', { class: 'check se-imp-revive' }, revive,
@@ -348,6 +359,7 @@ async function permitted(handle, ask) {
 }
 
 let timer = 0, writing = false, again = false;
+const FILE_TICKETS = new Map(); // the tickets' files already read for the copy kept in a file (js/tickets.js ticketFiles)
 const schedule = (ms = 1500) => { clearTimeout(timer); timer = setTimeout(writeNow, ms); };
 // Write the whole database to the file now. Resolves true when the copy is saved.
 async function writeNow() {
@@ -360,7 +372,7 @@ async function writeNow() {
     if (!(await permitted(handle, false))) { if (FILE.handle === handle) setStatus('needs-permission'); return false; }
     setStatus('saving');
     const w = await handle.createWritable();
-    try { await w.write(fileText()); await w.close(); } catch (e) { try { await w.abort(); } catch { /* already closed */ } throw e; }
+    try { await w.write(await fileText({ cache: FILE_TICKETS })); await w.close(); } catch (e) { try { await w.abort(); } catch { /* already closed */ } throw e; }
     if (FILE.handle !== handle) return false; // stopped while it was writing
     ls.set(KEY.file, Date.now()); FILE.fails = 0;
     setStatus('saved');
