@@ -6,7 +6,9 @@ import { uid, ymd } from './util.js';
 
 const KEY = 'tourbook-db-v1';
 // Every list of records, in the order the backup file shows them.
-export const COLLECTIONS = ['bookings', 'acts', 'people', 'gear', 'kits', 'venues', 'songs', 'setlists', 'logs', 'shifts', 'insurance'];
+// merch: the merch items (js/merch.js); merchlog: their stock-ins and sales, an add-only ledger (each entry its own record,
+// so a merge of two devices keeps every sale made on either).
+export const COLLECTIONS = ['bookings', 'acts', 'people', 'gear', 'kits', 'venues', 'songs', 'setlists', 'logs', 'shifts', 'insurance', 'merch', 'merchlog'];
 const blank = () => ({
   app: 'tourbook', version: 1, updatedAt: 0,
   profile: { name: '', business: '', role: '', phone: '', email: '', website: '', location: '', address: '', currency: '$', currencyCode: '', currencyCountry: '', bio: '', updatedAt: 0 }, // your currency: js/money-currency.js
@@ -149,6 +151,9 @@ export function remove(list, id) {
     // A show's "Didn’t go" goes with its act, as in an edit to another act: it is only ever an answer about an act.
     if (list === 'acts') for (const c of ['bookings', 'songs', 'setlists']) d[c].forEach(r => { if (r.actId === id) { r.actId = ''; if (c === 'bookings') delete r.went; touch(r); } });
     if (list === 'acts') d.gear.forEach(g => { if (g.actId === id) { g.actId = ''; touch(g); } }); // gear for that act: for none now
+    if (list === 'acts') d.merch.forEach(m => { if (m.actId === id) { m.actId = ''; touch(m); } }); // its merch: in no act's inventory now
+    // A merch item's stock-ins and sales go with it (each with a tombstone, so another device's copy goes too).
+    if (list === 'merch') { d.merchlog.filter(e => e.itemId === id).forEach(e => { d.deleted[e.id] = now; }); d.merchlog = d.merchlog.filter(e => e.itemId !== id); }
     if (list === 'venues') d.acts.forEach(a => { let hit = false; (a.seen || []).forEach(x => { if (x.venueId === id) { x.venueId = ''; x.where = x.where || (gone && gone.name) || ''; hit = true; } }); if (hit) touch(a); }); // a sighting keeps the place's name
     if (list === 'venues') d.bookings.forEach(b => { if (b.venueId === id) { b.venueId = ''; b.venueName = b.venueName || (gone && gone.name) || ''; b.address = b.address || (gone && gone.address) || ''; touch(b); } });
     if (list === 'songs') {
@@ -478,6 +483,14 @@ export function loadSample() {
         { id: 't3', n: 3, songId: 's-sable1', at: at(-3, 11, 44), rating: 'keep', text: 'Use the bridge from this one' }] },
     ],
     shifts: [{ id: 's-shift1', bookingId: 's-sess0', start: at(-3, 11), end: at(-3, 17, 15), breaks: [{ start: at(-3, 13, 30), end: at(-3, 14) }] }],
+    // Merch for the Night Owls: what came in, no sales yet (a show's settlement in the sample stays as it was).
+    merch: [
+      { id: 's-tee', actId: 's-owls', name: 'T-shirt', preset: 'tshirt', price: 20, sizes: true },
+      { id: 's-lp', actId: 's-owls', name: 'Vinyl LP', preset: 'vinyl', price: 25, sizes: false },
+      { id: 's-tote', actId: 's-owls', name: 'Tote bag', preset: 'tote', price: 12, sizes: false },
+    ],
+    merchlog: [['S', 6], ['M', 12], ['L', 12], ['XL', 6], ['XXL', 2]].map(([size, qty]) => ({ id: 's-in-tee-' + size, itemId: 's-tee', size, qty, kind: 'in', at: now }))
+      .concat([{ id: 's-in-lp', itemId: 's-lp', qty: 15, kind: 'in', at: now }, { id: 's-in-tote', itemId: 's-tote', qty: 3, kind: 'in', at: now }]),
     insurance: [
       { id: 's-ins1', type: 'Instruments & equipment', provider: 'Sample Music Insurance', policy: 'MI-20481', cover: 12000, premium: 210, renewal: day(75) },
       { id: 's-ins2', type: 'Public liability', provider: 'Sample Music Insurance', policy: 'PL-55120', cover: 5000000, premium: 95, renewal: day(20), notes: 'Venues ask for this certificate.' },

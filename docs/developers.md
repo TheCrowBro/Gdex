@@ -99,6 +99,7 @@ Set `ELECTRON_SKIP_BINARY_DOWNLOAD=1` before `npm ci` unless you need the deskto
 | `backline` | Backline | `pages/backline.js` | Instruments, amps, mics… with serials, values, owners; stage packs (kits). For a producer, a manager and Jack of Trades, folded by the act each item is for, with its total value and your investment, once an item is for one. |
 | `venues` | Venues | `pages/venues.js` | Venues, studios, rehearsal rooms, festivals: capacity, stage, PA, curfew, noise limit, load-in, map. |
 | `money` | Money | `pages/money.js` | Overview: income by month and act, unpaid invoices, deposits due, settlements, payouts. |
+| `merch` | Merch | `pages/merch.js` | The merch taken to shows: items with prices, clothing by size, Sell (one tap a sale) and Stock; one inventory per act for a producer and a manager. Not the Audiophile's ("Merch" below). |
 | `tools` | Tools | `pages/tools.js` | Tuner, metronome + tap tempo, delay/reverb times, sound level meter, set timer. |
 | `insurance` | Insurance | `pages/insurance.js` | Policies (instruments, public liability…), renewals, cover vs backline value. |
 | `card` | My card | `pages/card.js` | The person's contact card as a big QR code, their name and details under it; Show big, Share, Save as a file (.vcf), Edit your details. On every role's menu, just before Settings. |
@@ -166,6 +167,7 @@ venue`, "e.g. The Lantern Rooms").
 | `blockShown(id)`, `blockFolded(id)`, `MONEY_BLOCKS` | A booking box shown, under More boxes, or (a money box for a role without money) neither. `blocksFor(kind)` already leaves the others out. The Tickets box (`'tickets'`) is shown only when `ticketsShown()`, and never folded. |
 | `ticketsShown()` | A gig's page has the Tickets box: a role with `tickets: true`, only the Audiophile's (the owner's list of 27 November, item 3; "Audiophile tickets" below). |
 | `moneyShown()`, `newKind()`, `kindOrder()`, `kindHelp(kind)` | Money on or off; the kinds of booking in the role's order and words. |
+| `merchOn()`, `merchByAct()`, `sectionAvailable(id, r)` | Merch (owner list 27 Nov, item 1): every role but the Audiophile (`merch: false`) has it; a producer and a manager keep one inventory per act, everyone else (Jack of Trades too) one. `sectionAvailable` is false for Merch in a role without it, so it is neither on the menu nor a bonus track (`menuSections`, `offMenu`), and `blockShown` / `blockFolded` leave the Merch box off its shows altogether. |
 | `gearByBand()` | Backline in a fold per act, with what you put in (item 17): true for a producer, a manager and Jack of Trades (the roles that invest in the acts they work with; Backline is on the producer's and the manager's menus, right after their acts). Kept in a list of its own in `js/roles.js`, so the roles' lines are not touched. |
 | `pageOpt(page, key, fallback)` | A page's default for the role: `bookings.open`, `bookings.score`, `bookings.noActs`, `bookings.ask`, `acts.order`, `acts.seen`, `acts.tabs`, `acts.empty`, `acts.sampleWork`, `people.group`, `songs.view`, `tools.tool`, `money.earned`, `venues.first` (`'studio'`, the producer's: the empty Venues page's button is "Add a studio", and opens the form as a studio, "Add studio"). A default applies only while the person has not chosen otherwise. |
 | `askSeen()`, `askDefault(r)`, `askSetting()`, `setAskSetting(v)` | Whether this person is asked "Did you see them?" after a show: the device setting `tourbook-ask-seen` (`'on'`, `'off'`; `''` / unset follows the role) when there is one, else the role's own answer (`pages.bookings.ask: false` on band and solo artist; everyone else, and Jack of Trades, is asked). |
@@ -442,6 +444,8 @@ own `title` (and `duration`). `isBreak` is a set break ("SET 2", "ENCORE" headin
 
 `insurance`: `{ id, type, provider, policy, cover, premium, renewal, phone, claims, link, notes }`.
 
+`merch`: `{ id, actId (a producer's or a manager's: the act it is for), name, preset, price, sizes (true: counted by S, M, L, XL, XXL) }`. `merchlog`: an add-only ledger, `{ id, itemId, size, qty, kind: 'in' | 'sale', bookingId (a sale at a show), price (the item's price at the sale), at }` ("Merch" below).
+
 `db.templates[kind]`: the person's own checklist lines per kind (advance block). `db.billing`, `db.priceList`: owned
 by `js/money.js`.
 
@@ -694,6 +698,7 @@ export default {
 | `guests` (45) | show | show | Guest list with +1s and a cap; tick in at the door. |
 | `daysheet` (50) | daysheet | show, session, rehearsal | Preview, print, save, and share the day sheet link with the band. |
 | `deliverables` (55) | studio | session | Mixes, masters, stems… with due dates and done ticks. |
+| `merch` (58) | merch | show | Sell at this show (the act's merch for a producer or a manager, else everything): sales carry the show, come off the stock and count in its settlement. Summary "No sales yet" / "12 sold · $240". Left off for the Audiophile. |
 | `settlement` (60) | show | show | The night: tickets, comps, merch counts, costs, received; what the band made; payouts per person. |
 | `budget` (65) | money | all | Our costs: travel, hotel, van, per diems, hire. |
 | `money` (70) | money | show, session, other | Quote and invoice for the booking: lines, tax, numbering, payments, client link. |
@@ -1549,10 +1554,49 @@ showing).
   songs and 300 pieces of gear the words take about 45 to 55 ms to build and a key press (search and draw) 15 to 35 ms
   on the test machine, All (which ranks every kind) about the same.
 
+### Merch (`js/merch.js`, `js/pages/merch.js`, `js/blocks/merch.js`, `css/merch.css`)
+
+The owner (27 Nov 2026, item 1): "All the roles except audiophile need a way to track inventory of merch and sales during
+shows. Sales should subtract from the existing quantity in stock. If it's a producer or manager there should be separate
+inventories per band they manage. Let users fill in the information themselves and give prices. Plus have preset lists of
+items generally sold at shows." Answers: "Yes to the shirt sizes"; "Sales should just be the price of the item" (no cash
+or card split, no discounts).
+
+* **Who.** `merchOn()` (every role but the Audiophile), `merchByAct()` (a producer and a manager: one inventory per act,
+  the act chips on the page; an item stores `actId`). Merch is a working section (not in `FREE_SECTIONS`): its writes go
+  through the store's gate like any other work. An Audiophile who reaches the page by a link is told it is for the roles
+  that sell at shows.
+* **Data.** `db.merch` (items) and `db.merchlog` (an add-only ledger of stock-ins and sales, each entry a record of its
+  own). Stock is never stored: `model.merchStock(item)` is the stock-ins less the sales, per size (`{ per, total }`;
+  `''` for an item without sizes; below 0 when someone sold more than was counted). `model.merchSales({ bookingId,
+  itemIds })` sums the sales (`{ qty, total, lines }`), each at the price it was made at. Because entries are never
+  edited, Google Drive's merge (`store.mergeDb`) keeps every sale made on every device. Set stock writes a correcting
+  stock-in (negative when the count is lower). Undo removes the last sale (`store.remove`, with a tombstone). Deleting an
+  item removes its entries, each with a tombstone; deleting an act leaves its items in no act (`actId: ''`). Known
+  limit: the ledger only grows, about 190 bytes a sale (some 5,000 sales a megabyte); nothing prunes it.
+* **The page.** `page-head` with `+ Add` (`#mc-add`): the Add sheet ("Add merch") offers "Add your own" (`#mc-own`) and
+  the presets usually sold at shows (`PRESETS`: T-shirt, Hoodie, Long-sleeve top (by size), Tote bag, Vinyl LP, CD,
+  Cassette, Poster, Sticker, Badge or pin, Cap or beanie, Patch, Signed photo, Download card), each a form titled "Add
+  <name>" with its name filled in; clothing is counted by size. The form asks the price and how many there are (per
+  size). The act chips (`#mc-act-<id>`, `#mc-act-none` while an item is in no act) for a producer and a manager; the
+  stats (in stock, sold, takings); Sell and Stock (`#mc-v-sell`, `#mc-v-stock`). Sell: a card per item with a button per
+  size (`#mc-sell-<id>-<size|one>`), saying how many are left (low at 3 or fewer, none left marked), and the last sale
+  with Undo (`#mc-undo`). Stock: the counts per size, `+ Stock` (`#mc-in-<id>`, "Add stock"), Set stock (`#mc-set-<id>`,
+  "Set stock") and ✎ ("Edit merch item": Backline's gear form is "Edit item"; Delete there).
+* **A show.** The Merch box (`js/blocks/merch.js`, ids `mcb-…`) sells the same way with the show's `bookingId`. `settle(b)`
+  adds the show's sales to the counts by hand (`merch = merchHand + merchSold`), so the settlement, its sheet and the
+  Money page agree; the settlement box says "Sold in the Merch box".
+* **Backups and Drive** carry both lists as they carry every collection. The restore summary calls them "merch items" and
+  "stock or sale record(s)" / "stock and sale records", and leaves them out of its words for the Audiophile
+  (`countText`). Erase removes them. The sample has three items for the Night Owls with their stock and no sales.
+* **Walkthrough**: the page's (Sell or Stock as drawn), the box's, and `sheetTutorial` for "Add merch", "Add your own",
+  every "Add <preset>", "Edit merch item", "Add stock" and "Set stock".
+* Checks in `52-merch` (both legs; read-only refuses a sale).
+
 ### My card (`js/pages/card.js`, `css/card.css`)
 
 The person's contact card as a main page, in every role: the section `card`, which `menuSections` puts on every menu
-just before Settings (Jack of Trades has it as the eleventh of twelve tracks; a scout's and an audiophile's menus are six
+just before Settings (Jack of Trades has it as the twelfth of thirteen tracks; a scout's menu is seven and an audiophile's six
 tracks). No role renames it, and it is not searched (the search box shows on it, as on every page; `searchKinds()` has
 no kind for it). The card is Settings' own: `vcard()`, `hasCard()`, `qrFor()`, `saveCard()` and `editProfile()` from
 `pages/settings.js`, so My card, the .vcf in Settings and the QR code always agree.
@@ -1914,7 +1958,7 @@ venue's map or Find from address is used, and its update checks once installed (
   `.qr`, `.meter`, `.form`, `.field`, `.sheet`.
 * Your own styles go in **your** `css/<feature>.css` only, with class names prefixed for your feature
   (`.bk-`, `.sh-`, `.ds-`, `.mn-`, `.st-` is taken by status pills so studio uses `.sd-`, `.sg-` songs, `.ac-` acts,
-  `.pp-` people, `.bl-` backline, `.vn-` venues, `.tl-` tools, `.se-` settings, `.ins-` insurance, `.srch-` search, `.cd-` My card).
+  `.pp-` people, `.bl-` backline, `.vn-` venues, `.tl-` tools, `.se-` settings, `.ins-` insurance, `.srch-` search, `.cd-` My card, `.mc-` merch).
 * The keyboard's focus ring is a 3 px outline in `--focus`: a light blue on dark pages and a dark blue on light ones;
   with high contrast yellow on dark and navy on light. It stands out 3:1 or better from `--bg`, `--bg2` and `--card`
   in every theme (`05-deck` measures all forty). A sheet itself has no ring when it holds the focus.
@@ -2010,7 +2054,7 @@ backline, take, comp, stems, split sheet.
   `30-studio`,
   `35-songs`, `40-acts`, `41-seen`, `42-roles-acts`, `43-ask`, `44-formerly` (a renamed act), `45-people`,
   `46-search`, `47-genres` (main genres: the model's table and the list in groups), `48-song-folds` (a song's album
-  and the songs list in folds), `49-my-card`, `50-backline`, `50-sample-qr` (an act's sample work: the model's
+  and the songs list in folds), `49-my-card`, `50-backline`, `52-merch` (merch: the roles, the model's stock and sales, the page, a show's box and its settlement, backups, Drive's merge, read-only), `50-sample-qr` (an act's sample work: the model's
   reading of the link, the form, the card's code, Show big, Share link, every role, 320 px), `51-band-gear` (each
   band's gear in a fold, with your investment: the model's sums, the form, the folds, every role, 320 px), `57-tickets`
   (the Audiophile's tickets: the box, a photo made smaller, a PDF, the limits, the viewer, delete, duplicate and delete a
@@ -2050,6 +2094,7 @@ need a change there, describe it in your report instead.
 | settings | `js/pages/settings.js`, `js/backup.js`, `js/feedback.js`, `js/release-notes.js`, `js/whats-new.js`, `css/settings.css`, `tests/specs/70-settings.cjs`, `tests/specs/71-settings-folds.cjs`, `tests/specs/72-feedback-notes.cjs` |
 | search | `js/search.js`, `css/search.css`, `tests/specs/46-search.cjs` |
 | card | `js/pages/card.js`, `css/card.css`, `tests/specs/49-my-card.cjs` |
+| merch | `js/merch.js`, `js/pages/merch.js`, `js/blocks/merch.js`, `css/merch.css`, `tests/specs/52-merch.cjs` |
 | licence | `js/licence-state.js`, `js/licence.js`, `js/licence-web.js`, `js/licence-note.js`, `js/terms.js`, `css/licence.css`, and the licence's lines in the pages it gates (the free days in `js/backup.js`'s files and chooser among them); `tests/specs/75`–`79`, `93`. Nobody but the owner's publish changes `js/licence-config.js` or `desktop/licence-on.json`. |
 | server | `cloudflare/*`, `tools/stage-site.mjs`, `tools/build-generator.mjs`, `tools/licence-generator*.html`, `docs/licence-server.md`, `docs/go-live.md`, `.github/workflows/publish.yml`, `terms.html`, `privacy.html`; `tests/specs/80`–`83` |
 | desktop | `desktop/*`, `.github/workflows/desktop.yml` and the tests workflow's `desktop` job, `package.json`, `package-lock.json`, `js/version.js`, `js/update.js`, `js/install.js`, `js/daysheet-page.js`, `download.html`, `docs/desktop.md`, `tests/desktop.mjs`; `tests/specs/85`, `86` |

@@ -26,7 +26,7 @@ const src = {
 };
 const told = r => { if (r && !r.error) setLicenceState(r); return r; };
 
-const NAMES = { bookings: 'Bookings', acts: 'Acts', people: 'People', songs: 'Songs', sessions: 'Studio log', backline: 'Backline', venues: 'Venues', money: 'Money', tools: 'Tools', insurance: 'Insurance', settings: 'Settings' };
+const NAMES = { bookings: 'Bookings', acts: 'Acts', people: 'People', songs: 'Songs', sessions: 'Studio log', backline: 'Backline', venues: 'Venues', money: 'Money', merch: 'Merch', tools: 'Tools', insurance: 'Insurance', settings: 'Settings' };
 const PAID_LIST = 'People, Songs, Studio log, Backline, Money and Insurance';
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const day = (iso, year = true) => { const d = new Date(String(iso || '') + (String(iso || '').length === 10 ? 'T12:00:00' : '')); return Number.isNaN(+d) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', ...(year ? { year: 'numeric' } : {}) }); };

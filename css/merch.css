@@ -1,0 +1,39 @@
+/* Merch (.mc-): the Merch page and a show's Merch box (js/merch.js, js/pages/merch.js, js/blocks/merch.js).
+   Colours only from the theme tokens. */
+.mc-acts { margin-bottom: 8px; }
+.mc-seg { margin: 4px 0 10px; }
+.mc-list { display: grid; gap: 10px; }
+.mc-item { padding: 10px 12px; min-width: 0; }
+.mc-item-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mc-ico { font-size: 1.3rem; flex: none; }
+.mc-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.mc-price { flex: none; font-weight: 700; color: var(--accent); }
+.mc-sizes { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; margin-top: 8px; }
+.mc-sell { background: var(--bg2); color: var(--text); border: 1px solid var(--line); display: grid; justify-items: center; gap: 0; min-height: calc(var(--hit) + 8px); padding: 6px 4px; min-width: 0; line-height: 1.15; }
+.mc-sell b { font-size: 1rem; overflow-wrap: anywhere; }
+.mc-sell:only-child { grid-column: 1 / -1; justify-self: start; min-width: min(100%, 150px); padding-inline: 16px; }
+.mc-sell small { font-size: .75rem; color: color-mix(in srgb, var(--muted) 70%, var(--text)); overflow-wrap: anywhere; }
+.mc-sell.mc-low small { color: var(--amber); font-weight: 700; }
+.mc-sell.mc-out { border-style: dashed; }
+.mc-sell.mc-out small { color: var(--danger); font-weight: 700; }
+.mc-undo { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; margin: 0 0 10px; font-size: .9rem; }
+.mc-undo > span { min-width: 0; overflow-wrap: anywhere; }
+.mc-counts { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px; margin-top: 8px; }
+.mc-count { display: grid; justify-items: center; background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 4px; min-width: 0; }
+.mc-count span { font-size: .75rem; color: color-mix(in srgb, var(--muted) 70%, var(--text)); overflow-wrap: anywhere; }
+.mc-count b { font-size: 1.1rem; }
+.mc-count.mc-low b { color: var(--amber); }
+.mc-count.mc-out b { color: var(--danger); }
+.mc-sold { margin: 6px 0 0; }
+.mc-stock .actions { margin-top: 6px; }
+/* The Add sheet: what is usually sold at shows. */
+.mc-picks { display: grid; gap: 6px; }
+.mc-pick { display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--hit); text-align: start; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font: inherit; cursor: pointer; }
+.mc-pick-ico { font-size: 1.3rem; flex: none; }
+.mc-pick-txt { display: grid; min-width: 0; overflow-wrap: anywhere; }
+/* A show's box. */
+.mc-show-sales { margin-top: 12px; }
+.mc-show-sales h4 { margin: 0 0 6px; }
+.mc-line { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px solid var(--line); }
+.mc-line span { min-width: 0; overflow-wrap: anywhere; }
+.mc-total { border-bottom: 0; font-weight: 700; }

@@ -15,6 +15,7 @@ import * as C from './crypto.js';
 import { kv } from './kv.js';
 import * as drive from './sync.js';
 import { loadGIS, WORDS as DRIVE_WORDS } from './drive.js';
+import { merchOn } from './roles.js';
 import { freeDaysFrom, adoptFreeDaysFrom, freeDaysWith, endsWords, onLicenceChange } from './licence-state.js';
 import { ticketFiles, restoreTicketFiles } from './tickets.js';
 
@@ -37,11 +38,14 @@ const NAMES = {
   bookings: ['booking', 'bookings'], acts: ['act', 'acts'], people: ['person', 'people'], gear: ['backline item', 'backline items'],
   kits: ['stage pack', 'stage packs'], venues: ['venue', 'venues'], songs: ['song', 'songs'], setlists: ['setlist', 'setlists'],
   logs: ['take log', 'take logs'], shifts: ['clock entry', 'clock entries'], insurance: ['policy', 'policies'],
+  merch: ['merch item', 'merch items'], merchlog: ['stock or sale record', 'stock and sale records'],
 };
 const isRecord = x => x && typeof x === 'object' && x.id;
 export const countsOf = data => Object.fromEntries(store.COLLECTIONS.map(c => [c, arr(data && data[c]) ? data[c].filter(isRecord).length : 0]));
 const totalOf = counts => Object.values(counts).reduce((a, b) => a + b, 0);
-export const countText = counts => store.COLLECTIONS.filter(c => counts[c]).map(c => `${counts[c]} ${(NAMES[c] || [c, c])[counts[c] === 1 ? 0 : 1]}`).join(' · ') || 'nothing yet';
+// Merch is left out of the words for a role without it (the Audiophile): the file still carries it, untouched.
+const MERCH_LISTS = ['merch', 'merchlog'];
+export const countText = counts => store.COLLECTIONS.filter(c => counts[c] && (merchOn() || !MERCH_LISTS.includes(c))).map(c => `${counts[c]} ${(NAMES[c] || [c, c])[counts[c] === 1 ? 0 : 1]}`).join(' · ') || 'nothing yet';
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 
 // Tourbook's files say app 'tourbook'. A file saved while the app was still called Gdex says 'gdex' (a locked one,

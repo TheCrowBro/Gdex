@@ -652,8 +652,47 @@ export function dealSummary(deal, sym = currency()) {
 // The deal at a full house: the most it can pay.
 export const dealBest = deal => dealPays(deal, num(deal && deal.ticketPrice) * num(deal && deal.capacity));
 
+/* ------------------------------- merch ------------------------------- */
+// Merch (js/merch.js, owner list 27 Nov, item 1): db.merch holds the items, db.merchlog an add-only ledger of stock-ins
+// and sales ({ itemId, size, qty, kind: 'in' | 'sale', bookingId, price, at }). Stock is never stored: it is the
+// stock-ins less the sales, per size. A sale counts at the price it was made at (the item's price then).
+// Clothing comes in these sizes; an item without sizes keeps its count under ''.
+export const MERCH_SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
+export const merchSizes = item => (item && item.sizes ? MERCH_SIZES : ['']);
+const ledger = () => (Array.isArray(db.merchlog) ? db.merchlog.filter(e => e && typeof e === 'object') : []);
+const qtyIn = e => { const n = Math.round(num(e.qty)); return e.kind === 'sale' ? Math.max(0, n) : n; }; // a correcting stock-in may be negative
+const sizeOf = (item, e) => (item && item.sizes ? (MERCH_SIZES.includes(e.size) ? e.size : '') : '');
+// What is left of an item, per size: { S: 4, M: 0, … } or { '': 12 }; total is their sum. A size someone sold with no
+// stock in counts below 0 (the count is out: Set stock puts it right).
+export function merchStock(item) {
+  const per = Object.fromEntries(merchSizes(item).map(z => [z, 0]));
+  if (!item) return { per, total: 0 };
+  for (const e of ledger()) {
+    if (e.itemId !== item.id) continue;
+    const z = sizeOf(item, e);
+    if (!(z in per)) per[z] = 0; // an entry with no size on an item that has sizes now
+    per[z] += e.kind === 'sale' ? -qtyIn(e) : e.kind === 'in' ? qtyIn(e) : 0;
+  }
+  return { per, total: Object.values(per).reduce((a, c) => a + c, 0) };
+}
+// Sales: of a show (bookingId), or of a list of items (all the time). { qty, total, lines: [{ itemId, size, qty, total }] }
+export function merchSales({ bookingId, itemIds } = {}) {
+  const ids = itemIds ? new Set(itemIds) : null, lines = new Map();
+  let qty = 0, total = 0;
+  for (const e of ledger()) {
+    if (e.kind !== 'sale' || (bookingId && e.bookingId !== bookingId) || (ids && !ids.has(e.itemId))) continue;
+    const n = qtyIn(e), t = n * num(e.price), k = e.itemId + '|' + (e.size || '');
+    qty += n; total += t;
+    const l = lines.get(k) || { itemId: e.itemId, size: e.size || '', qty: 0, total: 0 };
+    l.qty += n; l.total += t; lines.set(k, l);
+  }
+  return { qty, total, lines: [...lines.values()] };
+}
+
 // The night's settlement. b.settlement = { tickets, comps, merch: [{ item, start, end, price, comps }], merchTotal,
 // costs: [{ desc, amount }], received, shares: { personId: weight } }. Every figure is a number (0 when unknown).
+// The merch is the counts by hand (or the takings typed) plus what the Merch page and box sold at this show
+// (merchSales: merchHand and merchSold apart).
 export function settle(b) {
   const deal = (b && b.deal) || {}, s = (b && b.settlement) || {};
   const tickets = num(s.tickets), price = num(deal.ticketPrice);
@@ -662,7 +701,9 @@ export function settle(b) {
   const deposit = num(deal.deposit), depositPaid = !!deal.depositPaid;
   const merchLines = Array.isArray(s.merch) ? s.merch : [];
   const merchCounted = merchLines.reduce((t, m) => t + Math.max(0, num(m.start) - num(m.end) - num(m.comps)) * num(m.price), 0);
-  const merch = merchLines.length ? merchCounted : num(s.merchTotal);
+  const merchHand = merchLines.length ? merchCounted : num(s.merchTotal);
+  const merchSold = b && b.id ? merchSales({ bookingId: b.id }).total : 0;
+  const merch = merchHand + merchSold;
   const nightCosts = (Array.isArray(s.costs) ? s.costs : []).reduce((t, c) => t + num(c.amount), 0);
   const budget = (Array.isArray(b && b.budget) ? b.budget : []).reduce((t, c) => t + num(c.amount), 0);
   const costs = nightCosts + budget;
@@ -682,7 +723,7 @@ export function settle(b) {
   let left = total ? abs - floors.reduce((a, c) => a + c, 0) : 0;
   raw.map((r, i) => [r - floors[i], i]).sort((x, y) => y[0] - x[0]).forEach(([, i]) => { if (left > 0 && weights[i] > 0) { floors[i]++; left--; } });
   const payouts = ids.map((id, i) => ({ personId: id, weight: weights[i], amount: (sign * floors[i]) / 100 }));
-  return { tickets, price, gross, fee, deposit, depositPaid, owedOnNight, received, short, merch, costs, nightCosts, budget, income, profit, payouts };
+  return { tickets, price, gross, fee, deposit, depositPaid, owedOnNight, received, short, merch, merchHand, merchSold, costs, nightCosts, budget, income, profit, payouts };
 }
 
 // Hours the session clock logged on a booking (breaks off, a running shift up to now), as js/clock.js counts them.
