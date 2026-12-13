@@ -6,7 +6,7 @@
 // People), Settings offering no sample to load in any role, the scout's and gig-goer's People and Venues without fees
 // or a performer's words, and the pages at 320px with extra-large text (no word or amount split mid-way, tool names
 // readable). Everything (no role) keeps the defaults it always had.
-const { open, ok, sleep, go, topSheet } = require('../helpers.cjs');
+const { open, ok, sleep, go, topSheet, menuRow } = require('../helpers.cjs');
 
 const state = page => page.evaluate(() => (window.tourbookAudioState ? window.tourbookAudioState() : null));
 const until = async (fn, ms = 6000, step = 100) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { try { if (await fn()) return true; } catch { /* not ready */ } await sleep(step); } return false; };
@@ -29,7 +29,7 @@ async function closeTour(page) { await page.keyboard.press('Escape'); await page
 // Every card of a walkthrough, title and text: from the open sheet's ? when a sheet is open, else the page's.
 async function tourCards(page) {
   const sheetHelp = page.locator('.sheet .sheet-help');
-  if (await sheetHelp.count()) await sheetHelp.last().click(); else await page.click('#helpBtn');
+  if (await sheetHelp.count()) await sheetHelp.last().click(); else await menuRow(page, 'helpBtn');
   await page.waitForSelector('.tour-card');
   const cards = [];
   for (let i = 0; i < 16; i++) {
@@ -89,7 +89,7 @@ const splitWords = (page, sel) => page.evaluate(s => {
     }
     if (rid === 'producer') {
       ok('producer: tap tempo opens without the microphone', (await state(page)).liveTracks === 0);
-      await page.click('#helpBtn');
+      await menuRow(page, 'helpBtn');
       says('the walkthrough says which tool opens until one is picked', /Tourbook opens tap tempo until you pick one/, await cardSays(page, /Tourbook opens tap tempo/));
       await closeTour(page);
       await page.click('#tl-tab-tuner');
@@ -98,7 +98,7 @@ const splitWords = (page, sel) => page.evaluate(s => {
       await page.click('#tl-tab-meter');
       ok('switching to the meter lets the tuner’s microphone go', await until(async () => { const s = await state(page); return !s.tuner.listening && s.liveTracks === 0; }, 3000));
       ok('…and remembers the meter', (await stored(page, 'tourbook-tool-pick')) === 'meter');
-      await page.click('#helpBtn');
+      await menuRow(page, 'helpBtn');
       says('once a tool is picked, the walkthrough says the last one opens', /Tourbook opens the one you used last/, await cardSays(page, /Tourbook opens the one you used last/));
       await closeTour(page);
       await go(page, 'songs');
@@ -133,7 +133,7 @@ const splitWords = (page, sel) => page.evaluate(s => {
     const first = await tools(page);
     ok(`${who}: with the old build’s tourbook-tool on the device, Tools opens on ${want}`, first === want && await selected(page, want), first);
     if (rid === 'producer') {
-      await page.click('#helpBtn');
+      await menuRow(page, 'helpBtn');
       says('…and the walkthrough says tap tempo opens until a tool is picked', /Tourbook opens tap tempo until you pick one/, await cardSays(page, /Tourbook opens/));
       await closeTour(page);
       await page.click('#tl-tab-metronome'); await sleep(150);
@@ -389,7 +389,7 @@ const splitWords = (page, sel) => page.evaluate(s => {
   const actRows = () => page.locator('.mn-act .mn-amt span').allInnerTexts();
   ok('…so do the chart’s legend and each act’s row under By act', (await legend()) === 'Your acts earned' && (await actRows()).length > 0 && (await actRows()).every(t => t === 'the act earned'), `${await legend()} / ${(await actRows()).join(', ')}`);
   ok('…and its note says what it counts', /^“Your acts earned” counts the \d+ bookings? done or settled in \d{4}, at their full fees before any commission; booked ahead/.test(await page.locator('.mn-note').innerText()), await page.locator('.mn-note').innerText());
-  await page.click('#helpBtn');
+  await menuRow(page, 'helpBtn');
   await until(async () => /Money/.test(await tourText(page)), 4000);
   says('…and so does the walkthrough', /what your acts earned/, await tourText(page));
   await page.click('.tour-card .btn.primary'); await sleep(700);
@@ -401,7 +401,7 @@ const splitWords = (page, sel) => page.evaluate(s => {
     ok(`${r || 'everything'}: the year’s income reads “earned”`, label === `earned in ${Y}` && /^Earned counts the/.test(note), `${label} / ${note}`);
     ok(`${r || 'everything'}: …and the legend “Earned”, each act’s row “earned”`, (await legend()) === 'Earned' && (await actRows()).every(t => t === 'earned'), `${await legend()} / ${(await actRows()).join(', ')}`);
   }
-  await page.click('#helpBtn');
+  await menuRow(page, 'helpBtn');
   says('everything’s walkthrough says what you earned', /what you earned/, await cardSays(page, /what you earned/));
   await closeTour(page);
 
@@ -414,7 +414,7 @@ const splitWords = (page, sel) => page.evaluate(s => {
   }
   await asRole(page, 'scout');
   await timerNote();
-  await page.click('#helpBtn');
+  await menuRow(page, 'helpBtn');
   await until(async () => /Five tools/.test(await tourText(page)), 4000);
   await page.click('.tour-card .btn.primary'); await sleep(700);
   says('the set timer’s walkthrough uses the role’s name too', /tonight’s show in Shows\./, await tourText(page));

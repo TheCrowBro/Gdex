@@ -15,7 +15,7 @@ export const menuStyle = () => prefs.menu;
 const MENU_WORDS = {
   record: { list: 'the sleeve', tap: 'tap the record', Tap: 'Tap the record' },
   tape: { list: 'the track list', tap: 'tap Tracks', Tap: 'Tap Tracks' },
-  digital: { list: 'the track list', tap: 'tap ☰', Tap: 'Tap ☰' },
+  digital: { list: 'the track list', tap: 'tap the list button', Tap: 'Tap the list button' },
 };
 export const menuWords = () => ({ ...(MENU_WORDS[prefs.menu] || MENU_WORDS.record) });
 
@@ -88,7 +88,7 @@ export function displayPanel({ onTour } = {}) {
   const el = h('div', { class: 'stack' }, theme, groups,
     onTour && h('div', { class: 'pref' }, h('div', { class: 'pref-label' }, 'Help'), h('button', { class: 'btn ghost', onclick: onTour }, '🧭 Take the tour again')),
     h('p', { class: 'muted small' }, '“Small touches” are gentle effects like buttons pressing or cards lifting; nothing slides across the screen. Menu only or None stops them. Everything stops if your phone is set to reduce motion.'));
-  // Aa and Settings → Display stay in step: a choice made in the other one (Aa opened over Settings) shows here at once.
+  // The menu's display row and Settings → Display stay in step: a choice made in one (opened over Settings) shows in the other at once.
   // A panel no longer on the page stops listening.
   const onPrefs = () => { if (!el.isConnected) { window.removeEventListener('tourbook-prefs', onPrefs); return; } draw(); drawTheme(); };
   window.addEventListener('tourbook-prefs', onPrefs);

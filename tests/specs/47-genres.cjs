@@ -6,7 +6,7 @@
 // act form (Automatic (Rock) following the genre typed, set by hand, back to automatic, junk read as automatic, the press
 // kit unchanged), every role's words, and 320 px with extra-large text and large buttons.
 const { chromium } = require('playwright');
-const { open, ok, sleep, go, topSheet, BASE, licenceLeg } = require('../helpers.cjs');
+const { open, ok, sleep, go, topSheet, BASE, licenceLeg, menuRow, searchFor } = require('../helpers.cjs');
 
 const dayIso = n => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -290,7 +290,7 @@ const SEED = [
   await page.waitForSelector('#deck .dk-next');
   await go(page, 'acts');
   await page.waitForSelector('.ac-group-head');
-  await page.click('#helpBtn');
+  await menuRow(page, 'helpBtn');
   await page.waitForSelector('.tour-card');
   const titles = [];
   for (let i = 0; i < 9 && await page.locator('.tour-card').count(); i++) { titles.push(await page.textContent('#tour-title')); await page.click('.tour-actions .btn.primary'); await sleep(700); }
@@ -337,7 +337,7 @@ const SEED = [
   ok('the list puts it under Rock, and Folk has gone', (await cardsIn(page, 'rock')).includes('t-doom') && !(await page.locator('#ac-grp-folk').count()), JSON.stringify(await heads(page)));
   ok('“rock” now finds it, in the search at the top too', (await page.evaluate(() => import('./js/pages/acts.js').then(m => import('./js/store.js').then(s => m.actSearchText(s.byId('acts', 't-doom')))))).includes('rock') && ((await all('rock')).bands || []).includes('t-doom'));
   // the search at the top says why a doom folk band came up for "rock"
-  await page.fill('#srch-box', 'rock');
+  await searchFor(page, 'rock');
   await page.waitForSelector('#srch-q');
   await page.click('#srch-tab-bands');
   await page.waitForSelector('.srch-rec[data-id="t-doom"]');

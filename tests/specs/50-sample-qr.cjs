@@ -11,7 +11,7 @@
 // Everything have it, Band, Solo artist, Scout and Audiophile see nothing new and keep the stored link; the press kit,
 // the rider, the day sheet and the calendar file unchanged; the search does not show the link; 320 px with
 // extra-large text and large buttons in each of the three section menus.
-const { open, ok, sleep, go, topSheet } = require('../helpers.cjs');
+const { open, ok, sleep, go, topSheet, searchFor } = require('../helpers.cjs');
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const URL1 = 'https://soundcloud.com/producer/sets/night-owls-mixes';
@@ -324,7 +324,7 @@ const save = async page => { await topSheet(page).locator('button[type=submit]')
   ok('…and gives the focus back to its button', (await focused(page)) === 'ac-qr-big');
   const found = await page.evaluate(() => import('./js/search.js').then(m => m.searchReady().then(() => [m.searchAll('soundcloud'), m.searchAll('night-owls-mixes')])));
   ok('the search does not find an act by its sample work link', !Object.values(found[0]).flat().length && !Object.values(found[1]).flat().length, JSON.stringify(found));
-  await page.fill('#srch-box', 'night owls');
+  await searchFor(page, 'night owls');
   await page.waitForSelector('#srch-q');
   await page.click('#srch-tab-bands');
   await page.waitForSelector('.srch-rec[data-id="s-owls"]');

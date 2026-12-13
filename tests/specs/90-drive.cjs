@@ -12,7 +12,7 @@
 // This file also exports the fake and the device opener for 91-drive-merge and 92-drive-desktop.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const { ok, sleep, BASE } = require('../helpers.cjs');
+const { ok, sleep, BASE, menuRow } = require('../helpers.cjs');
 
 const CLIENT = '123-tourbook-test.apps.googleusercontent.com';
 const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
@@ -166,7 +166,7 @@ const focused = page => page.evaluate(() => { const a = document.activeElement; 
 // The ☁ sheet (the backups panel with the Drive card), opened as a person would.
 async function openBackups(page) {
   if (await page.locator(sheetOf('Backups')).count()) return;
-  await page.click('#cloudBtn');
+  await menuRow(page, 'cloudBtn');
   await page.waitForSelector(`${sheetOf('Backups')} .se-bk-drive`, { timeout: 10000 });
   await sleep(150);
 }
@@ -282,7 +282,7 @@ if (require.main === module) (async () => {
     ok('…and it links to no developer documents', (await card.locator('a').count()) === 0);
     ok('…the Drive card comes before the backup file’s buttons, under the status line', await page.evaluate(() => { const p = document.querySelector('.sheet .se-bk > .stack'); const kids = [...p.children]; return kids.indexOf(p.querySelector('.se-bk-status')) === 0 && kids.indexOf(p.querySelector('.se-bk-drive')) === 1; }));
     const [st, label] = await cloudState(page);
-    ok('…and the ☁ button is as before', st === '' && label === 'Backup', st + ' ' + label);
+    ok('…and the ☁ button is as before', st === '' && label === 'Save a backup or connect Google Drive', st + ' ' + label);
     ok('…nothing went to Google', dv.hosts.length === 0, dv.hosts.join(' '));
     await closeSheets(page);
     await dv.ctx.close();

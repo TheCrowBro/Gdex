@@ -1,0 +1,65 @@
+/* The top bar's 🔍 and ☰, the small 🔍 the section menu carries once the top bar has scrolled away, and the ☰ menu
+   (js/menu.js): a panel from the inline end, under sheets and walkthroughs (which close it first). */
+
+/* 🔍 and ☰: round buttons; ☰ says Menu beside its bars where there is room. */
+.top .search-btn { width: var(--hit); padding: 0; justify-content: center; }
+.search-ico, .menu-bars { display: block; flex: none; }
+.menu-btn { position: relative; }
+@media (min-width: 561px) { .top .menu-btn { padding: 0 14px 0 12px; gap: 8px; } }
+/* A dot about the backups on ☰'s rim: amber when they need the person, red with a ! when a save failed. The words are in
+   its name ("Menu: backups need you") and in the menu's status. */
+.menu-dot { display: none; position: absolute; top: 1px; inset-inline-end: 1px; width: 10px; height: 10px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 2px var(--bg); forced-color-adjust: none; }
+.menu-btn[data-dot=amber] .menu-dot, .menu-btn[data-dot=red] .menu-dot { display: block; }
+.menu-btn[data-dot=red] .menu-dot { top: -1px; inset-inline-end: -1px; width: 14px; height: 14px; background: var(--danger); }
+.menu-btn[data-dot=red] .menu-dot::after { content: '!'; display: block; color: #fff; font: 800 10px/14px system-ui, sans-serif; text-align: center; }
+
+/* The section menu's own 🔍, at its inline start, while the top bar is out of sight. On a phone the menu moves over
+   to make room for it, so it covers nothing. */
+.nav-search { --nav-hit: min(var(--hit), 44px); position: absolute; inset-inline-start: 4px; top: 10px; z-index: 4; width: var(--nav-hit); height: var(--nav-hit); display: grid; place-items: center; padding: 0;
+  border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--text); box-shadow: 0 2px 6px #0005; cursor: pointer; }
+.nav-search:hover { border-color: var(--accent); }
+.nav-search[hidden] { display: none; }
+@media (max-width: 680px) { .deckbar:has(> .nav-search:not([hidden])) > .deck { margin-inline-start: calc(min(var(--hit), 44px) + 8px - var(--pad)); } }
+
+/* The panel. */
+.menu-back { position: fixed; inset: 0; z-index: 90; background: #000a; display: flex; justify-content: flex-end; overflow: hidden; animation: fade .2s; }
+.menu-back[hidden] { display: none; }
+.menu { width: min(340px, 88vw); height: 100%; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; background: var(--bg); color: var(--text); border-inline-start: 1px solid var(--line); box-shadow: 0 0 40px #0008;
+  padding: calc(8px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) 14px; animation: menuIn .22s cubic-bezier(.2, .9, .3, 1); }
+.menu:focus { outline: none; }
+@keyframes menuIn { from { transform: translateX(100%); } }
+@keyframes menuInRtl { from { transform: translateX(-100%); } }
+[dir=rtl] .menu { animation-name: menuInRtl; }
+html[data-motion=off] .menu, html[data-motion=off] .menu-back { animation: none; }
+.menu-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; }
+.menu-head h2 { margin: 0; font-size: 1.15rem; }
+
+/* The backups' status: a sentence with a coloured dot; a button to the Backups sheet while something needs doing. */
+.menu-status { flex: none; display: flex; gap: 10px; align-items: flex-start; width: 100%; min-height: max(56px, var(--hit)); padding: 10px 14px; background: none; border: 1px solid transparent; border-radius: var(--radius); color: var(--text); font: inherit; text-align: start; }
+button.menu-status { background: var(--card); border-color: var(--line); cursor: pointer; touch-action: manipulation; }
+button.menu-status:hover { border-color: var(--accent); }
+button.menu-status::after { content: '›'; flex: none; align-self: center; margin-inline-start: auto; color: var(--accent); font-size: 1.5rem; font-weight: 800; line-height: 1; }
+.menu-status::before { content: ''; flex: none; width: 10px; height: 10px; margin-top: .42em; border-radius: 50%; background: var(--muted); forced-color-adjust: none; }
+.menu-status[data-state=ok]::before { background: var(--ok); }
+.menu-status[data-state=warn]::before { background: var(--amber); }
+.menu-status[data-state=error]::before { background: var(--danger); }
+
+/* The rows: icon, bold name, a muted line. */
+.menu-list { flex: none; display: grid; gap: 8px; }
+.menu-extra { display: grid; gap: 8px; }
+.menu-extra[hidden] { display: none; }
+.menu-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: max(60px, var(--hit)); padding: 10px 14px; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); font: inherit; text-align: start; cursor: pointer; touch-action: manipulation; }
+.menu-row[hidden] { display: none; }
+.menu-row:hover { border-color: var(--accent); }
+.menu-ico { flex: none; width: 2rem; text-align: center; font-size: 1.3rem; font-weight: 800; }
+.menu-text { display: grid; gap: 2px; min-width: 0; }
+.menu-name { display: block; font-weight: 700; font-size: 1.02rem; line-height: 1.25; overflow-wrap: anywhere; }
+.menu-sub { display: block; color: color-mix(in srgb, var(--muted) 70%, var(--text)); font-size: .85rem; line-height: 1.35; overflow-wrap: anywhere; }
+.menu-sub:empty { display: none; }
+.menu-foot { margin: auto 0 0; padding-top: 8px; text-align: center; color: color-mix(in srgb, var(--muted) 70%, var(--text)); font-size: .85rem; }
+html[data-contrast=high] .menu-row, html[data-contrast=high] button.menu-status { border-width: 2px; }
+body.menu-open .update-bar { z-index: 80; } /* the update and licence bars go behind the panel with the rest of the page */
+/* The Backups row's ☁ in the colour of how Google Drive and the copy in a file are doing (js/backup.js paintButton). */
+#cloudBtn[data-state=synced] .menu-ico { color: var(--ok); }
+#cloudBtn[data-state=error] .menu-ico, #cloudBtn[data-state=needs-permission] .menu-ico { color: var(--danger); }
+#cloudBtn[data-state=saving] .menu-ico { animation: pulse 1s infinite; }

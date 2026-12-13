@@ -5,7 +5,7 @@
 // A device with nothing in it takes its role's start first (04-start): the welcome-tour checks here run on one with a
 // person on it.
 const { chromium } = require('playwright');
-const { open, ok, sleep, go, topSheet, BASE, licenceLeg } = require('../helpers.cjs');
+const { open, ok, sleep, go, topSheet, BASE, licenceLeg, menuRow } = require('../helpers.cjs');
 
 const roles = page => page.evaluate(() => import('./js/roles.js').then(m => JSON.parse(JSON.stringify({ roles: m.ROLES, all: m.EVERYTHING, menus: Object.fromEntries([...m.ROLES, m.EVERYTHING].map(r => [r.id, m.menuSections(r)])) }))));
 const menuIds = page => page.evaluate(() => [...document.querySelectorAll('.dk-sheet .dk-sides .dk-track')].map(b => b.dataset.section));
@@ -270,7 +270,7 @@ const sleeve = async page => { await page.click('#deck .dk-list'); await page.wa
     await browser.close();
   }
 
-  /* ---------------- …and a digital player has a track list and ☰, and a tab for the open bonus track ---------------- */
+  /* ---------------- …and a digital player has a track list and its list button, and a tab for the open bonus track ---------------- */
   {
     const browser = await chromium.launch();
     const ctx = await browser.newContext({ viewport: { width: 420, height: 900 }, serviceWorkers: 'block' }); await licenceLeg(ctx);
@@ -291,14 +291,14 @@ const sleeve = async page => { await page.click('#deck .dk-list'); await page.wa
     await page.evaluate(() => { document.getElementById('se-role').open = true; });
     await page.waitForSelector('#se-role .rp-about');
     const about = await page.textContent('#se-role .rp-about');
-    ok('digital player: Settings → Your role says bonus tracks on the track list (tap ☰)', /bonus tracks on the track list \(tap ☰\)/.test(about) && !/record|sleeve|Tracks\)/.test(about), about);
+    ok('digital player: Settings → Your role says bonus tracks on the track list (tap the list button)', /bonus tracks on the track list \(tap the list button\)/.test(about) && !/record|sleeve|Tracks\)/.test(about), about);
     await page.evaluate(() => { document.getElementById('se-display').open = true; });
     await page.click('#se-display [data-pref="menu:record"]');
     await sleep(300);
     ok('switching to the record player there changes those words at once', /bonus tracks on the sleeve \(tap the record\)/.test(await page.textContent('#se-role .rp-about')) && (await page.locator('#deck .dk-record').count()) === 1);
     await page.click('#se-display [data-pref="menu:digital"]');
     await sleep(300);
-    ok('…and back to the digital player, back again', /bonus tracks on the track list \(tap ☰\)/.test(await page.textContent('#se-role .rp-about')) && (await page.locator('#deck .dk-player').count()) === 1);
+    ok('…and back to the digital player, back again', /bonus tracks on the track list \(tap the list button\)/.test(await page.textContent('#se-role .rp-about')) && (await page.locator('#deck .dk-player').count()) === 1);
 
     // A scout: five tracks, My card and Settings as tabs; a bonus track that is open is one more tab, last, until they move on.
     const tabs = () => page.$$eval('#deck .dk-tab', bs => bs.map(b => b.dataset.section));
@@ -323,7 +323,7 @@ const sleeve = async page => { await page.click('#deck .dk-list'); await page.wa
     ok('…with its ★, and called a bonus track for a screen reader', (await page.textContent('#deck .dk-tab[data-section="insurance"]')) === '🛡️★ Insurance' && (await page.getAttribute('#deck .dk-tab[data-section="insurance"]', 'aria-label')) === 'Insurance, bonus track', await page.textContent('#deck .dk-tab[data-section="insurance"]'));
     ok('…the bar says Bonus track, with the line full', /^Bonus track/.test(await page.textContent('#deck .dk-meta')) && (await page.$eval('#deck .dk-fill', el => el.style.width)) === '100%' && (await page.getAttribute('#deck .dk-now', 'aria-label')) === 'Now playing a bonus track, Insurance. Open the track list to pick any section', await page.textContent('#deck .dk-meta'));
     ok('…its tab is in view, and the move was announced', await page.evaluate(() => { const row = document.querySelector('#deck .dk-tabs').getBoundingClientRect(), t = document.querySelector('#deck .dk-tab.on').getBoundingClientRect(); return t.left >= row.left - 1 && t.right <= row.right + 1; }) && (await page.evaluate(() => document.getElementById('sr-live').textContent)) === 'Insurance, a bonus track');
-    ok('keyboard: a bonus track picked from the track list leaves the focus on ☰', await keyOn('dk-list'));
+    ok('keyboard: a bonus track picked from the track list leaves the focus on the list button', await keyOn('dk-list'));
     await page.click('#deck .dk-list');
     await page.waitForSelector('.dk-sheet');
     ok('the track list marks it as the bonus track playing, and still lists the role’s seven tracks', (await page.getAttribute('.dk-bonus .dk-track.on', 'data-section')) === 'insurance' && JSON.stringify(await menuIds(page)) === JSON.stringify(R.menus.scout) && (await page.locator('.dk-queue .dk-sides .dk-track.on').count()) === 0);
@@ -429,13 +429,13 @@ const sleeve = async page => { await page.click('#deck .dk-list'); await page.wa
     // Taken again later, from Aa or from ?, the tour ends where the person started it, whether they finish it or skip it.
     await page.evaluate(() => import('./js/roles.js').then(m => m.setRole('scout')));
     await go(page, 'venues');
-    await page.click('#displayBtn'); await page.waitForSelector('.sheet');
+    await menuRow(page, 'displayBtn'); await page.waitForSelector('.sheet');
     await page.locator('.sheet button', { hasText: 'Take the tour again' }).click();
     await page.waitForSelector('.tour-card');
     for (let i = 0; i < 14 && await page.locator('.tour-card').count(); i++) { await page.click('.tour-actions .btn.primary'); await sleep(900); }
     ok('the welcome tour taken again from Aa, on Venues, ends on Venues after its last card (Settings)', (await page.locator('.tour-card').count()) === 0 && (await page.evaluate(() => window.logiPage())) === 'venues', await page.evaluate(() => window.logiPage()));
     await go(page, 'acts');
-    await page.click('#helpBtn'); await page.waitForSelector('.tour-card');
+    await menuRow(page, 'helpBtn'); await page.waitForSelector('.tour-card');
     await page.locator('.tour-actions button', { hasText: 'Other pages…' }).click();
     await page.waitForSelector('.sheet[aria-label="Tutorials"]');
     await page.locator('.sheet button', { hasText: 'The welcome tour' }).click();

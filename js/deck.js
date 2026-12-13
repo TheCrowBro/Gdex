@@ -1,4 +1,4 @@
-// The section menu: a record player, a tape deck or a digital player (Aa → Section menu). Each section is a track: on
+// The section menu: a record player, a tape deck or a digital player (Menu → Text size, theme & section menu). Each section is a track: on
 // the record and the cassette the first half is Side A and the rest Side B; the digital player numbers them in one
 // list. Swipe the record, the cassette or the player's bar, tap ⏮ ⏭, use the arrow keys or scroll on it to change
 // section; tap it to see every section at once and jump straight to one. The digital player also has a row of tabs
@@ -91,7 +91,7 @@ export function createDeck(root, tabs, { onSelect, start = 0, extras = () => [],
   }
 
   /* ------------------------------- the digital player ------------------------------- */
-  // A slim bar (cover art, Now playing, ⏮ ☰ ⏭, and a line along the bottom showing how far through the menu you are)
+  // A slim bar (cover art, Now playing, ⏮, the list button, ⏭, and a line along the bottom showing how far through the menu you are)
   // and under it a row of tabs that scrolls sideways. The row is built once per draw: paint() only marks the current
   // tab, because it runs on every change to the data and the row must not move under a finger.
   function buildDigital() {
@@ -278,7 +278,7 @@ export function createDeck(root, tabs, { onSelect, start = 0, extras = () => [],
     if (tab && parts.tabEls && parts.tabEls[index]) parts.tabEls[index].focus({ preventScroll: true });
     else if (fromPage) ((parts.tabEls && parts.tabEls[index]) || parts.swipe).focus({ preventScroll: true });
   });
-  // Choosing another menu (Aa → Section menu) redraws in place. Any other display choice (a text size, say) can move
+  // Choosing another menu (Menu → Text size, theme & section menu) redraws in place. Any other display choice (a text size, say) can move
   // the digital player's tabs, so the current one is brought back into view, and then the one the keyboard is on, if any.
   const settle = () => { reveal(); const a = document.activeElement; if (onTab() && a.matches(':focus-visible')) reveal(a); };
   window.addEventListener('tourbook-prefs', () => { if (want() !== style) draw(); else settle(); });
