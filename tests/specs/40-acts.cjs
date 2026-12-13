@@ -1,7 +1,7 @@
 // Acts: the empty page, making an act, its links, members, the press kit with its QR code, the input list (presets,
 // renumber, move, add), the stage plot (drag with the mouse, nudge with the keys), the printed tech rider, editing,
 // and deleting an act (its songs and bookings stay, without an act).
-const { open, ok, sleep, go, topSheet, moreTool, moreNames } = require('../helpers.cjs');
+const { open, ok, sleep, go, topSheet, menuRow, moreTool, moreNames } = require('../helpers.cjs');
 
 // The sample's two acts are in two main genres (item 12), so its list starts in folded groups: open these, as a tap does.
 const openGroups = async (page, ...ids) => { for (const g of ids) { await page.waitForSelector('#ac-grp-' + g); if ((await page.getAttribute('#ac-grp-' + g, 'aria-expanded')) !== 'true') { await page.click('#ac-grp-' + g); await page.waitForSelector(`#ac-grp-${g}[aria-expanded="true"]`); } } };
@@ -275,7 +275,7 @@ const printed = async (page, click) => {
   ok('…and its songs and setlists', /8\s*songs/.test(await page.textContent('#ac-songs')) && /1\s*setlist/.test(await page.textContent('#ac-songs')));
 
   /* walkthroughs: the act's, through its three parts, and the input list sheet's */
-  await page.click('#helpBtn');
+  await menuRow(page, 'helpBtn');
   await page.waitForSelector('.tour-card');
   const titles = [];
   for (let i = 0; i < 14 && await page.locator('.tour-card').count(); i++) {

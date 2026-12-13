@@ -1,13 +1,13 @@
-// Search: a box at the top of every page, in every role, under the top bar and above the section menu (it tucks away
-// with the menu when the page scrolls), and the "/" key that jumps into it. Typing in it opens the results over the page,
-// in one of Tourbook's sheets whose own box takes the words and the caret where they were, so the person types on. The
+// Search: 🔍 in the top bar, in every role (and a small one on the section menu once the top bar has scrolled away), and
+// the "/" and Ctrl+K (⌘K) keys, open it over the page: one of Tourbook's sheets with a box at the top, the last words
+// selected, so typing starts a new search. The
 // results come in tabs: All (the best matches of every kind in one list), then each kind with its count: the bookings
 // (shows, sessions, rehearsals, diary entries, and the times seen in a band's log that have no booking), the bands, the
 // venues, the people, the songs, the setlists, the gear, the studio log and, for a role that sees money, the invoices
 // and quotes. Every word typed must be found somewhere in a record, in any order, capitals and accents ignored; a date
 // typed ("20 nov", "friday", "nov", "2025", "this week": js/search-dates.js) narrows what has dates to that day or
-// span. A tap opens the record where it lives, as the section's own list would; the box keeps the words, and opening
-// the results again brings them back on the same tab and scroll.
+// span. A tap opens the record where it lives, as the section's own list would; opening the search again brings the
+// words back on the same tab and scroll.
 // The bookings tab is item 8's search: the calendar's own cards (js/bookings-cal.js bookingCard), newest first with a
 // line for today, a row of kinds and a row of places. A time seen that belongs to a show on the calendar is not a second
 // result: its score shows on that show's card. A band is found by every name it has had (item 7).
@@ -467,87 +467,53 @@ function rowOf(r, words, tab) {
     ...why.filter(Boolean));
 }
 
-/* ------------------------------- the box on every page ------------------------------- */
+/* ------------------------------- what is kept for the visit ------------------------------- */
 // What was typed, the tab picked ('' is All), the kind and the place picked on the bookings tab (null: every place),
 // how many results are drawn and how far the list was scrolled: kept for the visit, in memory only.
 const S = { q: '', tab: '', kind: '', place: null, limit: STEP, top: 0 };
-let BOX = null; // the box at the top of the page: { bar, input, label, help }
 let UI = null;  // the results while they are up: { el, input, label, tabs, top, out, scroll, back, close, again, going }
 
-// The box's words follow the role: its name, its placeholder and its line of help.
+// The box's words follow the role: its name and its placeholder.
 function boxWords() {
-  if (!BOX) return;
-  BOX.input.placeholder = placeholder(BOX.input);
-  BOX.label.textContent = labelText();
-  BOX.help.textContent = helpText();
   if (UI) { UI.input.placeholder = placeholder(UI.input); UI.label.textContent = labelText(); }
 }
-const setEmpty = () => BOX && BOX.bar.classList.toggle('srch-empty', !BOX.input.value.trim());
-// While the results are closed by a touch, or a result opens, the box gets the focus back without the phone's
-// keyboard coming up; it comes back at the next tap or key on the box.
-const quiet = () => BOX && BOX.input.setAttribute('inputmode', 'none');
-const loud = () => BOX && BOX.input.removeAttribute('inputmode');
 // A search typed over the last one (no word of one begins a word of the other) is a new search: the bookings tab starts
 // on shows at every place again. One narrowed or widened ("chelsea" to "chelsea echo") keeps them. The tab picked is
 // kept whatever is typed, for the visit: a tab with nothing found for the new words shows All, and says so.
 const related = (was, now) => { const x = wordsOf(was), y = wordsOf(now); return x.some(a => y.some(b => a.startsWith(b) || b.startsWith(a))); };
 const fresh = () => Object.assign(S, { kind: '', place: null });
-// What was typed changes, in either box: the other follows.
 function typed(value, over) {
   if (over || !related(S.q, value)) fresh();
   S.q = value; S.limit = STEP;
-  if (BOX && BOX.input.value !== value) BOX.input.value = value;
-  if (UI && UI.input.value !== value) UI.input.value = value;
-  setEmpty();
 }
 
-// The box at the top of every page (in #srch-bar, which index.html puts first in the section menu's bar), and "/" from
-// anywhere but a field, a sheet, a form or a tour.
-export function initSearch(bar) {
-  if (bar) {
-    let over = false;
-    const label = h('label', { class: 'sr-only', for: 'srch-box' });
-    const input = h('input', { class: 'search srch-box', id: 'srch-box', type: 'search', autocomplete: 'off', autocapitalize: 'off', enterkeyhint: 'search', 'aria-describedby': 'srch-box-help', 'aria-keyshortcuts': '/', 'aria-haspopup': 'dialog',
-      onfocus: () => { searchReady(); setEmpty(); },
-      onblur: loud,
-      onpointerdown: loud,
-      onbeforeinput: () => { over = input.value !== '' && input.selectionStart === 0 && input.selectionEnd === input.value.length; },
-      oninput: () => { typed(input.value, over); over = false; if (input.value.trim()) openResults(); },
-      onkeydown: e => {
-        loud();
-        if (e.key === 'Escape') e.preventDefault(); // keeps the words (a search box would empty itself)
-        else if ((e.key === 'Enter' || e.key === 'ArrowDown') && input.value.trim()) { e.preventDefault(); openResults({ first: e.key === 'ArrowDown' }); }
-      },
-      // A tap on a box that holds words brings their results back, with the caret where the tap put it.
-      onclick: () => { if (input.value.trim() && !UI) openResults(); } });
-    input.setAttribute('spellcheck', 'false');
-    const help = h('p', { class: 'srch-pop', id: 'srch-box-help' });
-    const ico = h('span', { class: 'srch-ico', 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.6 15.6 21 21"/></svg>' });
-    bar.replaceChildren(label, ico, input, help);
-    BOX = { bar, input, label, help };
-    boxWords(); setEmpty();
-    window.addEventListener('tourbook-role', () => { boxWords(); if (UI) draw(); });
-    window.addEventListener(LICENCE_EVENT, () => { boxWords(); if (UI) draw(); }); // the licence decides kinds too (searchKinds)
-    window.addEventListener('tourbook-prefs', () => requestAnimationFrame(boxWords)); // a text size: the placeholder may need to be shorter, or may be longer
-    let wide = window.innerWidth;
-    window.addEventListener('resize', () => { if (window.innerWidth !== wide) { wide = window.innerWidth; boxWords(); } });
-  }
+// The 🔍 button in the top bar (#searchBtn) and the small one the section menu carries once the top bar has scrolled
+// away (#navSearch) open the search (js/app.js wires them to openSearch). "/" from anywhere but a field, and Ctrl+K
+// (⌘K on Apple devices), open it too, unless a sheet, a form, a walkthrough or the ☰ menu is up (#app inert).
+export function initSearch() {
+  const apple = /Mac|iPhone|iPad/.test(navigator.platform || '');
+  for (const id of ['searchBtn', 'navSearch']) document.getElementById(id)?.setAttribute('aria-keyshortcuts', apple ? '/ Meta+K' : '/ Control+K');
+  window.addEventListener('tourbook-role', () => { boxWords(); if (UI) draw(); });
+  window.addEventListener(LICENCE_EVENT, () => { boxWords(); if (UI) draw(); }); // the licence decides kinds too (searchKinds)
+  window.addEventListener('tourbook-prefs', () => requestAnimationFrame(boxWords)); // a text size: the placeholder may need to be shorter, or may be longer
   document.addEventListener('keydown', e => {
-    if (e.key !== '/' || e.defaultPrevented || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+    const slash = e.key === '/' && !e.altKey && !e.ctrlKey && !e.metaKey;
+    const k = (apple ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey) && !e.altKey && !e.shiftKey && (e.key || '').toLowerCase() === 'k';
+    if ((!slash && !k) || e.defaultPrevented || e.repeat || e.isComposing) return;
     const t = e.target;
-    if ((t && t.tagName && (/^(input|textarea|select)$/i.test(t.tagName) || t.isContentEditable)) || document.querySelector('.sheet-back, .tour') || document.getElementById('app')?.inert) return;
+    if (slash && t && t.tagName && (/^(input|textarea|select)$/i.test(t.tagName) || t.isContentEditable)) return; // a / being typed somewhere
+    if (document.querySelector('.sheet-back, .tour') || document.getElementById('app')?.inert) return;
     e.preventDefault();
     openSearch();
   });
 }
-// Jump into the box: the section menu (and the box with it) slides back if it was tucked away, and the words in the
-// box are selected, so typing starts a new search.
+// Open the search over the page with its box focused and the last words selected, so typing starts a new search (the
+// last search's tab and scroll come back with it).
 export function openSearch() {
   if (UI) { UI.input.focus(); return; }
-  if (!BOX) return;
-  window.logiShowNav?.();
-  BOX.input.focus({ preventScroll: true });
-  BOX.input.select();
+  if (document.querySelector('.sheet-back, .tour') || document.getElementById('app')?.inert) return;
+  window.tourbookMore?.close(false);
+  openResults({ select: true });
 }
 
 /* ------------------------------- the results ------------------------------- */
@@ -760,19 +726,18 @@ function openResult(el) {
   if (!OPEN[kind]) return;
   UI.going = true; // the focus goes to what opens, not back to the box
   S.top = UI.scroll.scrollTop; // where the list is now, even when the tap comes before its last scroll is reported
-  quiet(); // the box has the focus for a moment as the sheet closes: no keyboard for it
   UI.close();
-  BOX?.input.blur(); // and not after: what opens takes it (a page that puts the focus where it starts when nothing has it)
+  // The sheet gave the focus back (to 🔍, or to the page); what opens takes it (a page that puts the focus where it starts
+  // when nothing has it).
+  document.activeElement?.blur?.();
   Promise.resolve(OPEN[kind](el)).catch(e => console.error(e));
 }
 
-// The results, over the page: one of Tourbook's sheets with a box of its own at the top (the words, and the caret or the
-// selection the box at the top of the page had), the tabs under it, and the list. first: the focus goes to the first
-// result (↓ in the box at the top of the page).
-function openResults({ first = false } = {}) {
+// The results, over the page: one of Tourbook's sheets with its box at the top (the last words, selected), the tabs
+// under it, and the list.
+function openResults() {
   if (UI) { UI.input.focus(); return; }
   searchReady();
-  const from = BOX ? BOX.input : null, sel = from ? [from.selectionStart, from.selectionEnd] : [S.q.length, S.q.length];
   // Typing over the whole of the last search (its words selected) is a new search from the first key, even when that
   // key begins one of the old words ("c" over "chelsea" on the way to "coldplay").
   let over = false;
@@ -781,7 +746,7 @@ function openResults({ first = false } = {}) {
     onbeforeinput: () => { over = input.value !== '' && input.selectionStart === 0 && input.selectionEnd === input.value.length; },
     oninput: () => { typed(input.value, over); over = false; draw(); UI.scroll.scrollTop = 0; },
     onkeydown: e => {
-      if (e.key === 'Escape') e.preventDefault(); // the sheet closes; the boxes keep their words for next time
+      if (e.key === 'Escape') e.preventDefault(); // the sheet closes; the words are kept for next time
       else if ((e.key === 'Enter' || e.key === 'ArrowDown') && cards().length) { e.preventDefault(); cards()[0].focus(); }
     } });
   input.setAttribute('spellcheck', 'false');
@@ -798,15 +763,9 @@ function openResults({ first = false } = {}) {
   out.addEventListener('click', e => { const card = e.target.closest('.srch-list .card'); if (!card) return; e.stopPropagation(); openResult(card); }, true);
   const top = h('div', { class: 'srch-top' }, label, input, h('span', { class: 'sr-only', id: 'srch-help-line' }, helpText()), tabs);
   const body = h('div', { class: 'srch' }, top, out);
-  // A touch anywhere on the sheet (✕, the backdrop, a result) keeps the phone's keyboard down for the box it closes to.
-  const point = e => { if (UI && e.pointerType && e.pointerType !== 'mouse' && UI.back.contains(e.target)) quiet(); };
-  document.addEventListener('pointerdown', point, true);
   const { el, close } = sheet(TITLE, body, { onClose: () => {
     const ui = UI; UI = null;
-    document.removeEventListener('pointerdown', point, true);
     clearTimeout(sayTimer); clearTimeout(ui.again); said = '';
-    setEmpty();
-    if (!ui.going && BOX && document.activeElement !== BOX.input) BOX.input.focus({ preventScroll: true });
   } });
   el.classList.add('srch-sheet');
   const scroll = el.querySelector('.sheet-body');
@@ -816,13 +775,12 @@ function openResults({ first = false } = {}) {
   scroll.scrollTop = S.top; // back where the list was left
   scroll.addEventListener('scroll', () => { if (scroll.isConnected) S.top = scroll.scrollTop; }, { passive: true }); // not the 0 a closed sheet reports (after a tap on a card)
   input.focus({ preventScroll: true });
-  try { input.setSelectionRange(Math.min(sel[0] ?? S.q.length, S.q.length), Math.min(sel[1] ?? S.q.length, S.q.length)); } catch { /* not a text box */ }
-  if (first) cards()[0]?.focus();
+  input.select();
 }
 
 /* ------------------------------- help ------------------------------- */
 sheetTutorial(TITLE, () => [
-  { title: 'Search', text: `${helpText()} Every word must match, in any order. On a keyboard, / jumps here from any page.`, target: ['#srch-q'] },
+  { title: 'Search', text: `${helpText()} Every word must match, in any order. On a keyboard, / or Ctrl+K opens the search from any page.`, target: ['#srch-q'] },
   { title: 'Tabs', text: 'All lists the best matches; names that start with what you typed come first. Each other tab holds one kind. ← → switch tabs.', target: ['.srch-tabs'] },
   { title: 'The date', text: 'How your date was read: everything from that day, week, month or year comes up.', target: ['.srch-when'] },
   { title: 'What was found', text: `How many, and on the ${tabName('gigs').toLowerCase()} tab at how many places.`, target: ['.srch-found'] },
@@ -831,4 +789,4 @@ sheetTutorial(TITLE, () => [
   { title: 'The results', text: `Tap one to open it. On the ${tabName('gigs').toLowerCase()} tab, the newest come first and a line marks today. A card marked From the log is a time you logged seeing ${an(actWord())}, with no show on the calendar.`, target: ['.srch-list .card'] },
 ]);
 // The welcome tour's stop for the box, after the section menu.
-setSearchStep({ target: ['#srch-bar'], title: 'Search', get text() { return `This box, on every page, finds ${andList(whatList())} by any word or by a date (${DATE_HELP}). Results come up as you type, with a tab for each kind.`; } });
+setSearchStep({ target: ['#searchBtn'], title: 'Search', get text() { return `🔍 at the top, on every page, finds ${andList(whatList())} by any word or by a date (${DATE_HELP}). Results come up as you type, with a tab for each kind. On a keyboard, press /.`; } });

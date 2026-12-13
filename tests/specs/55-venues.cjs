@@ -1,7 +1,7 @@
 // Venues: the empty state, adding a venue with the form, kind filters and search, the venue sheet (map, details,
 // bookings there past and upcoming, live after an edit), venueWarnings for the booking page (curfew past midnight,
 // capacity, a later curfew, load-in after soundcheck, the noise limit as information), + Book here, and deleting.
-const { open, ok, sleep, go } = require('../helpers.cjs');
+const { open, ok, sleep, go, menuRow } = require('../helpers.cjs');
 
 // A blank map tile, so the mini map loads without a 404 in the console.
 const TILE = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
@@ -164,7 +164,7 @@ const flat = s => String(s).replace(/\s*\n\s*/g, ' / ');
   ok('openVenue on a deleted venue opens nothing', openGone === null && (await page.locator('.sheet').count()) === 0);
 
   /* ---------------- walkthroughs ---------------- */
-  await page.click('#helpBtn');
+  await menuRow(page, 'helpBtn');
   await page.waitForSelector('.tour-card h2');
   ok('the ? walkthrough starts on the venues page', (await text(page, '.tour-card h2')) === 'Places you play and record');
   await page.keyboard.press('Escape');

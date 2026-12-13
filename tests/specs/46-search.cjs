@@ -1,7 +1,7 @@
-// The search: the box at the top of every page (js/search.js), the results it opens over the page, their tabs, and
-// the dates it reads (js/search-dates.js).
+// The search: 🔍 in the top bar of every page (js/search.js), the search it opens over the page, its tabs, and the
+// dates it reads (js/search-dates.js).
 //
-// One browser as Everything for the box (on every page, in every menu, tucking away with the menu, "/"), opening and
+// One browser as Everything for 🔍 (on every page, in every menu, the menu's own 🔍 once the top bar has scrolled away, "/" and Ctrl+K), opening and
 // closing, what each kind is found by and where a tap opens it, dates, the bookings tab (item 8's results: the band,
 // the place, the show itself, the notes; one list, newest first, with a line for today; the calendar's own card; the
 // kind row and the place chips; a time seen from a band's log), All and the tabs, the keyboard, what a screen reader is
@@ -14,20 +14,23 @@
 // what must be ahead three days on or more; the two records dated today are on the same side of the line all day;
 // dates on screen are compared with the app's own formatters run in the page, and every date typed is made from the
 // page's clock.
-const { open, ok, sleep, go, BASE, licenceAt } = require('../helpers.cjs');
+const { open, ok, sleep, go, BASE, licenceAt, menuRow } = require('../helpers.cjs');
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const SHEET = '.sheet[aria-label="Search"]';
 const store = (page, fn, arg) => page.evaluate(`import('./js/store.js').then(s => (${fn.toString()})(s, ${JSON.stringify(arg === undefined ? null : arg)}))`);
-// Typing: in the results' own box when they are up, else in the box at the top of the page (words there open them).
+// Typing: in the search's own box, opening it with 🔍 first when it is not up. An empty search typed while it is closed
+// opens it, empties it and closes it again.
 const type = async (page, q) => {
-  if (await page.$('#srch-q')) await page.fill('#srch-q', q);
-  else { await page.fill('#srch-box', q); if (q.trim()) await page.waitForSelector('#srch-q', { timeout: 3000 }).catch(() => {}); }
+  const wasUp = !!(await page.$('#srch-q'));
+  if (!wasUp) { await page.click('#searchBtn'); await page.waitForSelector('#srch-q', { timeout: 3000 }); }
+  await page.fill('#srch-q', q);
   await sleep(180);
+  if (!wasUp && !q.trim()) { await page.keyboard.press('Escape'); await sleep(200); }
 };
-// The box at the top of the page holding words: a tap brings their results back.
-const reopen = async page => { await page.click('#srch-box'); await page.waitForSelector('#srch-q'); await sleep(150); };
+// 🔍 again: the last words come back, selected, on the same tab.
+const reopen = async page => { await page.click('#searchBtn'); await page.waitForSelector('#srch-q'); await sleep(150); };
 const closeSearch = async page => { await page.keyboard.press('Escape'); await sleep(200); };
 const pickTab = async (page, k) => { await page.click('#srch-tab-' + k); await sleep(150); };
 // The bookings tab, unless it is the one on show already.
@@ -105,104 +108,107 @@ const dayWords = (page, iso) => page.evaluate(iso => { const [y, m, d] = iso.spl
   await store(page, seed, DATES);
   await sleep(300);
 
-  /* ------------------------------ the box ------------------------------ */
-  const box = () => page.evaluate(() => { const bar = document.getElementById('srch-bar'), q = document.getElementById('srch-box'), deck = document.querySelector('#deck .deck'), r = q.getBoundingClientRect(), d = deck.getBoundingClientRect(), label = document.querySelector('label[for="srch-box"]');
-    return { inMenu: bar.parentElement.id === 'deck', above: r.bottom <= d.top + 0.5 && r.top >= document.querySelector('.top').getBoundingClientRect().bottom - 0.5, role: bar.getAttribute('role'), label: label ? label.textContent : '', placeholder: q.placeholder, type: q.type,
-      shown: r.width > 200 && r.height >= 44 && r.right <= innerWidth && r.left >= 0, keys: q.getAttribute('aria-keyshortcuts'), buttons: [...document.querySelectorAll('.top-actions > button')].filter(x => !x.hidden).map(x => x.id), old: !!document.getElementById('searchBtn') }; });
-  let b = await box();
-  ok('a search box sits under the top bar and above the section menu, in the menu’s own bar, as a search landmark', b.inMenu && b.above && b.role === 'search' && b.type === 'search' && b.shown && b.keys === '/', JSON.stringify(b));
-  ok('…labelled, with a placeholder that names what it finds', b.label === 'Search bookings, acts, venues and more' && b.placeholder === 'Search bookings, acts, venues…', JSON.stringify(b));
-  ok('the top bar has no search button any more: ?, Aa and Backup (and Install when it is offered)', !b.old && same(b.buttons.filter(x => x !== 'installBtn'), ['helpBtn', 'displayBtn', 'cloudBtn']), JSON.stringify(b.buttons));
+  /* ------------------------------ 🔍 in the top bar ------------------------------ */
+  const bar = () => page.evaluate(() => { const q = document.getElementById('searchBtn'), r = q.getBoundingClientRect();
+    return { inTop: !!q.closest('header.top'), shown: r.width >= 40 && r.height >= 40 && r.right <= innerWidth && r.left >= 0, name: q.getAttribute('aria-label'), popup: q.getAttribute('aria-haspopup'), keys: q.getAttribute('aria-keyshortcuts'),
+      buttons: [...document.querySelectorAll('.top-actions > button')].filter(x => !x.hidden).map(x => x.id), oldBox: !!document.getElementById('srch-box') || !!document.getElementById('srch-bar') }; });
+  let b = await bar();
+  ok('the top bar is the logo, 🔍 and ☰ Menu: no search box over the section menu any more', b.inTop && b.shown && same(b.buttons, ['searchBtn', 'menuBtn']) && !b.oldBox, JSON.stringify(b));
+  ok('🔍 is named Search, opens a dialog and says its keys (/ and Ctrl+K)', b.name === 'Search' && b.popup === 'dialog' && b.keys === '/ Control+K', JSON.stringify(b));
   const everywhere = [];
   for (const menu of ['record', 'tape', 'digital']) {
     await page.evaluate(m => localStorage.setItem('tourbook-prefs', JSON.stringify({ menu: m })), menu); await page.reload(); await page.waitForSelector('#deck .dk-next'); await sleep(200);
-    for (const id of ['acts', 'people', 'songs', 'sessions', 'backline', 'venues', 'money', 'tools', 'insurance', 'settings', 'bookings']) { await go(page, id); const x = await box(); everywhere.push(x.inMenu && x.above && x.shown ? '' : `${menu}:${id}`); }
+    for (const id of ['acts', 'people', 'songs', 'sessions', 'backline', 'venues', 'money', 'tools', 'insurance', 'settings', 'bookings']) { await go(page, id); const x = await bar(); everywhere.push(x.inTop && x.shown ? '' : `${menu}:${id}`); }
   }
   await page.evaluate(() => localStorage.removeItem('tourbook-prefs')); await page.reload(); await page.waitForSelector('#deck .dk-next'); await sleep(200);
-  ok('the box is on every page, above the record player, the tape deck and the digital player alike', everywhere.every(x => !x), everywhere.filter(Boolean).join(', '));
-  // The top bar without the button: TOURBOOK is never cut short, "booking deck" shows whole or not at all (it goes under
-  // 680 px), and no button is squeezed but where four cannot fit at their size.
+  ok('🔍 is on every page, over the record player, the tape deck and the digital player alike', everywhere.every(x => !x), everywhere.filter(Boolean).join(', '));
+  // The top bar: TOURBOOK is never cut short, "booking deck" shows whole or not at all (it goes under 680 px), and 🔍 and
+  // ☰ keep their size.
   const bars = [];
-  for (const text of ['normal', 'xlarge']) for (const targets of ['normal', 'large']) for (const install of [false, true]) for (const w of [320, 340, 360, 390, 412, 430, 469, 471, 520, 560, 600, 640, 720]) {
+  for (const text of ['normal', 'xlarge']) for (const targets of ['normal', 'large']) for (const w of [320, 340, 360, 390, 412, 430, 469, 471, 520, 560, 600, 640, 720]) {
     await page.setViewportSize({ width: w, height: 900 });
-    bars.push(await page.evaluate(([text, targets, install, w]) => {
-      Object.assign(document.documentElement.dataset, { text, targets }); document.getElementById('installBtn').hidden = !install;
+    bars.push(await page.evaluate(([text, targets, w]) => {
+      Object.assign(document.documentElement.dataset, { text, targets });
       const br = document.querySelector('.top .brand'), r = br.getBoundingClientRect(), small = br.querySelector('small'), t = [...br.childNodes].find(n => n.nodeType === 3 && n.data.trim()), rg = document.createRange(); rg.selectNodeContents(t);
       const wr = rg.getBoundingClientRect(), btns = [...document.querySelectorAll('.top-actions > button')].filter(x => !x.hidden).map(x => x.getBoundingClientRect()), hit = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hit'));
       const smallShown = getComputedStyle(small).display !== 'none', sr = small.getBoundingClientRect();
       const whole = wr.right <= r.right + 0.5 && br.scrollWidth <= br.clientWidth + 0.5 && wr.right <= btns[0].left + 0.5;
       const smallOk = !smallShown || (sr.right <= r.right + 0.5 && sr.right <= btns[0].left + 0.5);
-      const fits = btns.every(x => x.width >= Math.min(hit, 36) - 0.5 && x.right <= innerWidth + 0.5) && (w < 380 || btns.every(x => x.width >= hit - 0.5));
-      return { at: `${text}/${targets}/${install ? 'Install' : '-'}@${w}`, ok: whole && smallOk && fits && document.documentElement.scrollWidth <= innerWidth, small: smallShown };
-    }, [text, targets, install, w]));
+      const fits = btns.every(x => x.width >= hit - 0.5 && x.height >= hit - 0.5 && x.right <= innerWidth + 0.5);
+      return { at: `${text}/${targets}@${w}`, ok: whole && smallOk && fits && document.documentElement.scrollWidth <= innerWidth, small: smallShown };
+    }, [text, targets, w]));
   }
   await page.setViewportSize({ width: 420, height: 900 });
-  await page.evaluate(() => { Object.assign(document.documentElement.dataset, { text: 'normal', targets: 'normal' }); document.getElementById('installBtn').hidden = true; });
-  ok('the top bar from 320 to 720 px, every text and button size, Install hidden or showing: TOURBOOK whole, “booking deck” whole or hidden, the buttons at their size (narrower only under 380 px)', bars.every(x => x.ok), bars.filter(x => !x.ok).map(x => x.at).join(' '));
-  ok('…“booking deck” is hidden on a phone and up to 679 px (beside the longer TOURBOOK it would squeeze the buttons there), and back from 680 px', bars.filter(x => /@(320|412|430|469|471|520|600|640)$/.test(x.at)).every(x => !x.small) && bars.filter(x => /@720$/.test(x.at)).every(x => x.small));
-  // It tucks away with the section menu when the page scrolls down, and comes back with it.
+  await page.evaluate(() => { Object.assign(document.documentElement.dataset, { text: 'normal', targets: 'normal' }); });
+  ok('the top bar from 320 to 720 px, every text and button size: TOURBOOK whole, “booking deck” whole or hidden, 🔍 and ☰ at their full size', bars.every(x => x.ok), bars.filter(x => !x.ok).map(x => x.at).join(' '));
+  ok('…“booking deck” is hidden on a phone and up to 679 px, and back from 680 px', bars.filter(x => /@(320|412|430|469|471|520|600|640)$/.test(x.at)).every(x => !x.small) && bars.filter(x => /@720$/.test(x.at)).every(x => x.small));
+  // Once the top bar has scrolled away, the section menu carries a small 🔍 of its own.
   await page.setViewportSize({ width: 420, height: 500 });
   await go(page, 'bookings');
   const tall = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  ok('at the top, the section menu has no 🔍 of its own (the top bar’s is in sight)', await page.locator('#navSearch').isHidden());
   await page.mouse.move(210, 450); await page.evaluate(() => window.scrollTo(0, 420)); await sleep(500);
-  const tucked = await page.evaluate(() => ({ menu: document.getElementById('deck').classList.contains('tucked'), gone: document.getElementById('srch-box').getBoundingClientRect().bottom <= 0 }));
-  ok('scrolling down tucks the box away with the section menu', tall > 500 && tucked.menu && tucked.gone, JSON.stringify({ tall, ...tucked }));
   await page.evaluate(() => window.scrollTo(0, 320)); await sleep(500);
-  const back = await page.evaluate(() => ({ menu: !document.getElementById('deck').classList.contains('tucked'), seen: document.getElementById('srch-box').getBoundingClientRect().top >= 0 }));
-  ok('…and scrolling up brings both back', back.menu && back.seen, JSON.stringify(back));
+  const nav = await page.evaluate(() => { const n = document.getElementById('navSearch'), r = n.getBoundingClientRect(), d = document.querySelector('#deck .deck').getBoundingClientRect(); return { shown: !n.hidden && r.height > 0 && r.top >= 0, top: document.querySelector('header.top').getBoundingClientRect().bottom <= 0, clear: r.right <= d.left + 0.5, name: n.getAttribute('aria-label') }; });
+  ok('scrolled down and back up a little: the menu carries a small 🔍, clear of the deck, named Search', tall > 500 && nav.shown && nav.top && nav.clear && nav.name === 'Search', JSON.stringify({ tall, ...nav }));
+  await page.click('#navSearch'); await page.waitForSelector('#srch-q'); await sleep(200);
+  ok('…and it opens the search with the focus in its box', (await focused(page)) === '#srch-q');
+  await closeSearch(page);
+  ok('…which gives the focus back to it on Escape', (await focused(page)) === '#navSearch');
   await page.evaluate(() => window.scrollTo(0, 420)); await sleep(500);
   await page.evaluate(() => document.activeElement && document.activeElement.blur());
-  await page.keyboard.press('/'); await sleep(500);
-  const slash = await page.evaluate(() => { const q = document.getElementById('srch-box'), r = q.getBoundingClientRect(); return { focus: document.activeElement === q, menu: !document.getElementById('deck').classList.contains('tucked'), inView: r.top >= 0 && r.bottom <= innerHeight }; });
-  ok('“/” with the menu tucked away brings it back, with the focus in the box', slash.focus && slash.menu && slash.inView, JSON.stringify(slash));
+  await page.keyboard.press('/'); await sleep(400);
+  ok('“/” with the top bar scrolled away opens the search all the same', (await focused(page)) === '#srch-q' && !!(await page.$(SHEET)));
+  await closeSearch(page);
   await page.evaluate(() => { document.activeElement.blur(); window.scrollTo(0, 0); }); await page.setViewportSize({ width: 420, height: 900 }); await sleep(300);
+  ok('back at the top, the small 🔍 goes again', await page.locator('#navSearch').isHidden());
 
   /* ------------------------------ opening and closing ------------------------------ */
   await go(page, 'venues');
   const keysBefore = await page.evaluate(() => Object.keys(localStorage).sort());
-  await page.click('#srch-box'); await sleep(200);
-  let s = await page.evaluate(() => { const q = document.getElementById('srch-box'), help = document.getElementById('srch-box-help'), r = help.getBoundingClientRect(); return { focus: document.activeElement === q, help: help.textContent, shown: getComputedStyle(help).display !== 'none' && r.height > 0, under: r.top >= q.getBoundingClientRect().bottom, described: q.getAttribute('aria-describedby'), sheets: document.querySelectorAll('.sheet').length }; });
-  ok('a tap on the empty box puts the focus in it and shows a line of help under it, dates included; nothing opens yet', s.focus && s.shown && s.under && s.described === 'srch-box-help' && s.sheets === 0
+  await page.click('#searchBtn'); await page.waitForSelector('#srch-q'); await sleep(200);
+  let s = await page.evaluate(SHEET => { const el = document.querySelector(SHEET), q = document.getElementById('srch-q'), label = document.querySelector('label[for="srch-q"]'), help = document.getElementById('srch-help');
+    return { sheet: !!el, dialog: el && el.getAttribute('role'), focus: document.activeElement === q, value: q.value, label: label ? label.textContent : '', help: help ? help.textContent : '', page: window.logiPage(), inert: document.getElementById('app').inert, sheets: document.querySelectorAll('.sheet').length }; }, SHEET);
+  ok('🔍 opens the search over the page with the focus in its empty box, labelled, and a line of help, dates included', s.sheet && s.dialog === 'dialog' && s.focus && s.value === '' && s.sheets === 1 && s.label === 'Search bookings, acts, venues and more'
     && s.help === 'Find bookings, acts, venues, people, songs, setlists, gear, take logs and invoices by any word in them, or by a date: “20 nov”, “friday”, “nov”, “2025” or “this week”.', JSON.stringify(s));
-  await page.keyboard.type('c'); await page.waitForSelector('#srch-q'); await sleep(150);
-  s = await page.evaluate(SHEET => { const el = document.querySelector(SHEET), q = document.getElementById('srch-q'), label = document.querySelector('label[for="srch-q"]');
-    return { sheet: !!el, dialog: el && el.getAttribute('role'), focus: document.activeElement === q, value: q.value, caret: [q.selectionStart, q.selectionEnd], label: label ? label.textContent : '', top: document.getElementById('srch-box').value,
-      page: window.logiPage(), under: document.querySelector('#page [data-page]').dataset.page, inert: document.getElementById('app').inert, sheets: document.querySelectorAll('.sheet').length }; }, SHEET);
-  ok('typing opens the results over the page: their own box has the letter typed, the caret after it and the focus', s.sheet && s.dialog === 'dialog' && s.focus && s.value === 'c' && same(s.caret, [1, 1]) && s.sheets === 1, JSON.stringify(s));
-  ok('…the results box is labelled, and the page under it does not change', s.label === 'Search bookings, acts, venues and more' && s.page === 'venues' && s.under === 'venues' && s.inert === true, JSON.stringify(s));
-  await page.keyboard.type('helsea', { delay: 10 }); await sleep(200);
-  ok('…the typing goes on there, and the box at the top of the page follows', (await page.inputValue('#srch-q')) === 'chelsea' && (await page.inputValue('#srch-box')) === 'chelsea');
+  ok('…the page under it does not change and cannot be reached', s.page === 'venues' && s.inert === true, JSON.stringify(s));
+  await page.keyboard.type('chelsea', { delay: 10 }); await sleep(200);
+  ok('typing there finds as it goes', (await page.inputValue('#srch-q')) === 'chelsea' && (await page.locator(`${SHEET} .srch-list`).count()) > 0);
   await closeSearch(page);
-  ok('Escape closes the results, the box keeps the words, and the focus goes back into it', !(await page.$(SHEET)) && (await focused(page)) === '#srch-box' && (await page.inputValue('#srch-box')) === 'chelsea' && (await page.evaluate(() => window.logiPage())) === 'venues');
-  await page.keyboard.press('Escape'); await sleep(100);
-  ok('…and Escape in the box keeps them too', (await page.inputValue('#srch-box')) === 'chelsea' && !(await page.$(SHEET)));
+  ok('Escape closes it and the focus goes back to 🔍', !(await page.$(SHEET)) && (await focused(page)) === '#searchBtn' && (await page.evaluate(() => window.logiPage())) === 'venues');
   await reopen(page);
-  s = await page.evaluate(() => { const q = document.getElementById('srch-q'); return { value: q.value, focus: document.activeElement === q, caret: [q.selectionStart, q.selectionEnd], tab: (document.querySelector('.srch-tab[aria-selected="true"]') || {}).id }; });
-  ok('a tap on the box with words in it brings their results back on All, with the caret where the tap put it', s.value === 'chelsea' && s.focus && same(s.caret, [7, 7]) && s.tab === 'srch-tab-all', JSON.stringify(s));
+  s = await page.evaluate(() => { const q = document.getElementById('srch-q'); return { value: q.value, focus: document.activeElement === q, selected: q.selectionStart === 0 && q.selectionEnd === q.value.length, tab: (document.querySelector('.srch-tab[aria-selected="true"]') || {}).id }; });
+  ok('🔍 again brings the words back, selected (typing starts a new search), on All', s.value === 'chelsea' && s.focus && s.selected && s.tab === 'srch-tab-all', JSON.stringify(s));
   await page.click(`${SHEET} .sheet-head button[aria-label="Close"]`); await sleep(200);
-  ok('the ✕ closes them and the focus goes back into the box', !(await page.$(SHEET)) && (await focused(page)) === '#srch-box');
-  // "/" jumps into the box, but not while typing in a field, and not over another sheet or a tour.
+  ok('the ✕ closes it and the focus goes back to 🔍', !(await page.$(SHEET)) && (await focused(page)) === '#searchBtn');
+  // "/" and Ctrl+K open it, but not while typing in a field, and not over another sheet, the menu or a tour.
   await page.evaluate(() => document.activeElement.blur());
   await page.keyboard.press('/'); await sleep(250);
-  s = await page.evaluate(() => { const q = document.getElementById('srch-box'); return { focus: document.activeElement === q, value: q.value, selected: q.selectionStart === 0 && q.selectionEnd === q.value.length, sheets: document.querySelectorAll('.sheet').length }; });
-  ok('“/” jumps into the box with its words selected, types nothing and opens nothing', s.focus && s.value === 'chelsea' && s.selected && s.sheets === 0, JSON.stringify(s));
+  s = await page.evaluate(() => { const q = document.getElementById('srch-q'); return { focus: !!q && document.activeElement === q, value: q && q.value, selected: !!q && q.selectionStart === 0 && q.selectionEnd === q.value.length, sheets: document.querySelectorAll('.sheet').length }; });
+  ok('“/” opens it with the last words selected, and types nothing', s.focus && s.value === 'chelsea' && s.selected && s.sheets === 1, JSON.stringify(s));
   await page.keyboard.press('/'); await sleep(250);
-  ok('“/” typed in the box is a character: it starts a new search', (await page.inputValue('#srch-q').catch(() => '')) === '/' && (await page.$$('.sheet')).length === 1 && !!(await page.$('.srch-help')));
-  await type(page, '');
+  ok('“/” typed in its box is a character: it starts a new search', (await page.inputValue('#srch-q').catch(() => '')) === '/' && (await page.$$('.sheet')).length === 1 && !!(await page.$('.srch-help')));
+  await page.fill('#srch-q', ''); await closeSearch(page);
+  await page.evaluate(() => document.activeElement.blur());
+  await page.keyboard.press('Control+k'); await sleep(250);
+  ok('Ctrl+K opens it too', (await focused(page)) === '#srch-q' && !!(await page.$(SHEET)));
   await closeSearch(page);
-  ok('after it, Escape puts the focus back in the box, empty', (await focused(page)) === '#srch-box' && (await page.inputValue('#srch-box')) === '');
   await page.evaluate(() => { const i = document.createElement('input'); i.id = 't-field'; i.setAttribute('aria-label', 'A field'); document.querySelector('#page .page-card').prepend(i); i.focus(); });
   await page.keyboard.press('/'); await sleep(200);
   ok('“/” while typing in a field goes into the field', (await focused(page)) === '#t-field' && (await page.inputValue('#t-field')) === '/');
   await page.evaluate(() => document.getElementById('t-field').remove());
-  await page.click('#displayBtn'); await page.waitForSelector('.sheet[aria-label="Display & accessibility"]'); await sleep(150);
+  await menuRow(page, 'displayBtn'); await page.waitForSelector('.sheet[aria-label="Display & accessibility"]'); await sleep(150);
   await page.evaluate(() => document.activeElement.blur());
   await page.keyboard.press('/'); await sleep(200);
-  ok('“/” does nothing while another sheet is up', (await focused(page)) !== '#srch-box' && (await page.$$('.sheet')).length === 1);
+  ok('“/” does nothing while another sheet is up', !(await page.$('#srch-q')) && (await page.$$('.sheet')).length === 1);
   await page.keyboard.press('Escape'); await sleep(200);
-  await page.click('#helpBtn'); await page.waitForSelector('.tour-card'); await sleep(300);
+  await page.click('#menuBtn'); await page.waitForSelector('#menuBack:not([hidden])'); await sleep(150);
+  await page.keyboard.press('/'); await page.keyboard.press('Control+k'); await sleep(200);
+  ok('“/” and Ctrl+K do nothing while the ☰ menu is up', !(await page.$('#srch-q')) && await page.locator('#menuBack').isVisible());
+  await page.keyboard.press('Escape'); await sleep(200);
+  await menuRow(page, 'helpBtn'); await page.waitForSelector('.tour-card'); await sleep(300);
   await page.keyboard.press('/'); await sleep(200);
-  ok('“/” does nothing while a walkthrough is up', (await focused(page)) !== '#srch-box' && !!(await page.$('.tour-card')));
+  ok('“/” does nothing while a walkthrough is up', !(await page.$('#srch-q')) && !!(await page.$('.tour-card')));
   await page.keyboard.press('Escape'); await sleep(250);
 
   /* ------------------------------ what the bookings are found by ------------------------------ */
@@ -444,21 +450,21 @@ const dayWords = (page, iso) => page.evaluate(iso => { const [y, m, d] = iso.spl
   ok('…and pressed again widens it', (await foundLine(page)) === '9 shows at 4 places' && (await page.evaluate(() => document.activeElement.textContent.includes('The Crown'))));
   const stays = await page.evaluate(() => { const b = document.querySelector('.srch-sheet .sheet-body'); b.scrollTop = 300; const top = document.querySelector('.srch-top').getBoundingClientRect(), body = b.getBoundingClientRect(), at = document.elementFromPoint(top.left + 40, top.top + 20); const res = { stuck: Math.abs(top.top - body.top) < 1, box: !!at && !!at.closest('.srch-top') }; b.scrollTop = 0; return res; });
   ok('the box stays in sight while the list scrolls under it', stays.stuck && stays.box, JSON.stringify(stays));
-  // From the box at the top of the page, ↓ opens the results and goes to the first of them.
-  await closeSearch(page);
-  await page.keyboard.press('ArrowDown'); await page.waitForSelector('#srch-q'); await sleep(150);
-  ok('↓ in the box at the top of the page opens the results with the focus on the first', (await focused(page)) === 'b-w4');
+  // Opened again, ↓ in its box goes to the first result.
+  await closeSearch(page); await reopen(page);
+  await page.keyboard.press('ArrowDown'); await sleep(150);
+  ok('opened again, ↓ in its box goes to the first result', (await focused(page)) === 'b-w4');
   await page.focus('#srch-q');
 
   // The sheet's own help, and the welcome tour's stop for the box.
   await page.click(`${SHEET} .sheet-help`); await page.waitForSelector('.tour-card'); await sleep(400);
   const tourTitle = await page.$eval('#tour-title', e => e.textContent), tourText = await page.$eval('.tour-card p', e => e.textContent);
-  ok('the ? in the search runs its own walkthrough, which says what the box finds, dates included', tourTitle === 'Search' && /^Find bookings, acts, venues, people, songs, setlists, gear, take logs and invoices by any word in them, or by a date: “20 nov”/.test(tourText) && /\/ jumps here from any page/.test(tourText), tourTitle + ': ' + tourText);
+  ok('the ? in the search runs its own walkthrough, which says what the box finds, dates included', tourTitle === 'Search' && /^Find bookings, acts, venues, people, songs, setlists, gear, take logs and invoices by any word in them, or by a date: “20 nov”/.test(tourText) && /\/ or Ctrl\+K opens the search from any page/.test(tourText), tourTitle + ': ' + tourText);
   const steps = [tourTitle];
   for (let i = 0; i < 8 && (await page.$('.tour-card')); i++) { await page.click('.tour-actions .btn.primary'); await sleep(450); if (await page.$('.tour-card')) steps.push(await page.$eval('#tour-title', e => e.textContent)); }
   ok('…through the tabs, what was found, the kinds, the places and the results, and leaves the search open', same(steps, ['Search', 'Tabs', 'What was found', 'Kinds', 'Places', 'The results']) && !!(await page.$(SHEET)), steps.join(' › '));
   const welcome = await page.evaluate(() => import('./js/tour.js').then(m => { const st = m.welcomeSteps(), i = st.findIndex(s => s.title === 'Search'); return { i, deck: st.findIndex(s => s.title === 'Your sections are tracks'), target: st[i] && st[i].target, text: st[i] && st[i].text }; }));
-  ok('the welcome tour stops at the box, just after the section menu, and says what it finds, dates included', welcome.i === welcome.deck + 1 && same(welcome.target, ['#srch-bar']) && /finds bookings, acts, venues, people, songs, setlists, gear, take logs and invoices by any word or by a date/.test(welcome.text) && /“20 nov”, “friday”, “nov”, “2025” or “this week”/.test(welcome.text), JSON.stringify(welcome));
+  ok('the welcome tour stops at 🔍, just after the section menu, and says what it finds, dates included', welcome.i === welcome.deck + 1 && same(welcome.target, ['#searchBtn']) && /finds bookings, acts, venues, people, songs, setlists, gear, take logs and invoices by any word or by a date/.test(welcome.text) && /“20 nov”, “friday”, “nov”, “2025” or “this week”/.test(welcome.text), JSON.stringify(welcome));
 
   /* ------------------------------ a tap opens it where it lives ------------------------------ */
   await chip(page, '.srch-places', 'The Church').click(); await sleep(150);
@@ -467,9 +473,9 @@ const dayWords = (page, iso) => page.evaluate(iso => { const [y, m, d] = iso.spl
   await reopen(page);
   ok('the place picked comes back with the search too', (await page.inputValue('#srch-q')) === 'chelsea' && (await foundLine(page)) === '4 shows at The Church' && (await chips(page, '.srch-places'))[1][2] === 'true');
   await page.click('.srch-list .bk-card[data-id="b-w1"]'); await sleep(600);
-  s = await page.evaluate(() => { const head = document.querySelector('.bk-page [data-view-head]'); return { sheet: !!document.querySelector('.sheet'), page: window.logiPage(), booking: !!document.querySelector('.bk-page'), title: (head || { textContent: '' }).textContent, focusHead: document.activeElement === head, inert: document.getElementById('app').inert, box: document.getElementById('srch-box').value }; });
-  ok('a tap on a booking’s card closes the search and opens that booking’s own page, the box keeping the words', !s.sheet && s.page === 'bookings' && s.booking && /Chelsea Wolfe @ The Church/.test(s.title) && !s.inert && s.box === 'chelsea', JSON.stringify(s));
-  ok('…with the focus on the booking’s page, not in the box', s.focusHead, JSON.stringify(s));
+  s = await page.evaluate(() => { const head = document.querySelector('.bk-page [data-view-head]'); return { sheet: !!document.querySelector('.sheet'), page: window.logiPage(), booking: !!document.querySelector('.bk-page'), title: (head || { textContent: '' }).textContent, focusHead: document.activeElement === head, inert: document.getElementById('app').inert }; });
+  ok('a tap on a booking’s card closes the search and opens that booking’s own page', !s.sheet && s.page === 'bookings' && s.booking && /Chelsea Wolfe @ The Church/.test(s.title) && !s.inert, JSON.stringify(s));
+  ok('…with the focus on the booking’s page, not on 🔍', s.focusHead, JSON.stringify(s));
   await reopen(page);
   ok('going back is one tap: the search opens with what was typed, its tab, its place and its results', (await page.inputValue('#srch-q')) === 'chelsea' && same(await rows(page), ['b-w4', 'TODAY', 'b-w1', 'b-w2', 'sw3']));
   await page.focus('.srch-list .card[data-seen="sw3"]');
@@ -550,12 +556,12 @@ const dayWords = (page, iso) => page.evaluate(iso => { const [y, m, d] = iso.spl
   };
   for (const [id, [ph, label, help, line, kindWord, gigsTab, actsTab, withMoney]] of Object.entries(WORDS)) {
     await setRole(page, id);
-    const top = await page.evaluate(() => ({ ph: document.getElementById('srch-box').placeholder, label: document.querySelector('label[for="srch-box"]').textContent, help: document.getElementById('srch-box-help').textContent }));
     await type(page, 'chelsea');
+    const top = await page.evaluate(() => ({ ph: document.getElementById('srch-q').placeholder, label: document.querySelector('label[for="srch-q"]').textContent, help: document.getElementById('srch-help-line').textContent }));
     const names = await page.$$eval('.srch-tab', els => els.map(e => e.dataset.tab + ':' + e.querySelector('.srch-tab-name').textContent));
     await pickTab(page, 'gigs');
     const got = { ...top, names, line: await foundLine(page), kind: (await chips(page, '.srch-kinds'))[0], rows: await rows(page) };
-    ok(`${id}: the box and the results speak in the role’s words (${ph}; ${gigsTab}, ${actsTab}; ${line})`, got.ph === ph && got.label === label && got.help.startsWith(help) && got.line === line && same(got.kind, [kindWord, 9, 'true']) && got.rows.length === 10
+    ok(`${id}: the search's box and the results speak in the role’s words (${ph}; ${gigsTab}, ${actsTab}; ${line})`, got.ph === ph && got.label === label && got.help.startsWith(help) && got.line === line && same(got.kind, [kindWord, 9, 'true']) && got.rows.length === 10
       && got.names.includes('gigs:' + gigsTab) && got.names.includes('bands:' + actsTab) && got.names.includes('money:Money') === withMoney, JSON.stringify(got).slice(0, 500));
     if (!withMoney) {
       const text = [];
@@ -666,10 +672,10 @@ const dayWords = (page, iso) => page.evaluate(iso => { const [y, m, d] = iso.spl
     const qUp = !!(await page.$(Q));
     await page.keyboard.press('/'); await sleep(200);
     const keptFocus = await page.evaluate(Q => !!document.querySelector(Q) && document.querySelector(Q).contains(document.activeElement), Q);
-    const at = await page.evaluate(() => { const r = document.getElementById('srch-box').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    const at = await page.evaluate(() => { const r = document.getElementById('searchBtn').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
     await page.mouse.click(at.x, at.y); await page.keyboard.type('x'); await sleep(250);
-    let s = await page.evaluate(Q => ({ q: !!document.querySelector(Q), search: !!document.getElementById('srch-q'), box: document.getElementById('srch-box').value, sheets: document.querySelectorAll('.sheet').length, inert: document.getElementById('app').inert }), Q);
-    ok('“Did you see them?” wins: while it is up, “/” does nothing (the question keeps the focus) and the box cannot be reached (it is behind it)', qUp && keptFocus && s.q && !s.search && s.box === '' && s.sheets === 1 && s.inert, JSON.stringify({ qUp, keptFocus, ...s }));
+    let s = await page.evaluate(Q => ({ q: !!document.querySelector(Q), search: !!document.getElementById('srch-q'), sheets: document.querySelectorAll('.sheet').length, inert: document.getElementById('app').inert }), Q);
+    ok('“Did you see them?” wins: while it is up, “/” does nothing (the question keeps the focus) and 🔍 cannot be reached (it is behind it)', qUp && keptFocus && s.q && !s.search && s.sheets === 1 && s.inert, JSON.stringify({ qUp, keptFocus, ...s }));
     await page.click('#ac-ask-close'); await sleep(300);
     await type(page, 'chelsea');
     ok('…and once it is closed the search opens as usual', !!(await page.$(SHEET)) && !(await page.$(Q)));
@@ -686,7 +692,7 @@ const dayWords = (page, iso) => page.evaluate(iso => { const [y, m, d] = iso.spl
       const up = { sheet: !!(await page.$(SHEET)), cards: (await page.$$('.srch-list .card')).length };
       await closeSearch(page);
       const now = await under();
-      overViews.push({ v, ok: was.mode === v && up.sheet && up.cards > 0 && same(now, was) && (await focused(page)) === '#srch-box', was, now, up });
+      overViews.push({ v, ok: was.mode === v && up.sheet && up.cards > 0 && same(now, was) && (await focused(page)) === '#searchBtn', was, now, up });
     }
     ok('the search opens over each of the calendar’s five views and leaves it as it was', overViews.every(x => x.ok), JSON.stringify(overViews.filter(x => !x.ok)));
     await page.click('#bk-view-month'); await sleep(200);
@@ -695,8 +701,8 @@ const dayWords = (page, iso) => page.evaluate(iso => { const [y, m, d] = iso.spl
     await reopen(page); await type(page, 'church');
     const overShow = { sheet: !!(await page.$(SHEET)), cards: (await page.$$('.srch-list .card')).length };
     await closeSearch(page);
-    ok('…and over a show’s own page', showWas.show && overShow.sheet && overShow.cards > 0 && same(await under(), showWas) && (await focused(page)) === '#srch-box', JSON.stringify([showWas, overShow, await under()]));
-    // The track list (☰) is a sheet: "/" waits for it, with each of the three menus.
+    ok('…and over a show’s own page', showWas.show && overShow.sheet && overShow.cards > 0 && same(await under(), showWas) && (await focused(page)) === '#searchBtn', JSON.stringify([showWas, overShow, await under()]));
+    // The track list is a sheet: "/" waits for it, with each of the three menus.
     const menus = [];
     for (const menu of ['record', 'tape', 'digital']) {
       await page.evaluate(m => { const p = JSON.parse(localStorage.getItem('tourbook-prefs') || '{}'); p.menu = m; localStorage.setItem('tourbook-prefs', JSON.stringify(p)); }, menu);
@@ -707,7 +713,7 @@ const dayWords = (page, iso) => page.evaluate(iso => { const [y, m, d] = iso.spl
       const listUp = (await page.$$('.sheet')).length === 1;
       await page.evaluate(() => document.activeElement && document.activeElement.blur());
       await page.keyboard.press('/'); await sleep(200);
-      const blocked = (await focused(page)) !== '#srch-box';
+      const blocked = !(await page.$('#srch-q'));
       await page.keyboard.press('Escape'); await sleep(250);
       await type(page, 'owls'); await gigs(page);
       const found = (await page.$$('.srch-list .card')).length;
@@ -871,24 +877,19 @@ const dayWords = (page, iso) => page.evaluate(iso => { const [y, m, d] = iso.spl
     for (const menu of ['record', 'tape', 'digital']) {
       await n.page.evaluate(p => localStorage.setItem('tourbook-prefs', p), prefs(menu));
       await n.page.reload(); await n.page.waitForSelector('#deck .dk-next'); await sleep(250);
-      await n.page.evaluate(() => { document.getElementById('installBtn').hidden = false; });
       const fit = await n.page.evaluate(() => { const brand = document.querySelector('.top .brand'), br = brand.getBoundingClientRect(), word = document.createRange(); word.selectNodeContents([...brand.childNodes].find(x => x.nodeType === 3 && x.data.trim())); const wr = word.getBoundingClientRect();
         const btns = [...document.querySelectorAll('.top-actions > button')].filter(e => !e.hidden).map(e => { const r = e.getBoundingClientRect(); return { id: e.id, l: r.left, r: r.right, w: Math.round(r.width), h: Math.round(r.height), t: r.top, b: r.bottom }; });
-        const deck = document.querySelector('.deck').getBoundingClientRect(), q = document.getElementById('srch-box'), qr = q.getBoundingClientRect(), placeholderFits = window.__phFits(q);
         return { html: document.documentElement.dataset, page: document.documentElement.scrollWidth, small: getComputedStyle(brand.querySelector('small')).display, whole: brand.scrollWidth <= brand.clientWidth + 0.5 && wr.right <= br.right + 0.5 && br.left >= 0 && wr.right <= btns[0].l + 0.5,
-          btns, inRow: btns.every((x, i) => x.l >= (i ? btns[i - 1].r : br.right) - 0.5 && x.r <= innerWidth + 0.5 && Math.abs(x.t - btns[0].t) < 1), box: { l: qr.left, r: qr.right, h: qr.height, under: qr.top >= btns[0].b - 0.5, above: qr.bottom <= deck.top + 0.5, placeholderFits } }; });
-      ok(`320 px, ${scheme}, ${menu}: extra-large text and large buttons are on, Install is showing: TOURBOOK whole, the small words hidden, no page wider than the screen`, fit.html.text === 'xlarge' && fit.html.targets === 'large' && fit.html.scheme === scheme && fit.html.menu === menu && fit.btns.length === 4 && fit.whole && fit.small === 'none' && fit.page <= 320, JSON.stringify({ whole: fit.whole, small: fit.small, page: fit.page }));
-      ok(`320 px, ${scheme}, ${menu}: the four buttons fit in one row beside TOURBOOK, each at least 36 px wide and 44 px tall`, fit.inRow && fit.btns.every(x => x.w >= 36 && x.h >= 44), JSON.stringify(fit.btns));
-      ok(`320 px, ${scheme}, ${menu}: the box fits between the top bar and the menu, full height, with its placeholder whole`, fit.box.l >= 0 && fit.box.r <= 320 && fit.box.h >= 54 && fit.box.under && fit.box.above && fit.box.placeholderFits, JSON.stringify(fit.box));
+          btns, inRow: btns.every((x, i) => x.l >= (i ? btns[i - 1].r : br.right) - 0.5 && x.r <= innerWidth + 0.5 && Math.abs(x.t - btns[0].t) < 1) }; });
+      ok(`320 px, ${scheme}, ${menu}: extra-large text and large buttons are on: TOURBOOK whole, the small words hidden, no page wider than the screen`, fit.html.text === 'xlarge' && fit.html.targets === 'large' && fit.html.scheme === scheme && fit.html.menu === menu && same(fit.btns.map(x => x.id), ['searchBtn', 'menuBtn']) && fit.whole && fit.small === 'none' && fit.page <= 320, JSON.stringify({ whole: fit.whole, small: fit.small, page: fit.page, btns: fit.btns.map(x => x.id) }));
+      ok(`320 px, ${scheme}, ${menu}: 🔍 and ☰ fit in one row beside TOURBOOK, each at full size (54 px)`, fit.inRow && fit.btns.every(x => x.w >= 54 && x.h >= 54), JSON.stringify(fit.btns));
     }
-    await n.page.focus('#srch-box'); await sleep(150);
-    const pop = await n.page.evaluate(() => { const p = document.getElementById('srch-box-help'), r = p.getBoundingClientRect(); return { inside: r.left >= 0 && r.right <= 320, shown: r.height > 0, cut: p.scrollWidth > p.clientWidth + 1 }; });
-    ok(`320 px, ${scheme}: the line of help under the box fits`, pop.inside && pop.shown && !pop.cut, JSON.stringify(pop));
-    // Each role's placeholder is written into the box for a moment, to see it fits: as many kinds as there is room for.
-    const phFits = await n.page.evaluate(() => import('./js/roles.js').then(r => { const q = document.getElementById('srch-box'), out = [];
+    await n.page.click('#searchBtn'); await n.page.waitForSelector('#srch-q'); await sleep(200);
+    // Each role's placeholder in the search's box, to see it fits: as many kinds as there is room for.
+    const phFits = await n.page.evaluate(() => import('./js/roles.js').then(r => { const q = document.getElementById('srch-q'), out = [];
       for (const id of ['producer', 'manager', 'band', 'solo', 'scout', 'audiophile', 'all']) { r.setRole(id); out.push([id, q.placeholder, window.__phFits(q) && /^Search \w+.*…$/.test(q.placeholder)]); }
       localStorage.removeItem('tourbook-role'); return out; }));
-    ok(`320 px, ${scheme}: the box’s placeholder fits in it, in every role’s words (as many kinds as there is room for)`, phFits.every(x => x[2]), JSON.stringify(phFits));
+    ok(`320 px, ${scheme}: the search box’s placeholder fits in it, in every role’s words (as many kinds as there is room for)`, phFits.every(x => x[2]), JSON.stringify(phFits));
     await n.page.keyboard.type('c'); await n.page.waitForSelector('#srch-q'); await sleep(200);
     const tall = () => n.page.evaluate(() => { const sh = document.querySelector('.srch-sheet'), r = sh.getBoundingClientRect(), body = sh.querySelector('.sheet-body'), q = document.getElementById('srch-q').getBoundingClientRect();
       const inside = e => { const x = e.getBoundingClientRect(); return x.width === 0 || (x.left >= r.left - 0.5 && x.right <= r.right + 0.5); };
@@ -1028,21 +1029,16 @@ const dayWords = (page, iso) => page.evaluate(iso => { const [y, m, d] = iso.spl
     const s0 = await sight();
     await v.page.focus('#srch-q'); await v.page.keyboard.press('End'); await v.page.keyboard.type(' '); await sleep(250);
     const s1 = await sight();
-    await closeSearch(v.page); await v.page.click('#srch-box'); await v.page.waitForSelector('#srch-q'); await sleep(200);
+    await closeSearch(v.page); await v.page.click('#searchBtn'); await v.page.waitForSelector('#srch-q'); await sleep(200);
     const s2 = await sight();
     await store(v.page, st => st.update(d => { d.acts.find(a => a.id === 'a-zz').genre = 'Ambient'; })); await sleep(400);
     const s3 = await sight();
     ok('the tab picked far along the row stays in sight as the person types on, when the results come back and when the data changes', s0.tab === 'money' && [s0, s1, s2, s3].every(x => x.tab === 'money' && x.seen), JSON.stringify([s0, s1, s2, s3]));
-    // Results emptied and closed by a touch: the box has the focus back with no keyboard, and no line of help over the
-    // menu; a tap on it brings both.
+    // Closed by a touch on ✕: the focus goes back to 🔍.
     await v.page.fill('#srch-q', ''); await sleep(150);
     await v.page.evaluate(() => { const x = document.querySelector('.srch-sheet .sheet-head button[aria-label="Close"]'); x.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', isPrimary: true })); x.click(); });
     await sleep(250);
-    const helpShown = () => v.page.evaluate(() => { const b = document.getElementById('srch-box'); return { focus: document.activeElement === b, keys: b.getAttribute('inputmode'), help: getComputedStyle(document.getElementById('srch-box-help')).display !== 'none' }; });
-    const t1 = await helpShown();
-    await v.page.click('#srch-box'); await sleep(150);
-    const t2 = await helpShown();
-    ok('closed by a touch with nothing typed: the box has the focus back, no keyboard and no line of help over the menu; a tap on it brings the help', t1.focus && t1.keys === 'none' && !t1.help && t2.focus && t2.keys === null && t2.help, JSON.stringify([t1, t2]));
+    ok('closed by a touch on ✕: the search is gone and the focus is back on 🔍', !(await v.page.$('#srch-q')) && (await focused(v.page)) === '#searchBtn');
     ok('no errors in the console (names with dates, house rules, the tab in sight)', v.errors.length === 0, v.errors.slice(0, 5).join(' | '));
     await v.browser.close();
   }

@@ -5,7 +5,7 @@
 // nothing about house rules leaves in a day sheet or a calendar file, every role, 320px with extra-large text in light
 // and dark, every theme's contrast, the walkthroughs, and the keyboard alone (nothing in focus under the form's Save bar,
 // where the focus is after Save and after the sheet closes). The model's own sums are checked in 07-groundwork.
-const { open, ok, sleep, go, toMonth } = require('../helpers.cjs');
+const { open, ok, sleep, go, toMonth, menuRow } = require('../helpers.cjs');
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const flat = s => String(s).replace(/\s*\n\s*/g, ' / ');
@@ -203,6 +203,7 @@ const all = []; // every console error of every browser below
     await put(page, 'bookings', { id: 'cw1', kind: 'show', status: 'confirmed', actId: 'cw', date: D3, venueId: churchId, doors: '19:00', setTime: '20:00', setLength: 75 });
     await toCal(page);
     ok('Chelsea Wolfe’s show at The Church carries the chip on its card', same(await chip(page, '.bk-agenda .bk-card[data-id="cw1"]'), want), JSON.stringify(await chip(page, '.bk-agenda .bk-card[data-id="cw1"]')));
+    await page.mouse.move(1, 1); await sleep(300); // the pointer off the card, so its hover border doesn't read as the edge
     const edge = await page.$eval('.bk-agenda .bk-card[data-id="cw1"]', c => ({ edge: getComputedStyle(c).borderLeftColor, tag: c.tagName, direct: !!c.querySelector('.bk-card-main > .vn-chip') }));
     ok('…the card’s left edge is still the act’s colour, and the chip is a line of the card (a span in a button)', edge.edge === 'rgb(138, 92, 255)' && edge.tag === 'BUTTON' && edge.direct, JSON.stringify(edge));
     await openB(page, 'cw1');
@@ -268,11 +269,11 @@ const all = []; // every console error of every browser below
     ok('…no chip on a show there', (await page.locator('.bk-agenda .bk-card[data-id="pl1"]').count()) === 1 && (await chips(page, '.bk-agenda .bk-card[data-id="pl1"]')) === 0);
     await openB(page, 'pl1');
     ok('…and nothing about rules on the show’s page', (await page.locator('.bk-page .vn-rules, .bk-page .vn-chip').count()) === 0);
-    await page.click('#helpBtn');
+    await menuRow(page, 'helpBtn');
     let tour = await tourTitles(page);
     ok('the booking’s walkthrough skips House rules when the venue has none', tour.length > 3 && tour.some(s => s.title === 'Times') && !tour.some(s => s.title === 'House rules'), tour.map(s => s.title).join(', '));
     await openB(page, 'cw1');
-    await page.click('#helpBtn');
+    await menuRow(page, 'helpBtn');
     tour = await tourTitles(page);
     const ti = tour.findIndex(s => s.title === 'House rules');
     ok('…and shows it, after Times, when the venue has some', ti > 0 && tour[ti - 1].title === 'Times' && /The rules apply to every show there; edit the venue to change them\./.test(tour[ti].text), tour.map(s => s.title).join(', '));

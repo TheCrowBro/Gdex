@@ -103,7 +103,7 @@ export function nudgeIfStale() {
   const first = Math.min(...own.map(b => Number(b.createdAt) || Date.now()));
   if (Date.now() - first < DAY) return false; // a first day's work: no reminder yet
   ls.set(KEY.nudge, Date.now());
-  toast(hl.level === 'old' ? `Your last backup was ${hl.days} days ago. Tap ☁ at the top to save a new one.` : 'Your bookings are only on this device. Tap ☁ at the top to save a backup.');
+  toast(hl.level === 'old' ? `Your last backup was ${hl.days} days ago. Tap ☰ Menu, then Backups, to save a new one.` : 'Your bookings are only on this device. Tap ☰ Menu, then Backups, to save a backup.');
   return true;
 }
 
@@ -470,20 +470,53 @@ async function initFile() {
   else setStatus('needs-permission');
 }
 
-// The ☁ button at the top says how Google Drive and the copy in a file are doing, the worse of the two first (it says
-// Backup when neither is on). [state, label, spoken, how bad]
+// The menu's Backups row (#cloudBtn) says on its second line (#cloudLabel) how Google Drive and the copy in a file are
+// doing, the worse of the two first (what to do when neither is on). [state, label, spoken, how bad]
 const FILE_LOOK = { saved: ['synced', 'Saved', 'the copy in a file is up to date', 1], saving: ['saving', 'Saving…', 'saving the copy in a file', 2], 'needs-permission': ['needs-permission', 'Allow', 'the copy in a file needs your OK', 3], error: ['error', 'Not saved', 'the copy in a file could not be saved', 4] };
 const DRIVE_LOOK = { synced: ['synced', 'Synced', 'Google Drive is up to date', 1], saving: ['saving', 'Saving…', 'saving to Google Drive', 2], 'needs-permission': ['needs-permission', 'Sign in', 'Google Drive needs you to sign in again', 3], error: ['error', 'Not synced', 'Google Drive is not synced', 4] };
+// The status at the top of the ☰ menu (js/menu.js), and its dot: { state, title, text, act, dot }. state colours the
+// sentence's dot (ok green, warn amber, error red, off grey); act: something needs doing, so the status is a button to
+// the Backups sheet; dot: the ☰ button carries a dot ('amber' or 'red'; '' for none) and says why in its name.
+// Amber: Google Drive or the file copy needs the person, or the last backup is old, or there has never been one in the
+// 14 days since the first booking of their own. Red: a save failed.
+export function backupStatus() {
+  const d = drive.driveState(), f = fileState(), hl = health();
+  if ((d.linked && d.status === 'error') || (f.linked && f.status === 'error')) {
+    const what = d.linked && d.status === 'error' ? 'Google Drive isn’t synced' : 'The copy in a file wasn’t saved';
+    return { state: 'error', title: what, text: 'Your changes are safe on this device. Tap to see why.', act: true, dot: 'red', why: 'a backup couldn’t be saved' };
+  }
+  if ((d.linked && d.status === 'needs-permission') || (f.linked && f.status === 'needs-permission')) {
+    const what = d.linked && d.status === 'needs-permission' ? 'Google Drive needs you to sign in again' : 'The copy in a file needs your OK';
+    return { state: 'warn', title: what, text: 'Tap to sort it out.', act: true, dot: 'amber', why: 'backups need you' };
+  }
+  if (hl.level === 'old') return { state: 'warn', title: hl.copyFailed ? 'Today’s daily copy wasn’t saved' : `Last backup ${hl.when}`, text: hl.copyFailed ? `Last backup ${hl.when}.` : 'Save a new one.', act: true, dot: 'amber', why: 'backups need you' };
+  if (hl.level === 'none') {
+    const own = store.db.bookings.filter(b => !b.sample), first = own.length ? Math.min(...own.map(b => Number(b.createdAt) || Date.now())) : Date.now();
+    const stale = Date.now() - first >= STALE_DAYS * DAY;
+    return { state: 'warn', title: 'No backup yet', text: 'Everything is only on this device. Save a backup or connect Google Drive.', act: true, dot: stale ? 'amber' : '', why: stale ? 'no backup yet' : '' };
+  }
+  if (hl.level === 'empty') return { state: 'off', title: 'Kept on this device', text: hl.text, act: false, dot: '', why: '' };
+  const saving = (d.linked && d.status === 'saving') || (f.linked && f.status === 'saving');
+  return { state: 'ok', title: saving ? 'Saving…' : d.linked ? 'Backed up to Google Drive' : 'Backed up', text: `Last backup ${hl.when} (${hl.via}).`, act: false, dot: '', why: '' };
+}
+// The dot on ☰ and its name follow the status.
+function paintMenuDot() {
+  const btn = document.getElementById('menuBtn');
+  if (!btn) return;
+  let s; try { s = backupStatus(); } catch { return; }
+  if (s.dot) btn.dataset.dot = s.dot; else delete btn.dataset.dot;
+  btn.setAttribute('aria-label', s.dot ? `Menu: ${s.why}` : 'Menu');
+}
 function paintButton() {
+  paintMenuDot();
   const btn = document.getElementById('cloudBtn');
   if (!btn) return;
   const label = document.getElementById('cloudLabel');
   const d = drive.driveState();
   const looks = [d.linked && DRIVE_LOOK[d.status], FILE.handle && FILE_LOOK[FILE.status]].filter(Boolean);
-  const [state, text] = looks.reduce((w, x) => (!w || x[3] > w[3] ? x : w), null) || ['', 'Backup'];
+  const [state, text] = looks.reduce((w, x) => (!w || x[3] > w[3] ? x : w), null) || ['', 'Save a backup or connect Google Drive'];
   if (state) btn.dataset.state = state; else delete btn.dataset.state;
   if (label) label.textContent = text;
-  btn.setAttribute('aria-label', 'Backups' + (looks.length ? ': ' + looks.map(x => x[2]).join('; ') : ''));
 }
 
 /* ------------------------------- Google Drive ------------------------------- */
@@ -748,6 +781,7 @@ sheetTutorial('Bring back a daily copy', [
 ]);
 
 paintButton();
+store.subscribe(() => queueMicrotask(paintMenuDot)); // the data decides how old the last backup is, and whether there is anything to back up
 initFile().catch(() => {});
 // Google Drive: its state changes repaint the ☁ button and the panels that show it (never the page); then it syncs
 // when linked (js/sync.js).

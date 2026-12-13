@@ -11,7 +11,7 @@
 // currency picked on a new device wipe the billing settings of another. Other devices: de-DE (a fresh device's tour and
 // a merge), nb-NO and da-DK ('kr'), en-US, en-AU, en-CA (a Canadian invoicing in US dollars), and in the licence leg a
 // role read-only.
-const { ok, sleep, go, topSheet, BASE, licenceLeg, moreTool } = require('../helpers.cjs');
+const { ok, sleep, go, topSheet, BASE, licenceLeg, moreTool, searchFor } = require('../helpers.cjs');
 const { chromium } = require('playwright');
 const LIVE = process.env.TOURBOOK_LICENCE === 'on';
 
@@ -56,10 +56,10 @@ async function tourCard(page) {
 }
 // The Money page's rows in the search for words.
 async function searchMoney(page, q) {
-  await page.fill('#srch-box', q); await page.waitForSelector('#srch-q', { timeout: 3000 }).catch(() => {}); await sleep(200);
+  await searchFor(page, q);
   await page.click('#srch-tab-money'); await sleep(200);
   const rows = await page.$$eval('.srch-list .srch-rec', els => els.map(e => [e.dataset.id, (e.querySelector('.srch-amt') || { textContent: '' }).textContent]));
-  await page.keyboard.press('Escape'); await sleep(150); await page.fill('#srch-box', ''); await page.keyboard.press('Escape'); await sleep(150);
+  await page.fill('#srch-q', ''); await page.keyboard.press('Escape'); await sleep(150);
   return rows;
 }
 

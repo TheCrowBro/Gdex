@@ -44,14 +44,14 @@ export const STOP_TEXT = {
 };
 export const NAMES = { bookings: 'Bookings', acts: 'Acts', people: 'People', songs: 'Songs', sessions: 'Studio log', backline: 'Backline', venues: 'Venues', money: 'Money', merch: 'Merch', tools: 'Tools', insurance: 'Insurance', card: 'My card', settings: 'Settings' };
 const MAX_STOPS = 5; // the tour stays about a minute: the first sections on the menu
-// Which section menu is in use (Aa → Section menu). js/a11y.js imports this module, so it is read from what a11y.js
+// Which section menu is in use (Menu → Text size, theme & section menu). js/a11y.js imports this module, so it is read from what a11y.js
 // leaves on the page (data-menu: the choice in use, also when storage could not keep it), else from storage.
 const menuKind = () => {
   let m = document.documentElement.dataset.menu;
   if (!m) { try { m = JSON.parse(localStorage.getItem('tourbook-prefs') || '{}').menu; } catch { m = ''; } }
   return m === 'tape' || m === 'digital' ? m : 'record';
 };
-// The search box at the top of every page gives the welcome tour a stop of its own, just after the section menu, in
+// The search (🔍 in the top bar) gives the welcome tour a stop of its own, just after the section menu, in
 // its own words (js/search.js setSearchStep; this file cannot import the search, which imports it).
 let searchStep = null;
 export const setSearchStep = step => { searchStep = step; };
@@ -70,9 +70,9 @@ export function welcomeSteps({ skip = [] } = {}) {
         const kind = menuKind(), rest = bonus.length ? '; the rest are bonus tracks' : '', too = bonus.length ? ', bonus tracks too' : '';
         // The record and the cassette have two sides; the digital player has one list.
         const count = kind === 'digital' ? `${menu.length} tracks${rest}.` : `${menu.length} tracks: ${sideA} on Side A, ${menu.length - sideA} on Side B${rest}.`;
-        return kind === 'tape' ? `${count} Swipe the cassette or tap ⏪ ⏩ to change section; tap Tracks (or the cassette) to see them all${too}. Prefer a record player or a digital player? Aa → Section menu.`
-          : kind === 'digital' ? `${count} Swipe the bar or tap ⏮ ⏭ to change section; the row under it has every track one tap away, and ☰ opens the track list${too}. Prefer a record player or a tape deck? Aa → Section menu.`
-            : `${count} Swipe the record or tap ⏮ ⏭ to change section; tap the record to see them all on the sleeve${too}. Prefer a tape deck or a digital player? Aa → Section menu.`;
+        return kind === 'tape' ? `${count} Swipe the cassette or tap ⏪ ⏩ to change section; tap Tracks (or the cassette) to see them all${too}. Prefer a record player or a digital player? Menu → Text size, theme & section menu.`
+          : kind === 'digital' ? `${count} Swipe the bar or tap ⏮ ⏭ to change section; the row under it has every track one tap away, and the list button opens the track list${too}. Prefer a record player or a tape deck? Menu → Text size, theme & section menu.`
+            : `${count} Swipe the record or tap ⏮ ⏭ to change section; tap the record to see them all on the sleeve${too}. Prefer a tape deck or a digital player? Menu → Text size, theme & section menu.`;
       } },
     ...(searchStep ? [{ ...searchStep, go: stopsOn[0] || 'settings' }] : []),
     ...stops.map(id => ({ go: id, target: ['.page-head'], title: sectionName(id, NAMES[id]), text: own.get(id) || STOP_TEXT[id] })),
@@ -80,7 +80,7 @@ export function welcomeSteps({ skip = [] } = {}) {
       get text() {
         const what = moneyShown() ? 'your details, quotes and invoices, backups, display and this tour again' : 'your details, backups, display and this tour again';
         // With the licence on and no licence, a tap on a working section offers the licence (or starts the free days).
-        const shut = closedWords(), tap = { tape: 'Tap Tracks', digital: 'Tap ☰', record: 'Tap the record' }[menuKind()];
+        const shut = closedWords(), tap = { tape: 'Tap Tracks', digital: 'Tap the list button', record: 'Tap the record' }[menuKind()];
         const more = bonus.length ? ` Not on your menu: ${listWords(bonus)}. ${shut.bonus ? `${tap} to see them. ${shut.bonus}` : `${tap} to open any of them.`}` : '';
         return `Your role (${roleChosen() ? r.label : 'not chosen yet'}), ${what}. ${shut.roles || 'Change your role there any time: the menu follows, and nothing is deleted.'}${more} Everything stays on this device unless you save a backup or connect Google Drive.`;
       } },
@@ -100,7 +100,7 @@ export const sheetSteps = title => sheetTours.get(title) || null;
 let active = null;
 export const tourActive = () => !!active;
 // The welcome tour moves from section to section and its last card is Settings. However it ends (Done, Skip, Escape),
-// the first-run tour (first: true) leaves the person on the calendar, where Tourbook opens; taken again later (from ?, Aa
+// the first-run tour (first: true) leaves the person on the calendar, where Tourbook opens; taken again later (from the menu's tutorial
 // or Settings) it leaves them on the section where they started it.
 export function startTour(from = 0, { first = false } = {}) {
   let at = from; try { const saved = Number(localStorage.getItem(RESUME)); if (!from && saved) at = saved; localStorage.removeItem(RESUME); } catch { /* ignore */ }
@@ -114,6 +114,8 @@ export function startTour(from = 0, { first = false } = {}) {
 // words in place of "2 / 5"; '' for none) and button (the primary button's words).
 export function runTour(steps, { remember = false, from = 0, footer = null, root = null, onEnd = null, forced = false } = {}) {
   if (active) return;
+  // A walkthrough never opens under the ☰ menu or a page's More: they close first (the menu gives back the page it made inert).
+  window.tourbookMenu?.close({ focus: false }); window.tourbookMore?.close(false);
   const STEPS = steps;
   const app = document.getElementById('app');
   // What had the focus as the walkthrough began (the ? button, a sheet's ?, Take the welcome tour) has it back when it

@@ -2,7 +2,7 @@
 // the item sheet with the bookings using it (and a clash), stage packs with quantities, the inventory print and CSV,
 // a pack's packing list, deleting, and an item deleted while its sheet is open.
 const fs = require('fs');
-const { open, ok, sleep, go, moreTool } = require('../helpers.cjs');
+const { open, ok, sleep, go, moreTool, menuRow } = require('../helpers.cjs');
 
 const gear = (page, id) => page.evaluate(i => import('./js/store.js').then(s => s.byId('gear', i)), id);
 // Runs fn(store module, arg) in the page (the module is put on window.__s once, below).
@@ -229,7 +229,7 @@ const cards = page => page.locator('#page .bl-card').count();
   ok('an item whose owner was deleted reads as the band’s', /Band/.test(await text(page, '#bl-item-s-tele')));
 
   /* ---------------- walkthroughs ---------------- */
-  await page.click('#helpBtn');
+  await menuRow(page, 'helpBtn');
   await page.waitForSelector('.tour-card h2');
   ok('the ? walkthrough starts on the backline page', (await text(page, '.tour-card h2')) === 'Your backline');
   await page.keyboard.press('Escape');

@@ -122,4 +122,18 @@ async function moreNames(page, scope = '#page') {
   return names;
 }
 
-module.exports = { open, ok, sleep, go, topSheet, toMonth, BASE, licenceLeg, licenceAt, typePick, passStart, START_WORDS, moreTool, moreNames };
+// The ☰ menu (js/menu.js): open it and click the row with this id (helpBtn, installBtn, displayBtn, cloudBtn,
+// menuSettings, or a row another feature adds). The menu closes before the row acts, with the focus on ☰.
+async function menuRow(page, id) {
+  await page.click('#menuBtn');
+  await page.waitForSelector(`#menuBack:not([hidden]) #${id}:not([hidden])`);
+  await page.click(`#${id}`);
+}
+// The search (js/search.js): 🔍 in the top bar opens it with its box focused; q is typed in (filled) once it is up.
+async function searchFor(page, q) {
+  if (!(await page.locator('#srch-q').count())) { await page.click('#searchBtn'); await page.waitForSelector('#srch-q'); }
+  await page.fill('#srch-q', q);
+  await sleep(200);
+}
+
+module.exports = { open, ok, sleep, go, topSheet, toMonth, BASE, licenceLeg, licenceAt, typePick, passStart, START_WORDS, moreTool, moreNames, menuRow, searchFor };

@@ -3,7 +3,7 @@
 // every one. Only the view buttons save the view on the device.
 // No date word is typed here: a day is read from data-date / data-day, and a title is compared with the same formatter
 // run in the page. Every seeded day is counted from today in whole days, so nothing depends on the hour of the run.
-const { open, ok, sleep, go, licenceAt } = require('../helpers.cjs');
+const { open, ok, sleep, go, licenceAt, menuRow } = require('../helpers.cjs');
 
 const dayFromNow = (page, n) => page.evaluate(n => import('./js/util.js').then(u => { const d = new Date(); d.setDate(d.getDate() + n); return u.ymd(d); }), n);
 const plus = (page, iso, n) => page.evaluate(([iso, n]) => import('./js/util.js').then(u => { const d = u.parseISO(iso); d.setDate(d.getDate() + n); return u.ymd(d); }), [iso, n]);
@@ -43,7 +43,7 @@ async function toWeek(page, iso, back = false) {
 // The titles of the cards the page's ? walkthrough shows, Next pressed to the end: a step with nothing on screen to
 // point at is skipped.
 async function tourTitles(page) {
-  await page.click('#helpBtn'); await page.waitForSelector('.tour-card');
+  await menuRow(page, 'helpBtn'); await page.waitForSelector('.tour-card');
   const out = [];
   for (let i = 0; i < 20 && await page.locator('.tour-card').count(); i++) { out.push(await page.textContent('#tour-title')); await page.click('.tour-actions .btn.primary'); await sleep(450); }
   return out;
