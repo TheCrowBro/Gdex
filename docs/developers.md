@@ -647,7 +647,32 @@ one collapsible box per block whose `kinds` include the booking's kind, sorted b
 `details#bk-more` "More boxes (n)" with its boxes in `.bk-more-blocks` (same `blk-<id>` ids, drawn closed with the
 page and filled when opened; `ctx.open(id)` opens the fold first and keeps it open, under `'more'` in the booking's
 open set); `hiddenFor(kind)` is everything not shown, including money boxes, which a role without money never sees.
-A role's `pages.bookings.open` opens some boxes the first time a booking is drawn in a visit. With money off, new and
+**The booking page** (phase 2, in Vdex's tidied shape). Its head is *‹ date · ⋯ More · ✎ Edit*: the page's less-used
+tools are under More ("More" above), each only when it applies, with the licence's gates inside each tool as before;
+press and hold on the header still offers Delete. There is no row of buttons under the header any more. The header keeps
+the title, status, kind and date, the times, the venue line with Details and one 🧭 Directions (`.bk-dir`; Google Maps
+and Apple Maps are under More), the noise and curfew warnings, the act chip, the score row and Call / Text / Email. A
+show's house rules are a one-line fold, `details#bk-rules` ("House rules: 📷 Pro cameras ✗ · 1 more": the venue's chip),
+that opens onto `rulesFull(venue, { where: 'show' })`.
+
+The boxes sit under quiet headings that do not fold (Vdex's foldGroup): `section.bk-group.bk-group-<key>` named by its
+`h3.bk-group-head#bk-g-<key>`, inside `.bk-blocks`, each box still `#blk-<id>`. The groups are `GROUPS` in
+`js/blocks/index.js` (The day: advance, running, daysheet, clock; Music: setlist, worksongs, takes; People & gear:
+lineup, guests; Delivery: deliverables; Money: deal, settlement, merch, budget, money; Notes & tickets: tickets, notes),
+and index.js sets each block's `group` (a block file may carry its own). A role orders them with `pages.bookings.groups`
+(`js/roles.js`): manager and solo Money first, band Music then The day, producer Music first, Jack of Trades the default
+order; `groups: false` (scout, Audiophile) draws the boxes as one list with no heading. Empty groups are left out, each
+group's boxes keep the block order, and More boxes stays last, after `.bk-blocks`.
+
+**Open folds** (each box, `'more'` for More boxes and `'rules'` for the house rules) are remembered on this device per
+kind of booking, not per booking: `tourbook-bk-open` `{ show: [ids], session: [ids], … }`, read from storage at every
+draw (a blocked storage keeps the visit's copy). Not in the database, so not in backups; Erase this device removes it.
+While nothing is saved for a kind, the role's `pages.bookings.open` says which boxes start open. `openBooking(id, { box })`,
+`ctx.open(id)` (into More boxes too), the start's last card and a walkthrough open what they need, and it stays open.
+The Delete sheet says a gig's tickets go with it when it has any (`js/tickets.js` `ticketsOf`). `95-booking-page`
+checks all of this.
+
+A role's `pages.bookings.open` opens some boxes while this device has saved no open folds for that kind. With money off, new and
 duplicated bookings start Confirmed and an act's members are not copied into the line-up. For a role with
 `pages.bookings.score`, and for anyone who is asked "Did you see them?" (`askSeen()`), a show with an act, dated today
 or earlier and not yet scored (`model.seenEntryFor`) has "★ Score <act>" in its header (`acts.js` `logSighting`), then
@@ -1409,7 +1434,10 @@ button drawn again after a redraw.
   never turn the section menu under it.
 * Where it is used: the Bookings calendar (`More calendar tools`: 📆 Export calendar), Backline on Items with at least one
   item (`More backline tools`: 🖨 Inventory, ⤓ CSV), People while anyone is shown (`More people tools`: ⤓ Save everyone
-  as contacts, or Save these N / this one). Walkthrough steps for these tools say "Under More" and light the button.
+  as contacts, or Save these N / this one), and a booking's page beside ✎ Edit (`More show tools`, `More gig tools`,
+  `More session tools`, `More rehearsal tools`, `More booking tools`; fk `bk-page-more`: ⧉ Duplicate, 📆 Add to
+  calendar, Google Maps, Apple Maps, a saved map link, 🎭 Open the act, 📍 Venue details, 🗑 Delete… last; "The booking
+  page" below). Walkthrough steps for these tools say "Under More" and light the button.
 * Specs: `moreTool(page, name, scope = '#page')` (`tests/helpers.cjs`) scrolls More into view, waits 300 ms, opens it
   and clicks the row with that name; `moreNames(page, scope)` lists the rows' names. `94-more-menu` checks the rest.
 
