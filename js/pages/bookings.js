@@ -23,6 +23,7 @@ import { rulesFull, venueChip } from '../venues-rules.js';
 import { plusItems, plusSteps } from '../plus.js';
 import { tourLine } from '../tours.js'; // "Spring run · show 3 of 8" on a show that is on a tour
 import { moreButton } from '../more-menu.js'; // ⋯ More beside ✎ Edit: the page's less-used tools
+import { legWarning } from '../legs.js'; // the drive to or from the act’s next show, only when it is too tight
 import { holdLabel, holdLine, holdFields, holdsOrder } from '../holds.js'; // 1st, 2nd or 3rd hold, and the date to decide by
 import { ticketsOf } from '../tickets.js'; // the delete sheet names a gig's tickets
 import { filesOf } from '../files.js'; // …and its files
@@ -836,6 +837,7 @@ function hero(b) {
     h('div', { class: 'muted bk-when' }, `${kindWord(b.kind)} · ${dateRange(b, fmtLong)}` + (multi(b) ? ` · ${daysBetween(b.date, lastDay(b)) + 1} days` : '')),
     holdLine(b),
     tourLine(b),
+    legWarning(b),
     timesStrip(b),
     (where.name || where.address) ? h('div', { class: 'bk-venue' },
       h('div', { class: 'bk-venue-line' },

@@ -140,10 +140,10 @@ export function openTour(id) {
     if (!shows.length) return [head, h('p', null, 'No shows on it yet. Add them from your calendar.'), notes, tools];
     // The shows in order, with what is between two of them. Once under way, the ones played are folded.
     const past = b => ok(b) && endOf(b) < today, under = shows.some(past) && shows.some(b => !past(b)), played = [], ahead = [];
-    let last = null;
+    let last = null; const asked = new Set(); // venues with no map position, each asked for once
     for (const b of shows) {
       const to = under && past(b) ? played : ahead;
-      if (last && isLive(b) && ok(b)) to.push(between(last, b));
+      if (last && isLive(b) && ok(b)) to.push(between(last, b, asked));
       to.push(showRow(b));
       if (isLive(b) && ok(b) && (!last || endOf(b) >= endOf(last))) last = b;
     }
@@ -162,9 +162,9 @@ export function openTour(id) {
 const showRow = b => h('button', { type: 'button', class: 'card tap tr-show', 'data-fk': 'tr-s-' + b.id, 'data-id': b.id, onclick: () => { closeSheets(); import('./pages/bookings.js').then(m => m.openBooking(b.id)); } },
   h('span', { class: 'tr-main' }, h('strong', null, when(b)), h('span', { class: 'muted small' }, where(b) || bookingTitle(b))), pill(b.status));
 // Between two shows: the days off, and the drive (js/legs.js legLine: a line or nothing).
-function between(a, b) {
+function between(a, b, asked) {
   const off = daysBetween(endOf(a), b.date) - 1;
-  let leg = null; try { leg = legLine(a, b); } catch (e) { console.warn('drive between shows', e); }
+  let leg = null; try { leg = legLine(a, b, asked); } catch (e) { console.warn('drive between shows', e); }
   return off > 0 || leg ? h('div', { class: 'tr-gap muted small' }, off > 0 && h('span', null, `${plural(off, 'day')} off`), leg) : null;
 }
 
@@ -225,7 +225,7 @@ sheetTutorial('Tours', () => [
 ]);
 sheetTutorial('Tour', () => [
   { title: 'At a glance', text: `How many shows, over how many days${moneyShown() ? ', and the fees agreed. Holds and offers are not counted until you confirm them' : ''}.`, target: ['.stats'] },
-  { title: 'The shows', text: 'In order, with the days off between them. Tap one to open its page.', target: ['.tr-shows'] },
+  { title: 'The shows', text: 'In order, with the days off and about how long the drive is between them. Tap one to open its page.', target: ['.tr-shows'] },
   { title: 'Add shows', text: 'Tick the shows that belong on this tour, or untick one to take it off.', target: ['#tr-add'] },
   { title: 'More', text: 'Under More: every day sheet of the tour in one print, and its name and notes.', target: ['.more-btn'] },
 ]);
