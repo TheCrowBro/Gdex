@@ -31,7 +31,7 @@ const nextDay = d => (day(d) ? addDays(d, 1) : '');
 
 // The fields asked for later: moved into a closed fold whose line says what is filled in. An answer the browser refuses
 // (half a time) opens it, so the message has a box to point at.
-function foldFields(form, keys, blank, said) {
+export function foldFields(form, keys, blank, said) {
   const body = h('div', { class: 'twirl-body' }, keys.map(k => form.querySelector(`[data-key="${k}"]`).closest('.field')));
   const fold = h('details', { class: 'twirl tv-fold' }, h('summary', null, h('span', { class: 'twirl-ico', 'aria-hidden': 'true' }, '＋'),
     h('span', null, h('span', { class: 'twirl-name' }, 'More details'), h('span', { class: 'twirl-sub' }, said.filter(Boolean).join(' · ') || blank))), body);
