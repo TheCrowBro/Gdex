@@ -39,3 +39,5 @@ OWNER to know: Profit by show takes a show's Fuel costs off its mileage, as a mi
 14 README: On the night, open the show's Guest list and tap Door: search a name, tap to tick them in, and see how many are still to come.
 14 NOTE: Door mode for the guest list: big names, one tap to tick someone in, plus-ones counted as they arrive, and the screen stays on.
 OWNER to know: two phones ticking the same show's guests at once: the later save wins (a booking syncs whole).
+26 README: Gear care, under Backline's ⋯ More, remembers when you changed strings or had gear serviced or repaired, and tells you when it's due again.
+26 NOTE: Gear care: log new strings, services and repairs, and see what's due next (Backline → ⋯ More).
