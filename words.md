@@ -64,3 +64,5 @@ OWNER to know: Android's own contact picker was tested with a stand-in, not on a
 15 NOTE: Show report: once a show is over, note how it went in a minute. What to fix comes back the next time you play that venue.
 13 README: Load-out, under a booking's ⋯ More, ticks your gear in and back into the van, and tells you the next day if something was not ticked back in.
 13 NOTE: Load-out: tick your gear in at the venue and back into the van after. If something was left, the booking says so the next day.
+30 README: Keep a wish list of bands you want to see (Bands → More → Wish list): Tourbook shows when one has a gig on your calendar, and moves them to Seen since, with your score, once you log it.
+30 NOTE: Wish list: keep the bands you want to see in one place, with their next gig beside them.
