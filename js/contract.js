@@ -91,8 +91,8 @@ function gapsOf(b) {
 }
 
 /* ------------------------------- the document ------------------------------- */
-const RULES = [['.ct-doc p', 'margin:4px 0'], ['.ct-doc .cs-kv b,.ct-doc .ct-party div', 'white-space:pre-line;overflow-wrap:anywhere'], ['.ct-doc .cs-kv b', 'font-weight:500'],
-  ['.ct-signs', 'display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:22px;break-inside:avoid'], ['.ct-line', 'border-bottom:1px solid currentColor;height:34px'], ['.ct-line + small', 'opacity:.7']];
+const RULES = [['.ct-doc p', 'margin:3px 0'], ['.ct-doc .cs-sec', 'margin-top:11px'], ['.ct-doc .cs-kv', 'padding:1px 0'], ['.ct-doc .cs-kv b,.ct-doc .ct-party div', 'white-space:pre-line;overflow-wrap:anywhere'], ['.ct-doc .cs-kv b', 'font-weight:500'],
+  ['.ct-signs', 'display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:14px;break-inside:avoid'], ['.ct-line', 'border-bottom:1px solid currentColor;height:30px'], ['.ct-line + small', 'opacity:.7']];
 const docCss = (pre = '') => RULES.map(([s, d]) => `${s.split(',').map(x => pre + x).join(',')}{${d}}`).join('');
 const KICKER = 'PERFORMANCE AGREEMENT';
 function paper(b) {
