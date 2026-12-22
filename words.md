@@ -60,4 +60,3 @@ OWNER to know: sharing the picture through a phone's share sheet was tested with
 OWNER to know: Android's own contact picker was tested with a stand-in, not on a phone.
 20 README: Merch → More → Merch report shows what your merch took, what sells best and in which sizes, and what to reorder, with a list to copy to your printer.
 20 NOTE: Merch report: your takings, best sellers and average per show, and what to reorder before it runs out. It's under More on the Merch page.
-BEFORE PUBLISHING: confirm the Google (calendar and contacts) and Outlook calendar export steps.
