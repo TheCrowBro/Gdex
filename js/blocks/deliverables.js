@@ -6,6 +6,7 @@ import { byId, update } from '../store.js';
 import { markCheck, isChecked } from '../model.js';
 import { openForm } from '../form.js';
 import { sheetTutorial } from '../tour.js';
+import { mixNotesOf, toFix, dropMixNotes, openMixNotes } from '../mixnotes.js';
 
 export const PRESETS = ['Rough mix', 'Final mix', 'Master', 'Stems', 'Instrumental', 'A cappella', 'TV mix', 'Clean edit', 'Alt mix'];
 const CHECK = 'ses-deliver';
@@ -31,11 +32,12 @@ const nextWord = iso => { const n = daysUntil(iso); return n === 0 ? 'today' : n
 // stops being true (a new deliverable, or one unticked).
 function change(bookingId, fn) {
   const before = allDone(byId('bookings', bookingId));
-  update(d => { const x = d.bookings.find(r => r.id === bookingId); if (!x) return; x.deliverables = listOf(x).map(y => ({ ...y })); fn(x); x.updatedAt = Date.now(); });
+  const done = update(d => { const x = d.bookings.find(r => r.id === bookingId); if (!x) return; x.deliverables = listOf(x).map(y => ({ ...y })); fn(x); x.updatedAt = Date.now(); });
   const after = byId('bookings', bookingId);
-  if (!after) return;
+  if (!after) return done;
   if (allDone(after) && !before) { if (!isChecked(after, CHECK)) { markCheck(bookingId, CHECK, true); toast('All delivered: “Mixes and stems delivered” is ticked.'); } }
   else if (!allDone(after) && before) markCheck(bookingId, CHECK, false);
+  return done; // false: refused by the licence
 }
 function add(b, t, due) {
   const text = String(t || '').trim(); if (!text) return false;
@@ -43,6 +45,7 @@ function add(b, t, due) {
   return true;
 }
 function edit(b, dl) {
+  const notes = mixNotesOf(b.id, dl.id).length;
   openForm({
     title: 'Edit deliverable',
     values: { t: dl.t || '', due: dl.due || '', done: dl.done ? 'yes' : 'no' },
@@ -52,15 +55,17 @@ function edit(b, dl) {
       { key: 'done', label: 'Delivered', type: 'select', options: [['no', 'Not yet'], ['yes', 'Yes, delivered']] },
     ],
     onSave: v => change(b.id, x => { const y = x.deliverables.find(z => z.id === dl.id); if (y) Object.assign(y, { t: v.t || y.t, due: isDate(v.due) ? v.due : '', done: v.done === 'yes' }); }),
-    onDelete: () => { change(b.id, x => { x.deliverables = x.deliverables.filter(z => z.id !== dl.id); }); toast('Deliverable deleted'); },
+    ...(notes ? { confirmDelete: `Delete this and its ${notes === 1 ? 'mix note' : `${notes} mix notes`}? This can’t be undone.` } : {}),
+    onDelete: () => { if (change(b.id, x => { x.deliverables = x.deliverables.filter(z => z.id !== dl.id); }) === false) return; dropMixNotes(b.id, dl.id); toast('Deliverable deleted'); },
   });
 }
 
 function row(b, dl) {
-  const info = dueInfo(dl);
+  const info = dueInfo(dl), fix = toFix(b.id, dl.id), name = dl.t || 'Untitled', notes = `Notes${fix ? ` (${fix})` : ''}`;
   return h('div', { class: 'check-item sd-dl' + (dl.done ? ' done' : '') + (info.tone ? ' ' + info.tone : ''), 'data-id': dl.id },
     h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!dl.done, onchange: e => change(b.id, x => { const y = x.deliverables.find(z => z.id === dl.id); if (y) y.done = e.target.checked; }) }), h('span', null, dl.t || 'Untitled')),
     info.text && h('span', { class: 'sd-due ' + info.tone }, info.text),
+    h('button', { type: 'button', class: 'btn ghost small mx-open', 'data-fk': `mx-open-${b.id}-${dl.id}`, 'aria-label': `${notes}${fix ? ' to fix' : ''}: ${name}`, onclick: () => openMixNotes(b, dl.id) }, notes),
     h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Edit ${dl.t || 'deliverable'}`, onclick: () => edit(b, dl) }, '✎'));
 }
 
@@ -70,10 +75,11 @@ export default {
   summary(b) {
     const l = listOf(b); if (!l.length) return '';
     const done = l.filter(x => x.done).length;
-    if (done === l.length) return `All ${l.length} done`;
+    const n = toFix(b.id, l.map(x => x.id)), fix = n ? ` · ${n} to fix` : '';
+    if (done === l.length) return `All ${l.length} done${fix}`;
     const open = l.filter(x => !x.done && isDate(x.due)).sort((x, y) => x.due.localeCompare(y.due));
     const late = open.filter(x => daysUntil(x.due) < 0).length;
-    return `${done} of ${l.length} done` + (late ? ` · ${late} overdue` : open.length ? ` · next due ${nextWord(open[0].due)}` : '');
+    return `${done} of ${l.length} done` + (late ? ` · ${late} overdue` : open.length ? ` · next due ${nextWord(open[0].due)}` : '') + fix;
   },
   render(b) {
     const l = listOf(b);
@@ -101,7 +107,7 @@ export default {
   },
   tutorial: [
     { title: 'Deliverables', text: 'What the session owes: tick each one when it is sent. Late ones turn red and ones due soon are highlighted. When all are done, “Mixes and stems delivered” ticks itself on the checklist.', target: ['#blk-deliverables .sd-deliver', '.sd-deliver'] },
-    { title: 'Quick add', text: 'Pick a due date first if you like, then tap a preset to add it. ✎ edits or deletes one.', target: ['#blk-deliverables .sd-presets', '.sd-presets'] },
+    { title: 'Quick add', text: 'Pick a due date first if you like, then tap a preset to add it. ✎ edits or deletes one, and Notes keeps what to change in that mix.', target: ['#blk-deliverables .sd-presets', '.sd-presets'] },
   ],
 };
 

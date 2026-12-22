@@ -2142,6 +2142,13 @@ still to come and the release days as all-day events (`daysIcs` in `js/ics.js`).
 
 <!-- 24 mix notes -->
 
+**Mix notes** (`js/mixnotes.js`; Notes on each row of the Deliverables box). `db.mixnotes` `{ id, bookingId, itemId, version, sec,
+text, done }`: `sec: null` is about the whole mix. A note answers to its booking **and** its deliverable, because a copied booking
+keeps its deliverables' ids. `openMixNotes(b, itemId)` opens the sheet (behind `gateWork`) on the newest version with notes; a new
+version is only stored by its first note. `readTime('123')` is 1:23, for a phone's number pad (`parseDur` would say 2:03).
+`toFix(bookingId, itemIds)` is the count on the row and the closed box; `dropMixNotes` goes with a deleted deliverable, a tombstone
+each; `mixNotesText` is the text for the engineer. `tests/specs/x24-mixnotes.cjs`.
+
 <!-- end 24 -->
 
 <!-- 25 session recall -->
