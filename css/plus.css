@@ -147,7 +147,7 @@
 .rc-says { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 #rc-all, #rc-from-all { margin-top: 8px; }
 .rc-box .actions { display: flex; flex-wrap: nowrap; }
-.rc-box .actions .btn { width: auto; flex: none; } .rc-box .actions #rc-add { flex: 1; max-width: 22rem; }
+.rc-box .actions .btn { width: auto; flex: none; } .rc-box .actions #rc-add { flex: 1; max-width: 26rem; }
 
 /* end 25 */
 
