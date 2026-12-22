@@ -225,7 +225,7 @@ function rowText(r) {
 const HOW = [
   ['Google Calendar', 'On a computer, open calendar.google.com, then Settings, Import & export, Export. Open the .zip it saves, and choose the .ics file inside.'],
   ['Apple Calendar', 'On a Mac, click the calendar’s name in Calendar, then File, Export, Export…'],
-  ['Outlook', 'In Outlook on Windows: File, Save Calendar. On outlook.com: Settings, Calendar, Shared calendars, publish it, then open its ICS link to save the file.'],
+  ['Outlook', 'In classic Outlook on Windows: File, Save Calendar. On outlook.com: Settings, Calendar, Shared calendars, publish it, then open its ICS link to save the file.'],
 ];
 async function readFile(file) {
   if (file.size > LIMIT) return { error: 'That file is bigger than 5 MB. Export one calendar on its own, or a shorter stretch of it.' };

@@ -262,7 +262,7 @@ export function openContactsImport() {
         if (list.length && input.isConnected) review(list);
       } catch (e) { if (e.name !== 'AbortError') say('Your phone’s contacts could not be opened. Choose a file instead.'); }
     };
-    const how = [['iPhone', 'Contacts › Lists, hold a list, then Export.'], ['Android or Gmail', 'contacts.google.com › Export.'], ['Outlook', 'People › Manage contacts › Export.'], ['A spreadsheet', 'Save it as CSV, with a heading over each column.']];
+    const how = [['iPhone', 'Contacts › Lists, hold a list, then Export.'], ['Android or Gmail', 'contacts.google.com › Export.'], ['Outlook', 'People › Manage contacts › Export contacts.'], ['A spreadsheet', 'Save it as CSV, with a heading over each column.']];
     show(h('p', null, 'Bring people in from your contacts or a spreadsheet, then tick who to keep.'),
       phone && h('button', { type: 'button', class: 'btn primary', id: 'ci-phone', onclick: fromPhone }, 'Pick from my phone'),
       h('button', { type: 'button', class: 'btn ' + (phone ? 'ghost' : 'primary'), id: 'ci-choose', onclick: () => input.click() }, 'Choose a file'), input, wrong,
