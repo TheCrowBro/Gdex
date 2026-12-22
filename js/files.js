@@ -40,7 +40,24 @@ export function deleteFile(id, { ask = true } = {}) {
   return true;
 }
 export const fileUrl = id => ticketUrl(id);
-export const openFile = f => openTicket(f, { title: 'File' });
+// "PDF · 1.2 MB · Added 22 Dec 2026", from what the record holds.
+const sizeText = n => (n >= 1024 * 1024 ? `${Math.round((n / (1024 * 1024)) * 10) / 10} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+function aboutFile(f) {
+  const n = Number(f.size), at = Number(f.at) > 0 ? new Date(Number(f.at)) : null;
+  return [f.type === 'application/pdf' ? 'PDF' : 'Picture', n > 0 && sizeText(n), at && !isNaN(at) && `Added ${at.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}`].filter(Boolean).join(' · ');
+}
+export function openFile(f) {
+  const cur = store.byId('files', f.id) || f;
+  // The new name, or null when it is not stored (read-only: the licence's sheet says so; or the file is gone: said).
+  const rename = name => {
+    if (!store.canChange({ form: false })) return null;
+    if (!store.byId('files', f.id)) { say('That file has been deleted.'); return null; }
+    const done = store.patch('files', f.id, { name });
+    if (done) say('File renamed');
+    return done ? done.name : null;
+  };
+  return openTicket(cur, { title: 'File', about: aboutFile(cur), rename });
+}
 // The files of a record with Take a photo and Add a file: one row of thumbnails, two quiet buttons. pdf: false for photos
 // only; key: a short id for the buttons (#<key>-photo-btn, #<key>-file-btn); empty: the line shown while there are none.
 export function fileStrip(of, ownerId, { key, noun = 'file', pdf = true, empty = '', label = 'Files' } = {}) {

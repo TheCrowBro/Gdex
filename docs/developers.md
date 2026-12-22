@@ -1850,7 +1850,11 @@ PDFs with a record (`db.files`, whose bytes travel as the tickets' do). `tests/s
 <!-- end 07 -->
 
 <!-- 08 files on a booking -->
-
+**Files on a booking (`js/blocks/attached.js`, `x08-attached`).** The `attached` block (every kind; hidden like the other working
+boxes for the Scout and the Audiophile): "No files yet" or "2 files" while closed; open, `fileStrip('booking', b.id)`, or at
+`FILE_LIMITS.perOwner` a line saying it is full. `openFile(f)` (every file, whatever it is kept with) passes `openTicket` an `about`
+line (kind, size, day added) and `rename(name)`, which patches `db.files` and answers the stored name or null; a ticket's view gets
+neither. Escape in the name's box leaves the name, not the file. A booking's delete sheet counts its files (`.bk-del-files`).
 <!-- end 08 -->
 
 <!-- 09 pitches -->
