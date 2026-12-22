@@ -450,6 +450,8 @@ async function submitTop(page) { await topSheet(page).locator('button[type=submi
   // A session's income counts its players at their own rates, as its invoice will (s-sess1: 8 h × $45 + Marcus $180).
   const inc = await page.evaluate(() => Promise.all([import('./js/store.js'), import('./js/model.js')]).then(([s, m]) => { s.loadSample(); return m.bookingIncome(s.byId('bookings', 's-sess1')); }));
   ok('a session’s income includes its session players, as the invoice does', inc === 540, String(inc));
+  const holed = await page.evaluate(() => import('./js/model.js').then(m => { const r = m.settle({ kind: 'show', deal: { type: 'guarantee', fee: 100 }, budget: [null, { amount: 10 }], settlement: { costs: [null, { amount: 5 }], merch: [null, { start: 3, end: 1, price: 20 }] } }); return [r.costs, r.merch]; }).catch(e => e.message));
+  ok('an empty row in a damaged backup is skipped by the settlement’s sums, not a broken page', JSON.stringify(holed) === '[15,40]', JSON.stringify(holed));
   // An invoice whose payments already cover it is saved as paid, not just sent (and ticks Paid in full).
   const covered = await page.evaluate(() => Promise.all([import('./js/store.js'), import('./js/money.js')]).then(([s, mo]) => {
     s.upsert('bookings', { id: 't-covered', kind: 'other', status: 'done', title: 'Covered', date: '2026-02-02', fee: 100 });

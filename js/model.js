@@ -699,13 +699,14 @@ export function settle(b) {
   const gross = tickets * price;
   const fee = deal.type ? dealPays(deal, gross) : 0;
   const deposit = num(deal.deposit), depositPaid = !!deal.depositPaid;
-  const merchLines = Array.isArray(s.merch) ? s.merch : [];
+  const rows = l => (Array.isArray(l) ? l.filter(Boolean) : []); // a backup edited by hand may hold an empty row
+  const merchLines = rows(s.merch);
   const merchCounted = merchLines.reduce((t, m) => t + Math.max(0, num(m.start) - num(m.end) - num(m.comps)) * num(m.price), 0);
   const merchHand = merchLines.length ? merchCounted : num(s.merchTotal);
   const merchSold = b && b.id ? merchSales({ bookingId: b.id }).total : 0;
   const merch = merchHand + merchSold;
-  const nightCosts = (Array.isArray(s.costs) ? s.costs : []).reduce((t, c) => t + num(c.amount), 0);
-  const budget = (Array.isArray(b && b.budget) ? b.budget : []).reduce((t, c) => t + num(c.amount), 0);
+  const nightCosts = rows(s.costs).reduce((t, c) => t + num(c.amount), 0);
+  const budget = rows(b && b.budget).reduce((t, c) => t + num(c.amount), 0);
   const costs = nightCosts + budget;
   const owedOnNight = Math.max(0, fee - (depositPaid ? deposit : 0));
   const received = s.received === '' || s.received == null ? null : num(s.received);
