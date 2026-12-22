@@ -75,7 +75,7 @@ const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return `${d
   await role(page, 'all');
 
   /* ---------------- emptied, refused, odd data ---------------- */
-  await openB(page, 'r2'); await page.fill('#rp-fix', ''); await page.fill('#rp-came', ''); await page.click('#rp-star-2'); await sleep(300);
+  await openB(page, 'r2'); await page.fill('#rp-fix', ''); await page.keyboard.press('Shift+Tab'); await sleep(300); await page.fill('#rp-came', ''); await page.click('#rp-star-2'); await sleep(300);
   ok('emptied, there is no report again', (await rep(page, 'r2')) === null && (await line(page)) === 'Not written yet', JSON.stringify(await rep(page, 'r2')));
   await page.evaluate(() => import('./js/store.js').then(s => { window.__ok = false; s.setGate(() => window.__ok); }));
   await page.fill('#rp-good', 'Kept words'); await page.keyboard.press('Tab'); await sleep(200);
