@@ -41,3 +41,6 @@ OWNER to know: Profit by show takes a show's Fuel costs off its mileage, as a mi
 OWNER to know: two phones ticking the same show's guests at once: the later save wins (a booking syncs whole).
 26 README: Gear care, under Backline's ⋯ More, remembers when you changed strings or had gear serviced or repaired, and tells you when it's due again.
 26 NOTE: Gear care: log new strings, services and repairs, and see what's due next (Backline → ⋯ More).
+12 README: In Stage view, tap Click to hear and see each song's tempo; it follows you from song to song, and the speaker beside it leaves only the flash.
+12 NOTE: Stage view has a Click: the metronome at each song's own tempo, with a flash on the beat and a silent, flash-only choice.
+OWNER to know: the click's sound was tested in a browser on this computer only, not on a phone.
