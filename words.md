@@ -27,3 +27,6 @@ TODO at the end: the Bookings page can show two due lines (holds, pitches): see 
 OWNER to read before launch: the contract's cancellation wording.
 22 README: Releases (Songs, ⋯ More): give a single, EP or album its day and Tourbook dates the jobs back from it, from masters to release-day posts, and tells you on Songs when one is due or late.
 22 NOTE: Releases, under Songs → More: pick a release day and get a short job list, with dates you can move, tick off or save to your calendar.
+19 README: Profit by show (Money → More) shows what each show and tour left you after its costs and mileage, best to worst, with how it adds up.
+19 NOTE: Profit by show: see what you kept from each show and tour, after costs and mileage.
+OWNER to know: Profit by show takes a show's Fuel costs off its mileage, as a mileage rate already covers fuel.
