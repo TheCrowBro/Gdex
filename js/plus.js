@@ -15,7 +15,7 @@ export const PLUS = [
   { n: 9, place: 'calendar', id: 'px-pitches', ico: '📮', label: 'Pitches', sub: 'Venues you’ve asked, and who to chase', roles: WORK, file: './pitches.js', fn: 'openPitches', ready: true },
   { n: 10, place: 'calendar', id: 'px-import', ico: '📥', label: 'Import a calendar', sub: 'Dates from Google, Apple or Outlook', roles: null, file: './cal-import.js', fn: 'openCalImport', ready: true },
   { n: 6, place: 'booking', id: 'px-repeat', ico: '🔁', label: 'Repeat…', sub: 'The same booking every week or month', roles: null, when: b => !!b.date, file: './repeat.js', fn: 'openRepeat', ready: true },
-  { n: 13, place: 'booking', id: 'px-loadout', ico: '📦', label: 'Load-out', sub: 'Tick the gear back into the van', roles: WORK, when: b => (b.gear || []).length > 0, file: './loadout.js', fn: 'openLoadout', ready: false },
+  { n: 13, place: 'booking', id: 'px-loadout', ico: '📦', label: 'Load-out', sub: 'Tick the gear in, and back into the van', roles: WORK, when: b => (b.gear || []).length > 0, file: './loadout.js', fn: 'openLoadout', ready: true },
   { n: 28, place: 'people', id: 'px-contacts', ico: '📥', label: 'Import contacts', sub: 'From your phone or a spreadsheet', roles: null, file: './contacts-import.js', fn: 'openContactsImport', ready: true },
   { n: 4, place: 'people', id: 'px-away', ico: '🌴', label: 'Who’s away', sub: 'Dates people can’t play or work', roles: WORK, file: './away.js', fn: 'openAway', ready: true },
   { n: 22, place: 'songs', id: 'px-releases', ico: '💿', label: 'Releases', sub: 'Dates and jobs for each release', roles: WORK, file: './releases.js', fn: 'openReleases', ready: true },

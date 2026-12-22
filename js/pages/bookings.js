@@ -25,6 +25,7 @@ import { tourLine } from '../tours.js'; // "Spring run · show 3 of 8" on a show
 import { moreButton } from '../more-menu.js'; // ⋯ More beside ✎ Edit: the page's less-used tools
 import { legWarning } from '../legs.js'; // the drive to or from the act’s next show, only when it is too tight
 import { holdLabel, holdLine, holdFields, holdsOrder } from '../holds.js'; // 1st, 2nd or 3rd hold, and the date to decide by
+import { loadoutLine } from '../loadout.js'; // the day after: gear not ticked back in
 import { ticketsOf } from '../tickets.js'; // the delete sheet names a gig's tickets
 import { filesOf } from '../files.js'; // …and its files
 import { formerlyLine } from '../bookings-kit.js'; // "formerly The Night Owls" under the name of a booking from before its act changed its name
@@ -663,6 +664,7 @@ function bookingPage(b) {
       h('div', { class: 'more-head' },
         pageMore(b),
         h('button', { type: 'button', class: 'btn ghost bk-edit', onclick: () => editBooking(byId('bookings', b.id) || b) }, '✎ Edit'))),
+    loadoutLine(b),
     hero(b),
     workNote(b),
     h('div', { class: 'bk-blocks' }, grouped(blocks).map(([k, name, list]) => {
@@ -934,10 +936,11 @@ function bookingSteps(b) {
   // (★ Score, and Didn’t go beside it once the show is over), as scoreRow draws it.
   const said = scoreOn(b) ? model.seenAnswer(b) : null;
   const base = [
+    loadoutLine(b) && { title: 'Not ticked back in', text: 'Gear that was not ticked at load out last night. Tap to see what.', target: ['#bk-loadout-due'] },
     { title: 'The booking', text: 'The date, times, venue with directions, act and contact. Press and hold this card for three seconds to delete the booking.', target: ['.bk-hero'] },
     { title: 'Status', text: moneyShown() ? 'Tap to change it: hold, offer, confirmed, advanced, done, paid. A cancelled booking stays in your records, out of clashes and money.' : 'Tap to change it: hold, offer, confirmed, advanced, done. A cancelled booking stays in your records, out of clashes.', target: ['.bk-status'] },
     { title: 'Times', text: 'Off stage is worked out from the set time and length. A time marked +1 is after midnight.', target: ['.bk-times'] },
-    { title: 'Its tour', text: 'Which show of the tour this is. Tap to see them all.', target: ['#bk-tour'] },
+    b.tourId && { title: 'Its tour', text: 'Which show of the tour this is. Tap to see them all.', target: ['#bk-tour'] },
     model.showRulesVenue(b) && { title: 'House rules', text: 'What this venue allows and doesn’t, in one line: tap it for the full list. The rules apply to every show there; edit the venue to change them.', target: ['#bk-rules'] },
     said != null && said !== 'no' && { title: 'Score this show', text: 'Logs the night on the act’s card with the date and venue filled in: add a score out of 100 and notes. The score then shows here; Edit changes it.' + (said === '' && model.showOver(b) ? ' If you missed it, Didn’t go says so and Tourbook stops asking.' : ''), target: ['.bk-score'] },
     said === 'no' && { title: 'Didn’t go', text: 'You said you missed this show, so it is not counted as seen. Change takes that answer back.', target: ['.bk-score'] },
