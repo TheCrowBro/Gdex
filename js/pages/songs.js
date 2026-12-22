@@ -56,6 +56,9 @@ const dotted = parts => parts.filter(p => p != null && p !== false && p !== '').
 const toShare = v => { const t = str(v).replace('%', '').replace(',', '.'); const n = Number(t); return t && Number.isFinite(n) ? Math.max(0, n) : 0; };
 export const splitTotal = splits => (splits || []).filter(Boolean).reduce((t, p) => t + (Number(p.share) || 0), 0);
 export const splitOk = total => Math.abs(total - 100) < 0.01;
+// Where a song is registered for royalties (song.reg, js/royalties.js): performing, mechanicals, sound recording, Content ID.
+export const REG = ['pro', 'mlc', 'exchange', 'content'];
+export const regCount = s => REG.filter(k => s.reg && s.reg[k] === true).length;
 const fmtPct = n => `${Math.round((Number(n) || 0) * 100) / 100}%`;
 
 const statusPill = s => h('span', { class: 'pill sg-st-' + (SONG_STATUS.some(x => x[0] === s) ? s : 'idea') }, songStatusLabel(s) || 'Idea');
@@ -303,8 +306,8 @@ function songView(s, ctx) {
   const where = l => { const songsOnly = (l.items || []).filter(it => it && !it.isBreak), at = songsOnly.findIndex(it => it.songId === s.id); return `No. ${at + 1} of ${songsOnly.length} · ${fmtDur(setlistLength(l).sec)}`; };
   return [
     h('div', { class: 'sg-hero' }, h('h2', null, s.title || 'Untitled'), h('div', { class: 'sg-hero-sub' }, h('span', null, actName(s.actId) || 'No act'), statusPill(s.status))),
-    (s.key || s.bpm || s.duration || s.tuning || s.isrc || albumOf(s))
-      ? h('div', { class: 'sg-facts' }, fact('Key', s.key), fact('Tempo', s.bpm ? `${s.bpm} BPM` : ''), fact('Length', s.duration ? fmtDur(s.duration) : ''), fact('Tuning', str(s.tuning)), fact('ISRC', str(s.isrc)), fact('Album', albumOf(s), 'sg-fact-album'))
+    (s.key || s.bpm || s.duration || s.tuning || s.isrc || regCount(s) || albumOf(s))
+      ? h('div', { class: 'sg-facts' }, fact('Key', s.key), fact('Tempo', s.bpm ? `${s.bpm} BPM` : ''), fact('Length', s.duration ? fmtDur(s.duration) : ''), fact('Tuning', str(s.tuning)), fact('ISRC', str(s.isrc)), fact('Registered', regCount(s) ? `In ${regCount(s)} of ${REG.length}` : ''), fact('Album', albumOf(s), 'sg-fact-album'))
       : h('p', { class: 'small muted' }, 'No key, tempo or length yet. Add them so setlists add up and the band knows what is coming.'),
     h('div', { class: 'actions sg-song-actions' },
       h('button', { class: 'btn primary', type: 'button', 'data-fk': 'sg-edit', onclick: () => editSong(byId('songs', s.id) || s) }, '✎ Edit'),

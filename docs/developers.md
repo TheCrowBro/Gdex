@@ -2052,6 +2052,16 @@ shows only its words). What is shown moves; `song.lyrics` and `song.key` change 
 <!-- end 22 -->
 
 <!-- 23 royalties -->
+### Royalty checklist (`js/royalties.js`, `css/plus.css` 23)
+
+* `song.reg` `{ pro, mlc, exchange, content }`: a key is `true` once the song is registered there (performing rights, mechanicals,
+  sound recording, YouTube Content ID) and absent otherwise; any other key is kept. `REG` and `regCount(song)` (`js/pages/songs.js`)
+  are the four and how many are ticked; only `true` counts. `song.regNote` is reserved and shown nowhere yet.
+* `openRoyalties()` (Songs → More). Done means all four, splits that add up to 100% and an ISRC: the total, the list and the Done
+  fold all count by it, so they always agree. Released songs come first; a tick never changes the order, only moves a finished
+  song into Done (a tick off brings it back).
+* The song sheet's facts gain Registered ("In 2 of 4") once anything is ticked. The bodies are named, never linked.
+* `tests/specs/x23-royalties.cjs`.
 
 <!-- end 23 -->
 

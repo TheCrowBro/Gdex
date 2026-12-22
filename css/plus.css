@@ -202,6 +202,12 @@ body.sv-open { overflow: hidden; }
 /* end 22 */
 
 /* 23 royalties */
+.ry-sheet { font-size: 1rem; } .ry-answer { margin: 0 0 12px; } .ry-answer b { font-size: 1.8rem; font-variant-numeric: tabular-nums; } .ry-why { margin: -6px 0 12px; }
+.ry-song { padding: 4px 12px 8px; } .twirl-body > .ry-song { margin: 0; }
+.ry-open { display: grid; gap: 2px; align-content: center; width: 100%; min-height: var(--hit); padding: 6px 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+.ry-ticks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); } .ry-pair { display: grid; grid-template-columns: 1fr 1fr; }
+.ry-tick { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 48px; font-size: .75rem; color: var(--muted); cursor: pointer; } .ry-tick input { width: 24px; height: 24px; min-height: 0; margin: 0; accent-color: var(--accent); }
+.ry-sheet .twirl { margin: 8px 0 0; } .ry-sheet .twirl > summary { grid-template-columns: minmax(0, 1fr) auto auto; } .ry-who p { margin: 0; } .ry-eg { display: block; }
 
 /* end 23 */
 
