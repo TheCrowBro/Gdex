@@ -24,8 +24,8 @@ const str = x => (typeof x === 'string' ? x.trim() : '');
 const titleOf = r => str(r.title) || 'Untitled release';
 const typeOf = r => (TYPES.find(t => t[0] === r.type) || TYPES[0])[1];
 const songsOf = r => (Array.isArray(r.songIds) ? r.songIds : []).map(id => byId('songs', id)).filter(Boolean);
-// The year is said only when it is not this one.
-const day = x => (x.slice(0, 4) === todayISO().slice(0, 4) ? fmtShort(x) : parseISO(x).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }));
+// The year is said only for a day far off (over ten months either way).
+const day = x => (Math.abs(daysUntil(x)) < 300 ? fmtShort(x) : parseISO(x).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }));
 const out = r => !!releaseDay(r) && releaseDay(r) < todayISO();
 
 // "12 days · 3 of 8 done"

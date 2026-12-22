@@ -277,7 +277,7 @@ const seed = page => page.evaluate(() => import('./js/store.js').then(s => { s.l
   await page.waitForSelector('.tour-card', T);
   const titles = [];
   for (let i = 0; i < 8 && await page.locator('.tour-card').count(); i++) { titles.push(await page.textContent('#tour-title')); await page.click('.tour-actions .btn.primary'); await sleep(700); }
-  ok('the walkthrough runs through the folds and, on a folded list, drops the first one open (and its first album) to show a song', same(titles, ['Songs', 'Songs and setlists', 'By act and album', 'Search', 'A song', 'Add a song']) && same((await heads(page)).filter(x => x[2] === 'true').map(x => x[0]), ['Moth Choir']) && same(await songsIn(page, 'sg-alb-t-moth-none'), ['Moth Song']), titles.join(' › ') + ' / ' + JSON.stringify(await heads(page)));
+  ok('the walkthrough runs through the folds and, on a folded list, drops the first one open (and its first album) to show a song', same(titles.slice(0, 6), ['Songs', 'Songs and setlists', 'By act and album', 'Search', 'A song', 'Add a song']) && titles.length === 7 && /^(Releases|More tools)$/.test(titles[6]) /* the tools under More: js/plus.js plusSteps */ && same((await heads(page)).filter(x => x[2] === 'true').map(x => x[0]), ['Moth Choir']) && same(await songsIn(page, 'sg-alb-t-moth-none'), ['Moth Song']), titles.join(' › ') + ' / ' + JSON.stringify(await heads(page)));
   ok('no errors in the console (the list, the form, the search)', errors.length === 0, errors.slice(0, 5).join(' | '));
 
   /* ---------------- every role that has Songs, and one that reaches it as a bonus track ---------------- */
