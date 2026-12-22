@@ -49,6 +49,14 @@
 /* end 06 */
 
 /* 07 contract */
+.ct { display: grid; gap: 10px; } .ct > p, .ct .due-line, .ct > .twirl { margin: 0; } .ct > div:empty { display: none; }
+.ct-head { display: flex; flex-wrap: wrap; gap: 8px; } .ct-head .btn.primary { flex: 1; }
+.ct-paper { max-height: none; }
+.ct-paper .cs-kv { grid-template-columns: 7.8em minmax(0, 1fr); } @media (max-width: 360px) { .ct-paper .cs-kv { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+.ct-paper .cs-kv b, .ct-party div { white-space: pre-line; overflow-wrap: anywhere; } .ct-paper .cs-kv b { font-weight: 500; }
+.ct-signs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: 20px; margin-top: 18px; }
+.ct-line { border-bottom: 1px solid currentColor; height: 34px; } .ct-line + small { opacity: .7; }
+.ct-paper .money-parties { grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); overflow-wrap: anywhere; }
 
 /* end 07 */
 

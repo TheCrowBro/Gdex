@@ -1875,6 +1875,15 @@ The reason is shown only in this sheet, never on a booking. Spec: `x04-away`.
 
 <!-- 07 contract -->
 
+**Contracts** (`js/contract.js`). `openContract(booking)` is the sheet under Deal & fee's More, behind `gateWork`. One list of parts,
+`agreement(b)`, makes the paper on screen, the printout, the saved page and `contractText(b)`; each fact missing from the show
+leaves a line on it, and **Left blank** (`#ct-gaps`) opens the form that has it. Every amount is the model's (`dealBest` for the
+full house); the deal's notes are private and never on it, and "not legal advice" is on screen only.
+`booking.contract` is `{ terms: { cancelDays (1–365; 14 when blank), extra, law }, sentAt, signedAt }`. `contractState(b)` gives
+`{ id: 'draft' | 'sent' | 'signed', at }`; `contractSigned(b)` adds "contract signed" to the closed deal box. Marking it signed ticks
+`show-contract`, and taking that back unticks it; ticking the checklist by hand changes no contract. A copy of a booking has none.
+Spec: `x07-contract`.
+
 <!-- end 07 -->
 
 <!-- 08 files on a booking -->

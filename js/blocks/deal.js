@@ -7,6 +7,8 @@ import { moreButton } from '../more-menu.js';
 import { openForm } from '../form.js';
 import { sheetTutorial } from '../tour.js';
 import { DEAL_TYPES, dealPays, dealSummary, dealBest, currency, markCheck, venueOf } from '../model.js';
+import { gateWork } from '../licence-state.js';
+import { contractSigned, openContract } from '../contract.js';
 import { num, numOrBlank, saveBooking, plural, refocus, money } from '../show-common.js';
 
 const FORM_TITLE = 'Deal & fee';
@@ -132,7 +134,7 @@ function depositBox(b, d, sym) {
 export default {
   id: 'deal', title: 'Deal & fee', icon: '🤝', order: 10,
   kinds: ['show'],
-  summary(b) { return hasDeal(b) ? dealSummary(b.deal, currency()) : 'No deal yet'; },
+  summary(b) { return hasDeal(b) ? dealSummary(b.deal, currency()) + (contractSigned(b) ? ' · contract signed' : '') : 'No deal yet'; },
   render(b, ctx = {}) {
     const sym = ctx.sym || currency();
     if (!hasDeal(b)) {
@@ -165,11 +167,12 @@ export default {
         h('button', { type: 'button', class: 'btn ghost small', id: 'sh-deal-edit', onclick: () => editDeal(b) }, '✎ Edit deal'),
         past && !settled && ctx.open && h('button', { type: 'button', class: 'btn ghost small', id: 'sh-deal-settle', onclick: () => { ctx.open('settlement'); refocus('sh-st-tickets'); } }, '🧾 Settle the night'),
         moreButton([
+          { ico: '📝', label: 'Contract', sub: 'The deal in writing, to print and sign', id: 'sh-deal-contract', onclick: () => gateWork(() => openContract(b)) },
           { ico: '🗑', label: 'Remove the deal', sub: 'The fee, the door split and the deposit', id: 'sh-deal-remove', onclick: () => removeDeal(b) },
         ], { name: 'More deal tools', fk: 'sh-deal-more' })));
   },
   tutorial: [
-    { title: 'Deal & fee', text: 'What the promoter is paying: a guarantee, a split of the door, or both. Tap Edit deal to change the numbers, then Done. Remove the deal is under More.', target: ['#blk-deal'] },
+    { title: 'Deal & fee', text: 'What the promoter is paying: a guarantee, a split of the door, or both. Tap Edit deal to change the numbers, then Done. Under More: the contract, and Remove the deal.', target: ['#blk-deal'] },
     { title: 'What it pays', text: 'What you would get with a quarter, half, three quarters and a full room, worked out from the ticket price, the promoter’s costs and your %.', target: ['#blk-deal .sh-pays'] },
     { title: 'Where the % counts', text: 'How many tickets it takes before the % beats the guarantee, or starts on top of it.', target: ['#blk-deal .sh-breakeven'] },
     { title: 'Deposit', text: 'Tap Deposit received when it lands. It ticks the line on the advance checklist and comes off what is owed on the night.', target: ['#blk-deal .sh-deposit'] },

@@ -287,7 +287,7 @@ function fieldsFor(kind, cur = '') {
 
 // focus: the key of a field to put the cursor in (Score this show's "Pick the act" opens the form on the act); onSaved:
 // called with the stored booking.
-function editBooking(b, opts = {}) { viaWork(b, () => editBookingNow(b, opts)); }
+export function editBooking(b, opts = {}) { viaWork(b, () => editBookingNow(b, opts)); }
 function editBookingNow(b, { focus = '', onSaved = null } = {}) {
   const isNew = !b.id;
   const kind = model.KINDS.some(k => k[0] === b.kind) ? b.kind : 'other';
