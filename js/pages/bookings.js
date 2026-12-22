@@ -20,6 +20,7 @@ import { isoOk, addDays, daysBetween, actOf, actStyle, tone, multi, dateRange, p
 import { calendarView, calendarSteps } from '../bookings-cal.js';
 import { rulesFull, venueChip } from '../venues-rules.js';
 import { plusItems, plusSteps } from '../plus.js';
+import { tourLine } from '../tours.js'; // "Spring run · show 3 of 8" on a show that is on a tour
 import { moreButton } from '../more-menu.js'; // ⋯ More beside ✎ Edit: the page's less-used tools
 import { ticketsOf } from '../tickets.js'; // the delete sheet names a gig's tickets
 import { formerlyLine } from '../bookings-kit.js'; // "formerly The Night Owls" under the name of a booking from before its act changed its name
@@ -798,6 +799,7 @@ function hero(b) {
         h('span', { class: 'pill ' + tone(b.status) }, model.statusLabel(b.status), h('span', { 'aria-hidden': 'true' }, ' ▾')))),
     formerlyLine(b),
     h('div', { class: 'muted bk-when' }, `${kindWord(b.kind)} · ${dateRange(b, fmtLong)}` + (multi(b) ? ` · ${daysBetween(b.date, lastDay(b)) + 1} days` : '')),
+    tourLine(b),
     timesStrip(b),
     (where.name || where.address) ? h('div', { class: 'bk-venue' },
       h('div', { class: 'bk-venue-line' },
@@ -898,6 +900,7 @@ function bookingSteps(b) {
     { title: 'The booking', text: 'The date, times, venue with directions, act and contact. Press and hold this card for three seconds to delete the booking.', target: ['.bk-hero'] },
     { title: 'Status', text: moneyShown() ? 'Tap to change it: hold, offer, confirmed, advanced, done, paid. A cancelled booking stays in your records, out of clashes and money.' : 'Tap to change it: hold, offer, confirmed, advanced, done. A cancelled booking stays in your records, out of clashes.', target: ['.bk-status'] },
     { title: 'Times', text: 'Off stage is worked out from the set time and length. A time marked +1 is after midnight.', target: ['.bk-times'] },
+    { title: 'Its tour', text: 'Which show of the tour this is. Tap to see them all.', target: ['#bk-tour'] },
     model.showRulesVenue(b) && { title: 'House rules', text: 'What this venue allows and doesn’t, in one line: tap it for the full list. The rules apply to every show there; edit the venue to change them.', target: ['#bk-rules'] },
     said != null && said !== 'no' && { title: 'Score this show', text: 'Logs the night on the act’s card with the date and venue filled in: add a score out of 100 and notes. The score then shows here; Edit changes it.' + (said === '' && model.showOver(b) ? ' If you missed it, Didn’t go says so and Tourbook stops asking.' : ''), target: ['.bk-score'] },
     said === 'no' && { title: 'Didn’t go', text: 'You said you missed this show, so it is not counted as seen. Change takes that answer back.', target: ['.bk-score'] },
