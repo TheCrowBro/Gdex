@@ -1,7 +1,7 @@
 // Pages give the key information and are not overwhelming (the owner, 22 December 2026; docs/layout.md): what can be counted.
 // Every page, for every role: one filled button at most in its head, at most 8 rows under More, each with a line saying
 // what it does, no name twice; and no more controls in the first screen than the page had before the thirty tools.
-const { open, ok, sleep, go } = require('../helpers.cjs');
+const { open, ok, sleep, go, toMonth } = require('../helpers.cjs');
 const ROLES = ['all', 'producer', 'manager', 'band', 'solo', 'scout', 'audiophile'];
 // Controls in the first 900 px as Jack of Trades with the sample, the calendar's own squares aside (measured on 02c2c94).
 const FIRST = { acts: 3, people: 21, songs: 6, sessions: 2, backline: 13, venues: 11, money: 5, merch: 10, tools: 9, insurance: 4 };
@@ -34,6 +34,18 @@ const FIRST = { acts: 3, people: 21, songs: 6, sessions: 2, backline: 13, venues
     }
     ok(`${role}: every page calm (one main button, a short More, no more to look at than before)`, !bad.length, bad.join('; '));
   }
+  // Every reminder due at once on Bookings: one group, with no gap between them.
+  await page.evaluate(() => Promise.all([import('./js/roles.js'), import('./js/store.js'), import('./js/util.js')]).then(([r, s, u]) => {
+    r.setRole('all'); const d0 = u.todayISO(), d = new Date(); d.setDate(d.getDate() + 40);
+    s.update(d1 => { d1.bookings.push({ id: 'calm-h', kind: 'show', status: 'hold', date: u.ymd(d), hold: { rank: 1, by: d0 }, updatedAt: Date.now() }); d1.pitches.push({ id: 'calm-p', venueName: 'The Anchor', stage: 'sent', chaseOn: d0, updatedAt: Date.now() }); });
+  }));
+  await go(page, 'bookings'); await toMonth(page); await sleep(300);
+  const due = await page.$$eval('#page .due-line', els => els.map(e => { const r = e.getBoundingClientRect(); return [r.top, r.bottom]; }));
+  ok('Bookings with a hold and a pitch due: two lines at most, read as one group', due.length === 2 && Math.abs(due[1][0] - due[0][1]) < 1, JSON.stringify(due));
+  // The largest text on the narrowest phone: a closed box's line is not cut short.
+  await page.setViewportSize({ width: 320, height: 900 }); await page.evaluate(() => { document.documentElement.dataset.text = 'xlarge'; }); await page.evaluate(() => import('./js/pages/bookings.js').then(m => m.openBooking('s-show1'))); await sleep(400);
+  const cut = await page.$$eval('#page .blk-sum', els => els.filter(e => e.offsetWidth && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2)).map(e => e.textContent));
+  ok('320 px, Extra large: every closed box says where it stands in full', !cut.length, cut.join(' | '));
   ok('no errors in the console', !errors.length, errors.join(' | '));
   await browser.close();
 })();

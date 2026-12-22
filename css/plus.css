@@ -1,5 +1,6 @@
 /* The thirty (docs/layout.md): one section each, between its own two marks, so two of them never touch the same lines. */
 .due-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: var(--hit); margin: 0 0 12px; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg2); color: var(--text); font: inherit; font-weight: 600; text-align: start; cursor: pointer; }
+.due-line:has(+ .due-line) { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; } .due-line + .due-line { border-top-left-radius: 0; border-top-right-radius: 0; border-top: 0; } /* two reminders read as one group */
 .fl-actions { margin-top: 8px; }
 
 /* 01 tours */
