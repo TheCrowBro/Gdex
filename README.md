@@ -221,6 +221,70 @@ and quotes. Every word must match, in any order; capitals and accents don't matt
 4. **Songs and deliverables:** what you worked on, and the rough mix, final mix, master and stems with due dates.
 5. **Quote & invoice:** the hours from the clock go straight onto the invoice.
 
+## More tools, and where they are
+
+Pages stay short: each has one main button, and the tools you need now and then are under **⋯ More**. A closed box on a booking
+says where it stands in one line, and a reminder shows only when something is due.
+
+**Bookings**
+
+- **Tours** (⋯ More on Bookings) groups the shows of one run: its dates, its days off, what the agreed shows pay together, and
+  every day sheet in one print. Between two shows it says about how far and how long the drive is. A show's own page warns you
+  only when that leaves too little time, or under 8 hours' rest.
+- **Pitches** (⋯ More) keeps the venues you've asked for a show, tells you who to chase, and turns a yes into a booking.
+- **Import a calendar** (⋯ More) brings in the dates from a Google, Apple or Outlook calendar file. Tick the ones you want, and
+  tap Undo if you change your mind. The file never leaves your device.
+- **Repeat…** (⋯ More on a booking) makes a residency or a weekly rehearsal: pick every week, 2 weeks or month, untick any dates
+  you don't want, and add them all at once.
+- **Holds:** when a show is on hold, tap its status to say whether you are the 1st, 2nd or 3rd hold and when to decide by.
+  Bookings tells you when that date is close.
+- **Travel & hotels** on a booking keeps every journey and hotel in one place, with references you copy in a tap, and puts them
+  on the day sheet. References stay off it unless you tick them.
+- **Files** on a booking keeps the contract, stage plan or parking pass, as photos or PDFs.
+- **Contract** (Deal & fee, ⋯ More) writes a plain-language performance agreement from the booking, to print, send and mark as
+  signed. It is a starting point, not legal advice.
+
+**On the day**
+
+- **Stage view** (a show's Setlist box) shows one song at a time, very large on black, with the next song under it and your set
+  time counting down. Tap the sides, or use the arrow keys or a foot pedal. Tap **Click** to hear and see each song's tempo; the
+  speaker beside it leaves only the flash.
+- **Load-out** (⋯ More on a booking with gear) ticks the gear in, and back into the van.
+- **Door** (a show's Guest list box): search a name, tap to tick them in, and see how many are still to come. Use one phone on the
+  door: if two change the same show at once, the later change wins.
+- **Show report** appears once a show is over: how many came, your stars, what went well and what to fix. What to fix comes back
+  on the venue's page and in the checklist of your next show there.
+
+**Money and merch**
+
+- **Costs & receipts** (⋯ More on Money): keep a photo or PDF of the receipt with each cost, see the year's costs by category and
+  booking, find the ones without a receipt, and save it all for your accountant.
+- **Mileage** (⋯ More on Money) keeps the trips you drive for your music and works out what they are worth at your own rate.
+- **Profit by show** (⋯ More on Money) shows what each show and tour left you after its costs and mileage, best to worst.
+- **Paid:** after a show, tick each person's share in the Settlement box, or everyone at once under ⋯ More. Money says who you
+  still have to pay.
+- **Merch report** (⋯ More on Merch) shows what your merch took, what sells best and in which sizes, and what to reorder.
+
+**Songs and studio**
+
+- **Change a song's key:** in its Lyrics & chords, tap − or + to see the chords in another key, or pick a capo to see the shapes to
+  play. The song itself changes only when you choose Save in this key.
+- **Releases** (⋯ More on Songs): give a single, EP or album its day, and Tourbook dates the jobs back from it.
+- **Royalty checklist** (⋯ More on Songs) shows where each song is registered, and which still need splits or an ISRC.
+- **Mix notes** (Notes, in a session's Deliverables): write what to change in each mix, with its time and version, and tick each one
+  when it is fixed.
+- **Session recall** on a studio session keeps each source's mic, preamp, settings and photos, to set up the same sound again.
+
+**People, gear and bands**
+
+- **Who's away** (⋯ More on People): note when someone can't play or work, and any booking on those days with them on it says so.
+- **Import contacts** (⋯ More on People) brings people in from your phone or a spreadsheet. Anyone already here is only filled in
+  where something is missing.
+- **Gear care** (⋯ More on Backline) remembers new strings, services and repairs, and tells you when they are due again.
+- **Gear photos:** the first shows on the item's card, and the item's ⋯ More makes a theft report with its photos, serial and value.
+- **Your year in gigs** and **Wish list** (⋯ More on your bands' page) are for the Audiophile, the scout and the Jack of Trades: your
+  year's gigs, bands, venues and top scores as a picture to share, and the bands you want to see next.
+
 ## Keep your things safe
 
 - **Everything stays on this device.** Nothing leaves it except what you turn on or use: a venue's map and address

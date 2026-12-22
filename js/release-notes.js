@@ -5,6 +5,43 @@
 //   { id, date: 'YYYY-MM-DD', bullets: ['…'], more: ['…'] }
 export const NOTES = [
   {
+    id: 3, date: '2026-12-23',
+    bullets: [
+      'Thirty new tools, mostly tucked under ⋯ More, so your pages stay simple.',
+      'Tours: group a run of shows, with its dates, days off, drive times and fees.',
+      'Stage view: your setlist one song at a time, large enough to read on stage.',
+      'Costs & receipts: keep a photo of the receipt with each cost.',
+      'Who’s away: Tourbook warns you when a booking lands on a day someone can’t play.',
+      'Your year in gigs: see your year on one card, and share it as a picture.',
+    ],
+    more: [
+      'Pitches: keep track of the venues you’ve asked for a show, and who to chase.',
+      'Import a calendar: bring in dates from Google, Apple or Outlook, and choose which to add.',
+      'Repeat a booking every week, 2 weeks or month, and undo it if you change your mind.',
+      'Holds can be 1st, 2nd or 3rd, with a date to decide by.',
+      'Travel & hotels: add vans, flights, trains and hotels to a booking and its day sheet.',
+      'Files: keep the contract, stage plan or parking pass with a booking.',
+      'Contracts: turn a show’s deal into a plain-language agreement to print and sign.',
+      'A click in Stage view: the metronome at each song’s own tempo, or a silent flash.',
+      'Load-out: tick the gear back into the van so nothing is left behind.',
+      'Door mode: tick guests in with one tap, plus-ones included.',
+      'Show report: note how a show went. What to fix comes back next time you play there.',
+      'Mileage: log your trips and see what they are worth at your own rate.',
+      'Profit by show: see what you kept from each show and tour.',
+      'Tick who’s been paid after a show, and see who you still owe.',
+      'Merch report: see your best sellers and what to reorder.',
+      'Change a song’s key, or pick a capo, and see the chords to play.',
+      'Releases: pick a release day and get a short list of jobs with dates.',
+      'Royalty checklist: tick where each song is registered.',
+      'Mix notes: write what to change at 1:23, and tick it off when it’s fixed.',
+      'Session recall: note each source’s mic, preamp and settings, with photos.',
+      'Gear care: log new strings and repairs, and see what’s due next.',
+      'Gear photos: print them with your inventory, or make a theft report.',
+      'Import contacts: bring people in from your phone or a spreadsheet.',
+      'Wish list: keep the bands you want to see, and see when one is on your calendar.',
+    ],
+  },
+  {
     id: 2, date: '2026-12-13',
     bullets: [
       'New Merch section: keep your stock and sell at shows. Each sale comes off your stock.',
