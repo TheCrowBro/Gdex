@@ -2116,6 +2116,20 @@ per currency. So:
 <!-- end 19 -->
 
 <!-- 20 merch report -->
+### Merch report (`js/merch-report.js`, `openMerchReport()`, Merch → ⋯ More)
+
+Nothing is stored or written. The inventory in view when it opens (`currentAct()` for a producer and a manager, else every item).
+
+* **The period** (30 days, This year, All; it opens on the first with sales) goes by when each sale was recorded. The sums are
+  `model.merchSales({ itemIds, since })`, so All is what the Merch page's stats say. `shows` in its result is the sales made at
+  each show: the average per show is over shows with a sale; per head, over those with a count (`report.attendance`, else the
+  settlement's tickets and comps).
+* Merch counted by hand on a settlement takes nothing off the stock and has no item, so it is left out, and one line says how much.
+* **To reorder** never changes with the period. An item (or a size) is listed when the last 30 days' sales would use up what is
+  left within 30 days, or when `LOW` or fewer are left and it sold in the past year. The number is enough for 60 days: twice
+  the last 30 days' sales, or a sixth of the year's if more, never under `2 × LOW`, less what is left. Low and not sold in a year is named in one line instead.
+* `tests/specs/x20-merch-report.cjs`.
+
 
 <!-- end 20 -->
 
