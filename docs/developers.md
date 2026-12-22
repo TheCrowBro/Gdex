@@ -1979,6 +1979,11 @@ the network (the rate form's map location is the `place` field of `js/form.js`, 
 * `paidLine(b)` ends the box's closed line: "2 of 4 paid" once settled, only while someone is owed ("still to pay" with one person).
 * `owedTo(personId, { year })` is what someone is still to be paid from settled shows, cancelled ones left out (0 for no one).
   What was paid too much on one show is not taken off another. The Money page's Payouts per person shows it for the year on show.
+* A settled show more than 60 days past with no tick at all counts as not known, so it says nothing in the closed box, `owedTo` or
+  Money (`tracked`, the one place for the rule). Its rows still offer the tick; the first one brings the others back.
+* `paidAllItem(b, sym)` is the settlement's More row "Everyone's been paid", once settled and while two or more are owed: how and
+  the day once, each one still owed ticked with their share in one write.
+* Deleting a person removes them from `paid` on every booking (`js/store.js` `remove`).
 * `tests/specs/x18-paid.cjs`.
 
 <!-- end 18 -->

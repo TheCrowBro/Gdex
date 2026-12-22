@@ -1,6 +1,6 @@
 // Who's been paid (js/payouts.js): a tick on each person's share in the Settlement box, how and when they were paid, what a
 // share changed afterwards leaves to pay, the closed box's line while someone is still owed, and Money's payouts per person.
-const { open, ok, sleep, go, topSheet } = require('../helpers.cjs');
+const { open, ok, sleep, go, moreTool, moreNames } = require('../helpers.cjs');
 const S = '.sheet[aria-label="Mark as paid"]', BOX = '#blk-settlement';
 (async () => {
   const { browser, page, errors } = await open({ sample: true });
@@ -79,6 +79,49 @@ const S = '.sheet[aria-label="Mark as paid"]', BOX = '#blk-settlement';
   await page.evaluate(() => import('./js/store.js').then(s => s.patch('bookings', 's-past', { status: 'cancelled' }))); await sleep(200);
   ok('a cancelled show owes no one', (await owed('s-maya')) === 0);
   await page.evaluate(() => import('./js/store.js').then(s => s.patch('bookings', 's-past', { status: 'settled' }))); await sleep(300);
+
+  /* ---------------- long ago ---------------- */
+  const past = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const redate = async n => { await page.evaluate(date => import('./js/store.js').then(s => s.patch('bookings', 's-past', { date })), past(n)); await sleep(300); };
+  await patchS({ paid: {}, shares: {} }); await redate(60);
+  ok('60 days past with no tick: still counted as owed', /0 of 4 paid/.test(await line()) && (await owed('s-maya')) === 480.65, await line());
+  await redate(61);
+  ok('longer ago with no tick at all: not known, so nothing is said of it', !/paid/.test(await line()) && (await owed('s-maya')) === 0, await line());
+  ok('…its rows still offer the tick', (await page.locator(BOX + ' .po-tick').count()) === 4);
+  const moneySays = async () => { await go(page, 'money'); const Y = past(61).slice(0, 4); while ((await page.locator('.mn-year-now').innerText()) !== Y) { await page.click('#mn-year-prev'); await sleep(200); } return page.locator('.mn-payouts').innerText(); };
+  ok('…and Money says nothing either', !/still to pay/.test(await moneySays()));
+  await show('s-past');
+  await tick('s-maya').click(); await page.click(S + ' .btn.primary'); await sleep(300);
+  ok('one ticked: it is followed in full again', /1 of 4 paid/.test(await line()) && (await owed('s-leo')) === 480.65 && /still to pay/.test(await moneySays()));
+  await show('s-past');
+
+  /* ---------------- everyone at once ---------------- */
+  const A = '.sheet[aria-label="Everyone’s been paid"]', more = async () => { const n = await moreNames(page, BOX); return n.includes('Everyone’s been paid'); };
+  await patchS({ paid: { 's-maya': { at: past(3), how: 'bank', amount: 480.65 }, 's-leo': { at: past(3), how: 'bank', amount: 400 } } }); await sleep(300);
+  await moreTool(page, 'Everyone’s been paid', BOX); await page.waitForSelector(A);
+  const all = await page.locator(A).innerText();
+  ok('Everyone’s been paid: the total, who is owed what, and nobody already paid', /\$1,041\.95/.test(all) && /Leo Grant \$80\.65/.test(all) && /Priya Shah \$480\.65/.test(all) && !/Maya/.test(all) && (await page.locator(A + ' .btn.primary').count()) === 1, all);
+  await page.click(A + ' .seg button:has-text("App")'); await page.locator(A + ' input[type=date]').fill(past(1));
+  const writes = await page.evaluate(() => import('./js/store.js').then(s => { window.po18 = 0; s.afterWrite(() => window.po18++); return 0; }));
+  await page.click(A + ' .btn.primary'); await sleep(400);
+  p = await paid();
+  const did = { at: past(1), how: 'app', amount: 480.65 };
+  ok('each one owed is ticked with their amount, the one already paid as it was', ['s-leo', 's-priya', 's-jonah'].every(id => JSON.stringify(p[id]) === JSON.stringify(did)) && p['s-maya'].how === 'bank', JSON.stringify(p));
+  ok('…in one write', (await page.evaluate(() => window.po18)) === writes + 1);
+  ok('then the closed line is quiet and the row is gone from More', !/ paid/.test(await line()) && !(await more()));
+  await page.evaluate(() => import('./js/store.js').then(s => { const b = s.byId('bookings', 's-past'), { 's-leo': _, ...paid } = b.settlement.paid; s.patch('bookings', 's-past', { settlement: { ...b.settlement, paid } }); })); await sleep(300);
+  ok('with only one owed there is no such row', !(await more()) && /3 of 4 paid/.test(await line()));
+
+  /* ---------------- someone deleted ---------------- */
+  const gone = await page.evaluate(() => import('./js/store.js').then(s => {
+    const b = s.byId('bookings', 's-past'), before = b.settlement.paid;
+    s.upsert('bookings', { id: 'off-it', kind: 'show', date: b.date, status: 'settled', people: ['s-leo'], settlement: { paid: { 's-priya': { at: b.date, how: 'cash', amount: 5 } } } });
+    s.remove('people', 's-priya');
+    const now = s.byId('bookings', 's-past').settlement.paid;
+    return { now: Object.keys(now).sort().join(), kept: 's-priya' in before, other: Object.keys(s.byId('bookings', 'off-it').settlement.paid).length };
+  }));
+  ok('deleting someone takes what they were paid with them, on every show, without changing the old object', gone.now === 's-jonah,s-maya' && gone.kept && gone.other === 0, JSON.stringify(gone));
+  await patchS({ paid: 'none' }); await redate(10); await show('s-past');
 
   /* ---------------- a refusal ---------------- */
   await tick('s-maya').click(); await page.waitForSelector(S);

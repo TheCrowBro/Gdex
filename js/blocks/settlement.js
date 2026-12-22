@@ -6,7 +6,7 @@ import { h, toast, fmtShort, todayISO, ymd } from '../util.js';
 import { moreButton } from '../more-menu.js';
 import { byId } from '../store.js';
 import { sheetTutorial } from '../tour.js';
-import { paidLine, paidTick } from '../payouts.js';
+import { paidLine, paidTick, paidAllItem } from '../payouts.js';
 import { settle, currency, markCheck, dealSummary, bookingTitle } from '../model.js';
 import { num, saveBooking, rowsSheet, copyText, plural, docHead, docFoot, printDoc, saveDoc, textDate, refocus, money } from '../show-common.js';
 
@@ -235,6 +235,7 @@ export default {
           { ico: '🖨', label: 'Print', sub: 'The settlement sheet for the promoter and the band', id: 'sh-st-print', onclick: () => printDoc(doc()) },
           { ico: '⬇', label: 'Save', sub: 'The sheet as a file to keep or send', id: 'sh-st-save', onclick: () => saveDoc(`Settlement – ${bookingTitle(fresh(b))}`, doc()) },
           { ico: '📋', label: 'Copy text', sub: 'To paste into a message', id: 'sh-st-copy', onclick: () => copyText(settlementText(fresh(b), sym), 'Settlement copied') },
+          paidAllItem(b, sym),
           ppl.length > 0 && !equal && { ico: '⚖', label: 'Equal shares again', sub: 'Everyone back to a share of 1', id: 'sh-st-equal', onclick: () => { if (setS(b, { shares: {} })) toast('Everyone back to an equal share'); } },
         ], { name: 'More settlement tools', fk: 'sh-st-more' })));
   },

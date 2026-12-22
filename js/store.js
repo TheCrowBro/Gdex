@@ -142,6 +142,11 @@ export function remove(list, id) {
     const now = Date.now();
     const touch = r => { r.updatedAt = now; };
     if (list === 'people') {
+      // Who's been paid (js/payouts.js), also on a show they were since taken off.
+      d.bookings.forEach(b => {
+        const paid = b.settlement && b.settlement.paid; if (!paid || typeof paid !== 'object' || !Object.hasOwn(paid, id)) return;
+        const { [id]: was, ...rest } = paid; b.settlement = { ...b.settlement, paid: rest }; touch(b);
+      });
       d.bookings.forEach(b => { if ((b.people || []).includes(id)) { b.people = without(b.people, id); if (b.settlement && b.settlement.shares) delete b.settlement.shares[id]; touch(b); } });
       d.acts.forEach(a => { if ((a.members || []).includes(id)) { a.members = without(a.members, id); touch(a); } });
       d.gear.forEach(g => { if (g.owner === id) { g.owner = ''; touch(g); } });
