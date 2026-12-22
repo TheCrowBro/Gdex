@@ -2030,6 +2030,22 @@ the network (the rate form's map location is the `place` field of `js/form.js`, 
 <!-- end 18 -->
 
 <!-- 19 profit -->
+### Profit by show (`js/profit.js`, `openProfit({ year })`, Money → ⋯ More)
+
+Nothing is stored. A year's shows that are done or settled, as Money's "earned" counts them: kept = `bookingIncome` (the invoice,
+else the deal) + `settle(b).merch` − `settle(b).costs` (the Costs box and the night's own, once each) − mileage (`tripsOf`), one sum
+per currency. So:
+
+* With no trips, the shows' part is the profit By act gives on Money; mileage is only here, and the sheet says so.
+* A mileage rate covers fuel: the show's costs with the category Fuel are taken off its mileage (never below nothing, and only in
+  your currency), and the show says so. The costs line always stays the settlement's.
+* Shares and `settlement.paid` split the profit; they are never taken off. One line says how the settlement shares it and why its
+  profit differs (it goes by the deal, not the invoice; it leaves out mileage).
+* No cost and no mileage: "no costs entered", with no percentage. Shows still to come do not count; "Not counted" names played shows
+  not marked done, and what cancelled ones cost (which Costs & receipts does count).
+* Tours (only when one has a show done that year) add up those shows, "4 of 6 shows"; `tourTotals(t).agreed` has the ones to come too.
+* Shows with money in another currency are listed after the others, since two currencies cannot be ranked.
+* `tests/specs/x19-profit.cjs`.
 
 <!-- end 19 -->
 
