@@ -119,7 +119,7 @@ const unfold = t => t.replace(/\r\n /g, '');
   ok('the contact has call, text and email buttons', (await page.locator('.bk-contact a[href^="tel:"]').count()) === 1 && (await page.locator('.bk-contact a[href^="sms:"]').count()) === 1 && (await page.locator('.bk-contact a[href="mailto:rosa@example.com"]').count()) === 1);
   ok('the typed venue has map buttons', (await page.locator('.bk-venue a', { hasText: 'Directions' }).count()) === 1);
   // Under their headings (js/blocks/index.js GROUPS, in Jack of Trades' default order), each group's boxes in block order.
-  const showBlocks = await page.evaluate(() => import('./js/blocks/index.js').then(m => m.GROUPS.flatMap(([g]) => m.blocksFor('show').filter(b => b.group === g).map(b => 'blk-' + b.id))));
+  const showBlocks = await page.evaluate(id => Promise.all([import('./js/blocks/index.js'), import('./js/store.js')]).then(([m, s]) => m.GROUPS.flatMap(([g]) => m.blocksFor('show', s.byId('bookings', id)).filter(b => b.group === g).map(b => 'blk-' + b.id))), SID);
   const onPage = await page.locator('.bk-blocks > .bk-group > details.blk').evaluateAll(els => els.map(e => e.id));
   ok('every box for a show is listed in order under its heading, closed', JSON.stringify(showBlocks) === JSON.stringify(onPage) && (await page.locator('.bk-blocks details.blk[open]').count()) === 0, onPage.join(','));
   await openBox(page, 'advance'); await sleep(200);

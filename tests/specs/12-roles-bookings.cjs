@@ -24,10 +24,10 @@ const sheetText = (page, title) => page.evaluate(t => import('./js/tour.js').the
 const focused = page => page.evaluate(() => (document.activeElement && document.activeElement !== document.body ? document.activeElement.id || document.activeElement.tagName : 'BODY'));
 const MONEY = /\$|\bpaid\b|\bpay\b|\bmoney\b|\bfees?\b|\bdeal\b|settle|invoice|deposit/i;
 // What a role should show for a kind, worked out from its data in js/roles.js (not from the helpers under test).
-const expected = (page, kind) => page.evaluate(k => Promise.all([import('./js/roles.js'), import('./js/blocks/index.js')]).then(([r, b]) => {
+const expected = (page, kind, bid) => page.evaluate(([k, bid]) => Promise.all([import('./js/roles.js'), import('./js/blocks/index.js'), import('./js/store.js')]).then(([r, b, s]) => {
   const rl = r.role(), money = rl.money !== false, hide = rl.hide || [];
-  // The Tickets box is only for a role with tickets (the Audiophile's: 57-tickets checks it), never folded for another; Merch is left off for a role without merch.
-  const all = b.BLOCKS.filter(x => (x.kinds || []).includes(k) && (x.id !== 'tickets' || rl.tickets === true)), left = x => (!money && r.MONEY_BLOCKS.includes(x.id)) || (x.id === 'merch' && rl.merch === false);
+  // The Tickets box is only for a role with tickets (the Audiophile's: 57-tickets checks it), never folded for another; Merch is left off for a role without merch; a box with when(b) (Show report) only where it applies.
+  const all = b.BLOCKS.filter(x => (x.kinds || []).includes(k) && (x.id !== 'tickets' || rl.tickets === true) && (!x.when || x.when(s.byId('bookings', bid)))), left = x => (!money && r.MONEY_BLOCKS.includes(x.id)) || (x.id === 'merch' && rl.merch === false);
   const folded = all.filter(x => hide.includes(x.id) && !left(x));
   const open = (((rl.pages || {}).bookings || {}).open || {})[k] || [];
   // On the page the boxes sit under headings (js/blocks/index.js GROUPS) in the role's group order (pages.bookings.groups;
@@ -36,7 +36,7 @@ const expected = (page, kind) => page.evaluate(k => Promise.all([import('./js/ro
   const rank = x => (want === false ? 0 : order.indexOf(x.group));
   const paged = list => list.map((x, i) => [x, i]).sort((p, q) => rank(p[0]) - rank(q[0]) || p[1] - q[1]).map(p => p[0]);
   return { money, all: paged(all).map(x => x.id), shown: paged(all.filter(x => !hide.includes(x.id) && !left(x))).map(x => x.id), folded: folded.map(x => x.id), titles: folded.map(x => x.title), open };
-}), kind);
+}), [kind, bid]);
 const closedLine = t => (t.length <= 3 ? (t.length < 2 ? t.join('') : `${t.slice(0, -1).join(', ')} and ${t[t.length - 1]}`) : `${t.slice(0, 2).join(', ')} and ${t.length - 2} more`);
 
 (async () => {
@@ -50,7 +50,7 @@ const closedLine = t => (t.length <= 3 ? (t.length < 2 ? t.join('') : `${t.slice
     await page.reload(); await page.waitForSelector('#deck .dk-next'); await sleep(500);
     for (const [bid, kind] of [['s-show1', 'show'], ['s-sess1', 'session'], ['s-reh', 'rehearsal']]) {
       await openB(page, bid);
-      const E = await expected(page, kind);
+      const E = await expected(page, kind, bid);
       const shown = await ids(page, '.bk-blocks [id^="blk-"]');
       ok(`${id}, ${kind}: the boxes the role uses, in order`, JSON.stringify(shown) === JSON.stringify(E.shown), shown.join(','));
       if (id === 'all') ok(`${id}, ${kind}: every box, and no fold, nor a walkthrough step for one`, JSON.stringify(shown) === JSON.stringify(E.all) && (await page.locator('#bk-more').count()) === 0 && !(await steps(page)).includes('More boxes'));

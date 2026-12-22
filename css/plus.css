@@ -199,6 +199,13 @@ body.sv-open { overflow: hidden; }
 /* end 14 */
 
 /* 15 show report */
+.rp { display: grid; gap: 12px; } .rp > p, .rp-lasttime { margin: 0; } .rp-lasttime, .rp-fix { overflow-wrap: anywhere; } .rp-fix { white-space: pre-line; }
+.rp-label { font-size: .8rem; font-weight: 600; color: var(--muted); }
+.rp-came input { max-width: 9rem; }
+.rp-pick { display: grid; grid-template-columns: repeat(5, minmax(0, var(--hit))); }
+.rp-pick button { min-height: var(--hit); padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 1.7rem; line-height: 1; cursor: pointer; }
+.rp-pick .on, .rp-stars { color: var(--accent); }
+.rp-pick button:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; border-radius: 8px; }
 
 /* end 15 */
 
