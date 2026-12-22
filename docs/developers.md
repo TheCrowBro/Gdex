@@ -1836,6 +1836,17 @@ each as sent. `tests/specs/x01-tours.cjs`.
 
 <!-- 02 legs (drive time) -->
 
+**Drive time between shows** (`js/legs.js`). An estimate from the two venues' saved map positions, with no network and nothing
+stored: the straight line × 1.25, at 80 km/h. Always worded "about".
+
+| Export | What it gives |
+| --- | --- |
+| `leg(a, b)` | `{ km, distance, unit, hours, rest, tight }`, or null without both positions. The unit is `db.billing.mileage.unit`, else miles by the person's country or currency, else km. `rest`: minutes left between a's end (`showEnd`) and b's load-in (or its first time) after the drive; null when a time is missing, and then never tight |
+| `legLine(a, b, asked)` | The line in a tour: "≈ 190 mi · about 4 h", with "⚠ under 8 h rest" or "⚠ not enough time" when tight; under 5 km, or with a flight or train booked between them, nothing. Without a position, a button to the venue: only for a show still to come within 7 days of the one before it, and once per venue (`asked`, a Set per drawing) |
+| `legWarning(b)` | `#bk-leg` on a coming show's header, only when tight against the act's agreed (not held or offered) show before or after it: one line, the worse of the two. Never for a scout or an Audiophile |
+
+`tight`: under 8 hours' rest on back-to-back days, or a drive that does not fit on one day. `tests/specs/x02-legs.cjs`.
+
 <!-- end 02 -->
 
 <!-- 03 travel & hotels -->

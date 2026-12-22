@@ -19,6 +19,8 @@
 /* end 01 */
 
 /* 02 legs (drive time) */
+.lg-line { overflow-wrap: anywhere; } .lg-tight { color: var(--danger); font-weight: 600; overflow-wrap: anywhere; } .lg-line .lg-tight { display: inline-block; }
+.lg-ask { min-height: var(--hit); margin: -6px 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; text-decoration: underline; overflow-wrap: anywhere; cursor: pointer; }
 
 /* end 02 */
 
