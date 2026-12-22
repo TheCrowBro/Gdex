@@ -63,7 +63,7 @@ Never publish, deploy, merge, or touch another branch. Do not start agents of yo
 **Report** (short, plain): what a person now sees and where, last commit, specs run with counts per leg, best two screenshot paths,
 anything undone, any file you touched outside your own, one README sentence for the owner's guide and one release-note bullet.
 
-**Already in the base** (merged): Files on a booking, Who’s away, Costs & receipts (`plusItems("money", { year })`), Travel & hotels, Pitches, Repeat bookings (`copyOf` gives copied costs new ids), Mileage (`tripsOf`, `tripValue`, `tripCurrency`).
+**Already in the base** (merged): Files on a booking, Who’s away, Costs & receipts (`plusItems("money", { year })`), Travel & hotels, Pitches, Hold order, Repeat bookings (`copyOf` gives copied costs new ids), Mileage (`tripsOf`, `tripValue`, `tripCurrency`).
 
 **A sheet's own ⋯ More** needs commit d7fa53d (it closed at once inside a sheet). It is in `next-base`; if your branch lacks it:
 `git cherry-pick d7fa53d`. Do not fix it another way.

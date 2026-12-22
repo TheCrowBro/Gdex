@@ -13,3 +13,6 @@
 OPEN: terms.html says what a day sheet carries (names accommodation, not travel): the owner's call.
 09 README: Pitches (Bookings, ⋯ More) keeps the venues you've asked for a show, tells you who to chase, and turns a yes into a booking.
 09 NOTE: Pitches: keep track of the venues you've asked for a show, and see on Bookings when one needs chasing.
+05 README: When a show is on hold, tap its status to say whether you are the 1st, 2nd or 3rd hold and when to decide by; the Bookings page tells you when that date is close.
+05 NOTE: Holds can now be 1st, 2nd or 3rd, with a decide-by date and a reminder on the Bookings page when it's close.
+TODO at the end: the Bookings page can show two due lines (holds, pitches): see they sit as one quiet group.
