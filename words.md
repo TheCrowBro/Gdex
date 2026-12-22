@@ -36,3 +36,6 @@ OWNER to know: Profit by show takes a show's Fuel costs off its mileage, as a mi
 10 NOTE: Import your calendar: bring in dates from Google, Apple or Outlook, and choose which to add.
 18 README: After a show, tick Paid on each person's share in the Settlement box (cash, bank or app, and the day); Tourbook says how many have been paid, what is left if a share changes, and on the Money page who you still have to pay.
 18 NOTE: Tick who's been paid after a show, and see on the Money page who you still owe.
+14 README: On the night, open the show's Guest list and tap Door: search a name, tap to tick them in, and see how many are still to come.
+14 NOTE: Door mode for the guest list: big names, one tap to tick someone in, plus-ones counted as they arrive, and the screen stays on.
+OWNER to know: two phones ticking the same show's guests at once: the later save wins (a booking syncs whole).
