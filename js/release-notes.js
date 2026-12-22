@@ -5,7 +5,7 @@
 //   { id, date: 'YYYY-MM-DD', bullets: ['…'], more: ['…'] }
 export const NOTES = [
   {
-    id: 3, date: '2026-12-23',
+    id: 3, date: '2026-12-22',
     bullets: [
       'Thirty new tools, mostly tucked under ⋯ More, so your pages stay simple.',
       'Tours: group a run of shows, with its dates, days off, drive times and fees.',
