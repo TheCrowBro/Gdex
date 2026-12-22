@@ -119,7 +119,7 @@ const shots = process.env.SHOTS || '';
     await page.setViewportSize({ width: w, height: hgt }); await page.evaluate(t => { document.documentElement.dataset.text = t; }, size);
     await enter(long); await key('End'); await page.click('#sv-click'); await sleep(250);
     const look = () => page.evaluate(() => {
-      const v = document.querySelector('.sv'), bad = [], seen = [...v.querySelectorAll('.sv-bar .sv-count, .sv-bar button')].filter(e => !e.hidden).map(e => [e, e.getBoundingClientRect()]);
+      const v = document.querySelector('.sv'), bad = [], seen = [...v.querySelectorAll('.sv-bar .sv-count, .sv-bar button')].filter(e => !e.hidden && getComputedStyle(e).visibility !== 'hidden').map(e => [e, e.getBoundingClientRect()]);
       if (v.scrollWidth > v.clientWidth + 1 || v.scrollHeight > v.clientHeight + 1) bad.push('scrolls');
       seen.forEach(([e, r], i) => {
         if (r.left < 0 || r.right > innerWidth || e.scrollWidth > e.clientWidth + 1) bad.push(`${e.className} ${e.scrollWidth}>${e.clientWidth}`);

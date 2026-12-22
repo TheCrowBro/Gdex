@@ -3,6 +3,7 @@
 // Each spec prints PASS / FAIL lines; the run fails if any FAIL appears or a spec crashes.
 //   node tests/run.mjs            every spec
 //   node tests/run.mjs songs 20-  only specs whose file name contains one of the words
+//   TOURBOOK_PART=2/3 node tests/run.mjs   the second of three parts (every third spec): run every part for the whole suite
 import { spawn } from 'node:child_process';
 import { readdirSync, mkdirSync, rmSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
@@ -18,7 +19,9 @@ process.on('SIGINT', () => { clean(); process.exit(130); }); process.on('SIGTERM
 const server = await serve(root);
 const url = `http://localhost:${server.address().port}/`;
 let failed = 0, passed = 0;
-for (const f of readdirSync(join(here, 'specs')).filter(n => /\.(c?js|mjs)$/.test(n)).sort()) {
+const [part, parts] = (process.env.TOURBOOK_PART || '1/1').split('/').map(Number);
+if (!(Number.isInteger(parts) && Number.isInteger(part) && part >= 1 && part <= parts)) { console.error(`TOURBOOK_PART is "${process.env.TOURBOOK_PART}": write it as 2/3`); server.close(); clean(); process.exit(1); }
+for (const f of readdirSync(join(here, 'specs')).filter(n => /\.(c?js|mjs)$/.test(n)).sort().filter((_, i) => i % parts === part - 1)) {
   if (only.length && !only.some(o => f.includes(o))) continue;
   process.stdout.write(`\n=== ${f} ===\n`);
   const code = await new Promise(res => {

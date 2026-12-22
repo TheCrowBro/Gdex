@@ -34,11 +34,38 @@ jobs:
       - run: |
           echo "::error::Nothing was published. Run this workflow on main and type exactly: publish tourbook (docs/go-live.md)."
           exit 1
-  publish:
+  tests:
+    # Every test, with licences off (as the repository is) and with them live, each in three parts: the publish job waits
+    # for all six and does not start unless every one passed. No secret reaches this job.
+    name: tests (licences ${{ matrix.licence }}, part ${{ matrix.part }} of 3)
     if: github.ref == 'refs/heads/main' && inputs.confirm == 'publish tourbook'
     runs-on: ubuntu-latest
-    # Both legs of the tests run here one after the other, a little over 30 minutes each, before anything is published.
-    timeout-minutes: 120
+    timeout-minutes: 60
+    strategy:
+      matrix:
+        licence: ['off', 'on'] # quoted: some YAML readers take bare on and off for true and false
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      - run: npm ci --prefix cloudflare
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+        env:
+          TOURBOOK_LICENCE: ${{ matrix.licence }}
+          TOURBOOK_PART: ${{ matrix.part }}/3
+  publish:
+    needs: tests
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'publish tourbook'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     # The Cloudflare secrets live only in this Environment, which approves each run where it has a required reviewer
     # (docs/licence-server.md).
     environment: tourbook-live
@@ -52,13 +79,8 @@ jobs:
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
-      - name: Wrangler at the exact version in cloudflare/package-lock.json (the licence server's specs use it too)
+      - name: Wrangler at the exact version in cloudflare/package-lock.json
         run: npm ci --prefix cloudflare
-      - run: npx playwright install --with-deps chromium
-      - name: The tests, with licences off (as the repository is) and with them live
-        run: |
-          npm test
-          TOURBOOK_LICENCE=on npm test
       - name: Stamp the build (installed copies update to it)
         run: node tools/stamp-build.mjs
         env:
