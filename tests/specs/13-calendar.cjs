@@ -680,8 +680,9 @@ async function press(page, loc, ms) {
   ok('the month keeps its dots on a phone, with the lines in the page for wider screens', (await page.locator('.bk-monthview .bk-dots').count()) >= 1 && (await page.locator('.bk-monthview .bk-minis').count()) >= 1 && (await page.locator('.bk-monthview .bk-day-tall').count()) === 0);
   // A booking over several days is named once in a row of the two weeks: on its first day (or on a Monday, where a row
   // starts), not again on a 1st it runs over in the middle of the row. The month names it on the 1st: the days before
-  // are on another page there. The next 1st of a month that is not a Monday, and the day before it.
-  const first1 = await page.evaluate(() => import('./js/util.js').then(u => { const d = new Date(); d.setDate(1); do d.setMonth(d.getMonth() + 1); while (d.getDay() === 1); return u.ymd(d); }));
+  // are on another page there. The next 1st of a month that is not a Monday and is
+  // four weeks off or more, clear of the other bookings this spec makes, and the day before it.
+  const first1 = await page.evaluate(() => import('./js/util.js').then(u => { const d = new Date(); d.setDate(1); do d.setMonth(d.getMonth() + 1); while (d.getDay() === 1 || d - Date.now() < 28 * 864e5); return u.ymd(d); }));
   const eve = await plus(page, first1, -1);
   await put(page, 'bookings', { id: 'c-R', kind: 'show', status: 'confirmed', title: 'Marrow', date: eve, endDate: first1, venueName: 'Field', setTime: '23:30' }); await sleep(300);
   await toDay(page, first1); await view(page, 'two');
