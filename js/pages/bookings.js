@@ -37,7 +37,7 @@ import { workMark, gateWork, mayWork } from '../licence-state.js';
 // name that is in no list is asked about before the save ("Add to your lists?").
 import { boxKey, exactAll } from '../combo.js';
 import { canChangeQuietly } from '../store.js';
-import { addActNamed, eatSecondClick } from './acts.js';
+import { addActNamed, eatSecondClick, onWishList } from './acts.js';
 import { addVenueNamed } from './venues.js';
 
 /* ------------------------------- words ------------------------------- */
@@ -326,7 +326,7 @@ function editBookingNow(b, { focus = '', onSaved = null } = {}) {
       const stored = upsert('bookings', rec);
       if (!stored) return; // refused by the licence (read-only): nothing was stored, and the licence's sheet says so
       haptic();
-      if (isNew) { toast(`${kindWord(kind)} added`); openBooking(stored.id); } else toast('Saved');
+      if (isNew) { toast(`${kindWord(kind)} added${kind === 'show' && lastDay(stored) >= todayISO() && onWishList(byId('acts', stored.actId)) ? '. On your wish list!' : ''}`); openBooking(stored.id); } else toast('Saved');
       if (onSaved) onSaved(stored);
     },
     onDelete: isNew ? null : () => { if (remove('bookings', b.id) !== false) { toast('Booking deleted'); haptic(30); } },
