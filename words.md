@@ -55,3 +55,6 @@ OWNER to know: the click's sound was tested in a browser on this computer only, 
 29 README: Under More on your bands' page, Your year in gigs adds up the gigs, bands, venues and top scores you logged each year, and makes a picture of it to share.
 29 NOTE: Your year in gigs: see your year's gigs, bands, venues and top scores on one card, and share it as a picture.
 OWNER to know: sharing the picture through a phone's share sheet was tested with a stand-in, not on a phone.
+28 README: People › ⋯ More › Import contacts brings people in from your phone or a spreadsheet: tick who to keep, and anyone already here is only filled in where something is missing.
+28 NOTE: Import contacts: bring people in from a contacts file or a spreadsheet, and tick who to keep.
+OWNER to know: Android's own contact picker was tested with a stand-in, not on a phone.
