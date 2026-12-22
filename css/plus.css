@@ -293,6 +293,15 @@ body.sv-open { overflow: hidden; }
 /* end 24 */
 
 /* 25 session recall */
+.rc-row { all: unset; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: var(--hit); padding: 8px 4px; border-bottom: 1px solid var(--line); cursor: pointer; color: var(--text); }
+.rc-row:hover { background: var(--bg2); }
+.rc-row:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+.rc-row > :last-child:not(.rc-text) { white-space: nowrap; }
+.rc-text { display: grid; gap: 1px; min-width: 0; overflow-wrap: anywhere; }
+.rc-says { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+#rc-all, #rc-from-all { margin-top: 8px; }
+.rc-box .actions { display: flex; flex-wrap: nowrap; }
+.rc-box .actions .btn { width: auto; flex: none; } .rc-box .actions #rc-add { flex: 1; max-width: 26rem; }
 
 /* end 25 */
 

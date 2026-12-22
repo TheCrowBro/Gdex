@@ -2153,6 +2153,18 @@ each; `mixNotesText` is the text for the engineer. `tests/specs/x24-mixnotes.cjs
 
 <!-- 25 session recall -->
 
+#### Session recall (`js/blocks/recall.js`)
+
+A box on every studio session (`recall`, order 37, Music): `db.recalls { id, bookingId, songId, source, mic, pre, chain,
+settings, notes }`, one record per source, read as text whatever is stored and shown in the order noted (`createdAt`). The
+closed line counts them; past nine, the first eight and Show all. A row opens its form: source, mic, preamp, settings and
+photos in view, the rest under More details (`foldFields`, `js/blocks/travel.js`). Photos are files with `of: 'recall'`: a new
+source's are kept once it is saved, an existing one's as they are added. `store.remove` drops both with the session.
+
+Under the box's More, each only when it applies: **Copy from another session** (sessions with the same act, or the same typed
+client, the newest first; sources already here are skipped, photos are not copied, a song only when it is on this session too)
+and **Print recall sheet** (columns nobody filled in are left out; the photos follow). `tests/specs/x25-recall.cjs`.
+
 <!-- end 25 -->
 
 <!-- 26 gear care -->
