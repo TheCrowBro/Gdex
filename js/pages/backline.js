@@ -15,6 +15,7 @@ import { formerlyNote } from '../model.js'; // "formerly The Night Owls": a book
 // Gear by band (item 17): the act an item is for, who paid for it, and the sums; every reading of them is the model's.
 import { gearActId, gearPaidBy, gearWorth, gearInvested, earlierNames } from '../model.js';
 import { actWord, moneyShown, gearByBand } from '../roles.js';
+import { careLine, careText, logCare, openGearCare } from '../gear-care.js'; // the thirty, 26
 
 // What the page is showing. Kept here so it survives the redraw after every change.
 const S = { view: 'items', q: '', owner: '' }; // owner: '' everyone, 'band' (nobody's own), or a person's id
@@ -119,6 +120,7 @@ function itemsView(draw) {
   const clear = h('button', { type: 'button', class: 'btn ghost', id: 'bl-clear', onclick: () => { S.q = ''; S.owner = ''; draw(); } }, 'Show everything');
   return [
     ...head(draw),
+    careLine(), // one line, only while something is late or due within 7 days
     all.length > 0 && h('div', { class: 'stats bl-stats' }, stat(units, units === 1 ? 'item' : 'items'), stat(fmtMoney(total), 'total value', 'bl-total'), stat(booked, 'booked ahead')),
     noValue > 0 && h('p', { class: 'note small bl-novalue' }, `${plural(noValue, 'item has', 'items have')} no value yet, so the total leaves ${noValue === 1 ? 'it' : 'them'} out.`),
     owners.length > 0 && h('div', { class: 'chips bl-owners', role: 'group', 'aria-label': 'Whose gear' },
@@ -282,7 +284,7 @@ function openGearNow(id) {
     }
     const n = qtyOf(g), owner = ownerOf(g), now = todayISO();
     const all = bookingsWith(id), next = all.filter(b => isAhead(b, now)), past = all.filter(b => !isAhead(b, now)).sort(byDayPlayDesc); // newest day first, a day in playing order
-    const packs = db.kits.filter(k => (k.items || []).includes(id));
+    const packs = db.kits.filter(k => (k.items || []).includes(id)), care = careText(id);
     body.replaceChildren(...nodes(
       h('dl', { class: 'bl-kv' },
         row('Category', catOf(g)), row('Make', g.make), row('Model', g.model), row('Serial', g.serial),
@@ -295,10 +297,15 @@ function openGearNow(id) {
         row(`For ${actWord()}`, gearActId(g) ? actLabel(byId('acts', gearActId(g))) : null),
         row('Paid by', paidLabel(g)),
         row('Where it is', g.location),
+        row('Care', care && h('button', { type: 'button', class: 'bl-link', id: 'bl-care', 'data-fk': 'bl-care', onclick: () => openGearCare({ gearId: id }) }, care + '\u00a0›')),
         row('Notes', g.notes)),
       h('div', { class: 'actions bl-sheet-actions' },
         h('button', { type: 'button', class: 'btn primary', id: 'bl-edit', onclick: () => editGear(g) }, '✎ Edit'),
-        h('button', { type: 'button', class: 'btn ghost', id: 'bl-move', onclick: () => moveItem(g) }, '📍 Move')),
+        h('button', { type: 'button', class: 'btn ghost', id: 'bl-move', onclick: () => moveItem(g) }, '📍 Move'),
+        // The item's own More: a plain list, one row a tool.
+        moreButton([
+          { ico: '🔧', label: 'Log care', sub: 'New strings, a service or a repair', id: 'bl-log-care', onclick: () => logCare({ gearId: id }) },
+        ], { name: 'More tools for this item', fk: 'bl-sheet-more' })),
       packs.length > 0 && h('p', { class: 'small bl-in-packs' }, h('span', { class: 'muted' }, 'In stage packs: '), packs.map(k => (k.name || 'Untitled pack') + (packCount(k, g) > 1 ? ` ×${packCount(k, g)}` : '')).join(', ')),
       h('section', { class: 'bl-bookings' },
         h('h3', null, `Coming up (${next.length})`),
@@ -591,7 +598,7 @@ const PACK_STEPS = [
 ];
 const ITEM_SHEET_STEPS = [
   { title: 'The details', text: 'Make, model, serial, value and whose it is. Tap the owner to open their card.', target: ['.bl-kv'] },
-  { title: 'Edit or move it', text: 'Edit changes anything, or deletes the item. Move says where it is right now: the van, the rehearsal room, the repair shop.', target: ['.bl-sheet-actions'] },
+  { title: 'Edit or move it', text: 'Edit changes anything, or deletes the item. Move says where it is right now: the van, the rehearsal room, the repair shop. Under More: log new strings, a service or a repair.', target: ['.bl-sheet-actions'] },
   { title: 'Where it is booked', text: 'The shows, sessions and rehearsals it is on: tap one to open it. A warning flags a same-day clash, or a booking that needs more than you own.', target: ['.bl-bookings'] },
 ];
 const FORM_STEPS = [

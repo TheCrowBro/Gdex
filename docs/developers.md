@@ -2138,6 +2138,21 @@ still to come and the release days as all-day events (`daysIcs` in `js/ics.js`).
 
 <!-- 26 gear care -->
 
+**Gear care** (`js/gear-care.js`). `db.care` holds `{ id, gearId, kind: 'strings' | 'service' | 'repair' | 'other', date, nextDue,
+note, cost }`, with its own currency (`mineFields()`) once it has a cost. A *job* is an item and a kind (for `'other'`, its note
+too): only a job's latest record says when it is due, so logging it again answers the date before it, and one left with no
+`nextDue` ends it.
+
+* `openGearCare({ gearId })`: Backline → ⋯ More (`js/plus.js`), or one item's care only, from the line on its sheet. Due now, due
+  within 30 days, the last three, then what is due later, folded. Done opens the form with the item and the work filled in.
+* `logCare({ gearId, kind, note })`, or a stored record to edit: the form. The gap planned the last time is filled in as the next
+  date; a gap only found between the last two times is offered as a chip, never filled in. A gap picked moves with the day done.
+* `careText(gearId)`: "Strings: 6 weeks ago · due 3 Feb" for the item's sheet, `''` with no care. `careLine()`: the page's
+  `dueLine` while something is late or due within 7 days, else `null`.
+* The item's sheet has a ⋯ More (`openGearNow` in `js/pages/backline.js`, a plain `moreButton` list): a tool for one item adds a row.
+* Deleting an item deletes its care (`js/store.js` `remove`). The cost is shown only where money is (`moneyShown()`), and is not
+  part of any total. `tests/specs/x26-gear-care.cjs`.
+
 <!-- end 26 -->
 
 <!-- 27 gear photos -->

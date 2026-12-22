@@ -66,7 +66,7 @@ const openMore = async (page, scope = '#page') => { await page.click(`${scope} .
   /* ---------------- Backline ---------------- */
   await go(page, 'backline');
   ok('Backline: title · More · + Add', await page.evaluate(() => { const k = [...document.querySelectorAll('#page .bl-head .more-btn, #page .bl-head #bl-add')]; return k.length === 2 && k[0].classList.contains('more-btn'); }));
-  ok('Backline’s More is named "More backline tools" and holds Inventory and CSV', (await page.getAttribute('#page .more-btn', 'aria-label')) === 'More backline tools' && (await moreNames(page)).join() === 'Inventory,CSV');
+  ok('Backline’s More is named "More backline tools" and holds Gear care, Inventory and CSV', (await page.getAttribute('#page .more-btn', 'aria-label')) === 'More backline tools' && (await moreNames(page)).join() === 'Gear care,Inventory,CSV');
   ok('the old row of Inventory and CSV buttons is gone', (await page.locator('#page .bl-docs').count()) === 0);
   await moreTool(page, 'Inventory');
   await page.waitForSelector('.sheet[aria-label="Backline inventory"]');
