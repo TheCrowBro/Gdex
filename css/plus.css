@@ -11,6 +11,16 @@
 /* end 02 */
 
 /* 03 travel & hotels */
+.tv-row { display: grid; grid-template-columns: 1.7rem minmax(0, 1fr) auto; align-items: center; column-gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.tv-ico { font-size: 1.2rem; text-align: center; align-self: start; padding-top: 8px; }
+.tv-text { min-width: 0; }
+.tv-main { all: unset; box-sizing: border-box; display: grid; align-content: center; width: 100%; min-height: var(--hit); cursor: pointer; overflow-wrap: anywhere; }
+.tv-main:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+.tv-links { overflow-wrap: anywhere; }
+.tv-links a { display: inline-block; padding: 6px 0; }
+.tv-copy { max-width: 9rem; overflow-wrap: anywhere; white-space: normal; }
+.tv-box .actions { display: grid; grid-template-columns: 1fr 1fr; }
+@media (max-width: 360px) { .tv-row { grid-template-columns: 1.7rem minmax(0, 1fr); } .tv-copy { grid-column: 2; justify-self: start; max-width: 100%; margin: 2px 0 4px; } }
 
 /* end 03 */
 

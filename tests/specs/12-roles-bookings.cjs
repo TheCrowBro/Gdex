@@ -77,7 +77,8 @@ const closedLine = t => (t.length <= 3 ? (t.length < 2 ? t.join('') : `${t.slice
   ok('manager: a session’s fold reads “Session clock and Take log”', (await page.locator('#bk-more > summary .blk-sum').innerText()) === 'Session clock and Take log');
   await setRole(page, 'scout');
   await openB(page, 's-show1');
-  ok('scout: a show’s fold reads “Advance checklist, Running order and 4 more”', (await page.locator('#bk-more > summary .blk-sum').innerText()) === 'Advance checklist, Running order and 4 more');
+  const folded = await page.evaluate(() => Promise.all([import('./js/blocks/index.js'), import('./js/store.js')]).then(([m, s]) => m.foldedFor('show', s.byId('bookings', 's-show1')).length));
+  ok('scout: a show’s fold reads “Advance checklist, Travel & hotels and” how many more', folded >= 7 && (await page.locator('#bk-more > summary .blk-sum').innerText()) === `Advance checklist, Travel & hotels and ${folded - 2} more`, String(folded));
   ok('the booking’s walkthrough has a step for the fold', (await steps(page)).includes('More boxes'));
 
   /* ---------------- the fold opens, stays open, and its boxes work ---------------- */
