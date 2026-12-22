@@ -67,6 +67,9 @@ const F = 's-fest', O = 's-show2';
   const said = { far: await line(8), week: await line(7), three: await line(3), one: await line(1), today: await line(0), past: await line(-1), two: await line(3, 5), sameDay: await line(3, 3), mixed: await line(-2, 4) };
   ok('the line shows only within 7 days or past, and says how many and when', same(said, { far: '', week: `1 hold to decide by ${short(iso(7))}`, three: `1 hold to decide by ${wd(3)}`, one: '1 hold to decide by tomorrow', today: '1 hold to decide today', past: '1 hold to decide, overdue',
     two: `2 holds to decide, the first by ${wd(3)}`, sameDay: `2 holds to decide by ${wd(3)}`, mixed: '2 holds to decide, 1 overdue' }), JSON.stringify(said));
+  const step = () => page.evaluate(() => import('./js/pages/bookings.js').then(m => m.bookings.tutorial().some(x => x.title === 'Holds to decide')));
+  const withLine = await step(); await line(9); const without = await step(); await line(-2, 4);
+  ok('the walkthrough names the line only while it shows', withLine && !without);
   ok('there is one line', (await page.locator('.due-line#bk-holds-due').count()) === 1);
   await shot('line');
   await page.click('#bk-holds-due'); await sleep(300);

@@ -16,7 +16,7 @@ import { moneyShown, sectionName, actWord } from './roles.js';
 import { runOfDay } from './ics.js';
 import { plusItems, plusSteps } from './plus.js';
 import { moreButton } from './more-menu.js';
-import { holdsDue } from './holds.js';
+import { holdsDue, dueHolds } from './holds.js';
 import { isoOk, monthStart, addDays, safeColor, actStyle, tone, pill, multi, dateRange, sortByName, capital, KIND_CHIP, cardExtras, CAL_MODES, saveCalMode } from './bookings-kit.js';
 import { formerlyLine } from './bookings-kit.js'; // "formerly The Night Owls" under the name of a booking from before its act changed its name
 
@@ -523,7 +523,7 @@ export function calendarSteps(ctx) {
   const mode = modeOf(X.S);
   return [
     { title: 'New booking', text: 'Add a show, a studio session, a rehearsal or anything else in the diary.', target: ['.bk-new'] },
-    { title: 'Holds to decide', text: 'Shows on hold whose decide-by date is close or past. Tap to confirm or release them.', target: ['#bk-holds-due'] },
+    ...(dueHolds().length ? [{ title: 'Holds to decide', text: 'Shows on hold whose decide-by date is close or past. Tap to confirm or release them.', target: ['#bk-holds-due'] }] : []),
     ...plusSteps('calendar', '.page-head .more-btn'),
     { title: 'Export calendar', text: moneyShown() ? 'Under More: saves your upcoming bookings as a calendar file for Apple, Google or Outlook Calendar, or to send to the band. No fees or deals go in it.' : 'Under More: saves your upcoming bookings as a calendar file for Apple, Google or Outlook Calendar.', target: ['.page-head .more-btn'] },
     { title: 'Views', text: 'Month, 2 weeks, Week, 3 days or Day. Tourbook opens on the one you picked here last.', target: ['.bk-views'] },
