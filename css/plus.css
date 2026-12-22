@@ -214,6 +214,20 @@ body.sv-open { overflow: hidden; }
 /* end 23 */
 
 /* 24 mix notes */
+.sd-dl { grid-template-columns: minmax(0, 1fr) auto auto auto; }
+@media (max-width: 559px) { /* with a due date: the name and ✎, then the date and Notes; without: all on one line while it fits */
+  .sd-dl { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+  .sd-dl .check { flex: 1 1 8rem; } .sd-dl:has(.sd-due) .check { flex-basis: calc(100% - var(--hit) - 12px); }
+  .sd-dl:has(.sd-due) .mx-open { order: 2; margin-left: auto; } .sd-dl .sd-due { order: 1; margin: 0 auto 0 42px; }
+}
+.mx-name { overflow-wrap: anywhere; } .mx-sum { margin: 2px 0 0; }
+.mx-versions { margin: 0; padding: 3px; } .mx-versions .chip { min-width: var(--hit); }
+.mx-add { display: flex; flex-wrap: wrap; gap: 6px; } .mx-add .btn { flex: none; width: auto; margin-left: auto; }
+#mx-text { flex: 1 1 9rem; min-width: 0; width: auto; } #mx-time { flex: none; width: 4.6rem; font-variant-numeric: tabular-nums; }
+.mx-list { display: grid; gap: 8px; } .mx-list > p { margin: 0; }
+.mx-note { border-bottom: 1px solid var(--line); } .mx-note:last-child { border-bottom: 0; }
+.mx-at { flex: none; min-width: 2.6rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent); }
+.mx-words { min-width: 0; overflow-wrap: anywhere; }
 
 /* end 24 */
 
