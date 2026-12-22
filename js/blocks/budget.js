@@ -1,14 +1,16 @@
 // The Costs box on every booking: what it costs you (travel, fuel, the van, a hotel, per diems, hire, crew, players),
 // line by line, against what it brings in, so the expected profit is plain before the day. b.budget is an array of
 // { id, cat, desc, amount }: model.settle() reads it too, so a show's settlement takes these costs off the night.
-// Private: costs never go onto a quote, an invoice, a day sheet or a link.
-import { h, sheet, toast, uid } from '../util.js';
-import { byId, update } from '../store.js';
+// Each row's 📎 opens its receipts (files with of: 'receipt' and the row's id: js/files.js). Money → More → Costs &
+// receipts (js/costs.js) shows the same rows for a year. Private: costs never go onto a quote, an invoice, a day sheet or a link.
+import { h, sheet, toast, uid, fmtShort } from '../util.js';
+import { byId, update, remove, subscribe } from '../store.js';
 import { openForm } from '../form.js';
-import { fmtMoney, bookingIncome, incomeInvoice, settle, venueOf, daysSpan, minutesBetween } from '../model.js';
+import { fmtMoney, bookingIncome, incomeInvoice, settle, venueOf, daysSpan, minutesBetween, bookingTitle } from '../model.js';
 import { docCur, mine, sameCur } from '../money-currency.js';
 import { plannedHours } from '../clock.js';
 import { sheetTutorial } from '../tour.js';
+import { filesOf, addFiles, fileStrip } from '../files.js';
 
 export const BUDGET_CATS = ['Travel', 'Fuel', 'Van hire', 'Accommodation', 'Per diems', 'Backline hire', 'PA hire', 'Crew', 'Session players', 'Studio', 'Merch stock', 'Marketing', 'Other'];
 const HINTS = { Travel: 'e.g. Train tickets, flights', Fuel: 'e.g. Diesel for the van', 'Van hire': 'e.g. Splitter van, two days', Accommodation: 'e.g. Hotel, 2 rooms', 'Per diems': 'e.g. 4 people × $25', 'Backline hire': 'e.g. Drum kit and bass amp', 'PA hire': 'e.g. PA and engineer', Crew: 'e.g. FOH engineer', 'Session players': 'e.g. Trumpet player', Studio: 'e.g. Room hire, engineer', 'Merch stock': 'e.g. 50 T-shirts', Marketing: 'e.g. Posters, social ads', Other: 'What it is' };
@@ -21,25 +23,82 @@ const catIndex = c => { const i = BUDGET_CATS.indexOf(c); return i < 0 ? BUDGET_
 // Changes the booking's cost lines as they are now (the record is read again inside the update).
 const changeCosts = (bookingId, fn) => update(d => { const x = d.bookings.find(r => r.id === bookingId); if (!x) return; x.budget = fn(costLines(x).map(c => ({ ...c }))); x.updatedAt = Date.now(); });
 
-function editCost(bookingId, line) {
-  const isNew = !line;
+// Add a cost to a booking, or edit one (line). bookings: [[id, label]] asks which booking it is for, bookingId picked.
+export function editCost(bookingId, line, { bookings = null } = {}) {
+  const isNew = !line, at = line ? costLines(byId('bookings', bookingId)).indexOf(line) : -1; // at: for a line with no id (a backup edited by hand)
+  const same = (c, i) => (line.id ? c.id === line.id : i === at);
+  let picked = [];
   openForm({
     title: isNew ? 'Add a cost' : 'Edit cost',
-    values: line ? { cat: BUDGET_CATS.includes(line.cat) ? line.cat : 'Other', desc: line.desc || '', amount: line.amount ?? '' } : { cat: 'Travel', desc: '', amount: '' },
+    values: { bookingId, ...(line ? { cat: BUDGET_CATS.includes(line.cat) ? line.cat : 'Other', desc: line.desc || '', amount: line.amount ?? '' } : { cat: 'Travel', desc: '', amount: '' }) },
     fields: [
+      bookings && { key: 'bookingId', label: 'Booking', type: 'select', options: bookings },
       { key: 'cat', label: 'Category', type: 'select', options: BUDGET_CATS },
       { key: 'desc', label: 'What it is', placeholder: line ? HINTS[line.cat] || '' : 'e.g. Van hire, hotel, per diems' },
       { key: 'amount', label: 'Cost', type: 'number', min: 0, step: '0.01', required: true, hint: 'What it costs you, not what you charge.' },
-    ],
+    ].filter(Boolean),
     saveLabel: isNew ? 'Add' : 'Save',
-    onSave: v => {
-      if (!byId('bookings', bookingId)) return toast('That booking has been deleted.');
+    onReady: form => { if (isNew) form.querySelector('.form-actions').before(receiptField(files => { picked = files; })); },
+    onSave: async v => {
+      const id = v.bookingId;
+      if (!byId('bookings', id)) return toast('That booking has been deleted.');
       const next = { id: (line && line.id) || uid(), cat: BUDGET_CATS.includes(v.cat) ? v.cat : 'Other', desc: String(v.desc || '').trim(), amount: r2(num(v.amount)) };
-      changeCosts(bookingId, list => (list.some(c => c.id === next.id) ? list.map(c => (c.id === next.id ? next : c)) : [...list, next]));
+      if (changeCosts(id, list => (isNew ? [...list, next] : list.map((c, i) => (same(c, i) ? next : c)))) === false) return;
       toast(isNew ? `Cost added: ${fmtMoney(next.amount)}` : 'Cost saved');
+      if (picked.length) await addFiles('receipt', next.id, picked, { noun: 'receipt' });
     },
-    onDelete: isNew ? null : () => { changeCosts(bookingId, list => list.filter(c => c.id !== line.id)); toast('Cost removed'); },
+    confirmDelete: () => { const n = line ? receiptsOf(line).length : 0; return n ? `Delete this cost and its ${n === 1 ? 'receipt' : `${n} receipts`}? This can’t be undone.` : ''; },
+    onDelete: isNew ? null : () => {
+      const files = receiptsOf(line);
+      if (changeCosts(bookingId, list => list.filter((c, i) => !same(c, i))) === false) return;
+      files.forEach(f => remove('files', f.id));
+      toast('Cost removed');
+    },
   });
+}
+
+/* ------------------------------- receipts ------------------------------- */
+export const receiptsOf = c => (c && c.id ? filesOf('receipt', c.id) : []);
+const costName = c => String(c.desc || '').trim() || String(c.cat || 'Other');
+// The form's receipt: picked now, kept once the cost is saved.
+function receiptField(onpick) {
+  const input = h('input', { type: 'file', id: 'cr-new-file', accept: 'image/*,application/pdf,.pdf', multiple: true, hidden: true, tabindex: '-1' });
+  const btn = h('button', { type: 'button', class: 'btn ghost small', id: 'cr-new-btn', 'aria-describedby': 'cr-new-name', onclick: () => input.click() }, '📷 Add a photo');
+  const name = h('span', { class: 'small muted cr-new-name', id: 'cr-new-name', 'aria-live': 'polite' });
+  input.addEventListener('change', () => { const files = [...input.files]; if (!files.length) return; onpick(files); name.textContent = files.length === 1 ? files[0].name : `${files.length} files`; btn.textContent = '📷 Change'; });
+  return h('div', { class: 'field' }, h('span', { class: 'cr-label' }, 'Receipt'), h('div', { class: 'actions cr-new' }, btn, name), input);
+}
+// Draws again into a sheet's box, with the focus and the scroll where they were.
+export function redrawIn(box, draw) {
+  const a = document.activeElement, had = box.contains(a), key = had && (a.dataset.fk || a.id), scroller = box.closest('.sheet-body'), top = scroller ? scroller.scrollTop : 0;
+  draw();
+  if (scroller) scroller.scrollTop = top;
+  if (had) (key && [...box.querySelectorAll('[data-fk], [id]')].find(e => (e.dataset.fk || e.id) === key && !e.disabled) || box.querySelector('button:not([disabled])'))?.focus({ preventScroll: true });
+}
+function openReceipts(bookingId, costId) {
+  const find = () => costLines(byId('bookings', bookingId)).find(c => c.id === costId);
+  if (!find()) return;
+  const box = h('div', { class: 'stack' });
+  let off = () => {}, close = () => {};
+  const draw = () => {
+    const b = byId('bookings', bookingId), c = find(); if (!c) return close(); // deleted elsewhere
+    box.replaceChildren(
+      h('p', { class: 'cr-of' }, h('strong', null, `${costName(c)}: ${fmtMoney(num(c.amount))}`), h('span', { class: 'small muted' }, [bookingTitle(b), b.date && fmtShort(b.date)].filter(Boolean).join(' · '))),
+      fileStrip('receipt', costId, { key: 'cr', noun: 'receipt', label: 'Receipts', empty: 'No receipt yet. Take a photo of it before it fades.' }));
+  };
+  draw();
+  ({ close } = sheet('Receipts', box, { onClose: () => off() }));
+  off = subscribe(() => redrawIn(box, draw));
+}
+sheetTutorial('Receipts', [{ title: 'Its receipts', text: 'Take a photo, or add a picture or PDF. Tap one to see it full size. They go into your backups with the cost.', target: ['.fl-box'] }]);
+// One cost as a row: tap it to edit it, 📎 for its receipts. b: its booking.
+export function costRow(b, c) {
+  const n = receiptsOf(c).length;
+  return h('div', { class: 'cr-row' },
+    h('button', { class: 'mn-cost', type: 'button', 'data-fk': 'cost-' + (c.id || ''), 'aria-label': `${c.cat || 'Other'}${c.desc ? ': ' + c.desc : ''}, ${fmtMoney(num(c.amount))}. Edit`, onclick: () => editCost(b.id, c) },
+      h('span', { class: 'mn-cost-text' }, h('span', { class: 'mn-cost-cat' }, c.cat || 'Other'), c.desc && h('span', null, c.desc)), h('b', null, fmtMoney(num(c.amount)))),
+    c.id && h('button', { class: 'icon-btn cr-clip' + (n ? ' on' : ''), type: 'button', 'data-fk': 'cr-' + c.id, title: 'Receipts', 'aria-label': n ? `${n} receipt${n === 1 ? '' : 's'} for ${costName(c)}` : `Add a receipt for ${costName(c)}`, onclick: () => openReceipts(b.id, c.id) },
+      h('span', { 'aria-hidden': 'true' }, '📎'), n > 0 && h('small', null, String(n))));
 }
 
 // Costs the booking already knows about: the crew and hired players on it at their rates, and a room or studio with
@@ -102,8 +161,7 @@ export default {
       abroad && h('p', { class: 'small muted mn-cost-abroad' }, `The invoice is in ${cur.code || cur.sym} and your costs in ${mine().code || mine().sym}. Tourbook doesn’t convert currencies, so there is no profit to show.`),
       s && h('p', { class: 'small muted' }, `With the settlement (merch ${fmtMoney(s.merch)}, the night’s costs ${fmtMoney(s.nightCosts)}), the show made ${fmtMoney(s.profit)}.`, ctx.open && ' ', ctx.open && h('button', { class: 'btn ghost small', type: 'button', onclick: () => ctx.open('settlement') }, 'Open the settlement')),
       lines.length
-        ? h('div', { class: 'mn-cost-list' }, ...lines.map(c => h('button', { class: 'mn-cost', type: 'button', 'data-fk': 'cost-' + c.id, 'aria-label': `${c.cat}${c.desc ? ': ' + c.desc : ''}, ${fmtMoney(num(c.amount))}. Edit`, onclick: () => editCost(b.id, c) },
-          h('span', { class: 'mn-cost-text' }, h('span', { class: 'mn-cost-cat' }, c.cat || 'Other'), c.desc && h('span', null, c.desc)), h('b', null, fmtMoney(num(c.amount))))))
+        ? h('div', { class: 'mn-cost-list' }, ...lines.map(c => costRow(b, c)))
         : h('p', { class: 'muted small' }, 'What this booking costs you, from travel to crew. Only you see costs: they never go on a quote, invoice or day sheet.'),
       h('div', { class: 'actions' },
         h('button', { class: 'btn ghost small', type: 'button', id: 'mn-cost-add', onclick: () => editCost(b.id, null) }, '+ Add a cost'),
@@ -112,5 +170,6 @@ export default {
   tutorial: [
     { title: 'Costs', text: 'Costs against income: your expected profit before the day. On a show, the settlement takes them off the night too.', target: ['#blk-budget'] },
     { title: 'Add costs', text: 'Add each cost, or take the crew and players on the booking at their rates.', target: ['#mn-cost-add'] },
+    { title: 'Receipts', text: 'The 📎 beside a cost keeps its receipts: a photo or a PDF.', target: ['#blk-budget .cr-clip'] },
   ],
 };

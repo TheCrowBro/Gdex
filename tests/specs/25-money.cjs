@@ -376,7 +376,7 @@ async function submitTop(page) { await topSheet(page).locator('button[type=submi
   await go(page, 'bookings'); await go(page, 'money');
   await page.waitForSelector('.mn-stats');
   const mnY = await page.locator('.mn-year-now').innerText();
-  ok('the Money head: the year, then More with the two spreadsheets; no “For the accountant” box', (await page.locator('#page .page-head .more-head > :last-child').evaluate(el => el.classList.contains('more-btn'))) && JSON.stringify(await moreNames(page)) === JSON.stringify([`Invoices ${mnY} (CSV)`, `Shows and settlements ${mnY} (CSV)`]) && !(await page.locator('.mn-export').count()) && !/For the accountant/.test(await page.locator('#page').innerText()));
+  ok('the Money head: the year, then More with the two spreadsheets after its tools; no “For the accountant” box', (await page.locator('#page .page-head .more-head > :last-child').evaluate(el => el.classList.contains('more-btn'))) && JSON.stringify((await moreNames(page)).slice(-2)) === JSON.stringify([`Invoices ${mnY} (CSV)`, `Shows and settlements ${mnY} (CSV)`]) && !(await page.locator('.mn-export').count()) && !/For the accountant/.test(await page.locator('#page').innerText()));
   const expect = await page.evaluate(async () => {
     const [m, s, mn] = await Promise.all([import('./js/model.js'), import('./js/store.js'), import('./js/money.js')]);
     const Y = new Date().getFullYear() + '';
