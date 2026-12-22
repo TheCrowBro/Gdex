@@ -164,6 +164,26 @@ body.sv-open { overflow: hidden; }
 /* end 13 */
 
 /* 14 door mode */
+.dr-sheet { height: 100vh; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+@media (min-width: 700px) { .dr-sheet { height: 92vh; border-radius: 18px; } }
+.dr-sheet .sheet-body { padding-top: 0; flex: 1; overflow-anchor: none; }
+.dr-top { position: sticky; top: 0; z-index: 1; padding: 6px 0 8px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.dr-top .search { font-size: 1.1rem; min-height: 52px; }
+.dr-count { margin: 0; font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.dr-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; border-bottom: 1px solid var(--line); }
+.dr-tick { all: unset; box-sizing: border-box; flex: 1 1 11rem; min-width: 0; min-height: 60px; padding: 8px 0; display: flex; align-items: center; gap: 14px; cursor: pointer; touch-action: manipulation; }
+.dr-tick:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: 10px; }
+.dr-mark { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid var(--muted); border-radius: 50%; font-size: 1.2rem; font-weight: 800; line-height: 1; }
+.dr-row.in .dr-mark { background: var(--ok); border-color: var(--ok); color: var(--bg); }
+.dr-text { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; }
+.dr-name { font-size: 1.12rem; min-width: 0; overflow-wrap: anywhere; } .dr-row.in .dr-name { color: var(--muted); }
+.dr-text .pill { font-size: .95rem; }
+.dr-note { flex-basis: 100%; overflow-wrap: anywhere; }
+.dr-plus { padding: 6px 0; }
+.dr-n { min-width: 4rem; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dr-plus .icon-btn[aria-disabled=true] { opacity: .3; cursor: default; }
+.dr-in-head { margin: 20px 0 4px; }
+.dr-none { margin: 16px 0; }
 
 /* end 14 */
 
