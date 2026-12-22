@@ -18,3 +18,5 @@ OPEN: terms.html says what a day sheet carries (names accommodation, not travel)
 TODO at the end: the Bookings page can show two due lines (holds, pitches): see they sit as one quiet group.
 01 README: Under More on Bookings, Tours groups the shows of one run: its dates, its days off, what the agreed shows pay together, and every day sheet in one print.
 01 NOTE: Tours: group a run of shows to see its dates, days off and fees together, and print all its day sheets at once.
+11 README: On the night, open Stage view from a show's Setlist box: one song at a time, very large on black, with the next song under it and your set time counting down; tap the sides, or use the arrow keys or a foot pedal.
+11 NOTE: Stage view: your setlist one song at a time, large enough to read from the floor, with the set time left. Works with a foot pedal.
