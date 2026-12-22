@@ -27,14 +27,14 @@ export function closeMore(focus = false) {
 }
 export const moreOpen = () => !!open;
 
-// Something modal on screen: a sheet, a walkthrough, the ☰ menu, the search.
-const covered = () => !!document.querySelector('.sheet-back, .tour, .menu-back:not([hidden])');
+// Something modal over the button: a sheet it is not in (or one opened over its own), a walkthrough, the ☰ menu, the search.
+const covered = btn => { const top = [...document.querySelectorAll('.sheet-back')].pop(); return !!(top && !top.contains(btn)) || !!document.querySelector('.tour, .menu-back:not([hidden])'); };
 
 function openMenu(btn, list, name) {
   if (open && open.btn === btn) return closeMore(true);
   closeMore(false);
   const fk = btn.dataset.fk || '';
-  const el = h('div', { class: 'more-menu', role: 'menu', 'aria-label': name },
+  const el = h('div', { class: 'more-menu' + (btn.closest('.sheet-back') ? ' more-over' : ''), role: 'menu', 'aria-label': name },
     list.map(it => {
       const n = ++made, sid = it.sub ? `more-sub-${n}` : null;
       return h('button', { class: 'more-item', type: 'button', role: 'menuitem', tabindex: '-1', id: it.id || null, 'aria-labelledby': `more-name-${n}`, 'aria-describedby': sid,
@@ -66,7 +66,7 @@ function openMenu(btn, list, name) {
   };
   // Its button drawn again or gone (another page, a redraw), or a sheet or walkthrough over it: the menu goes.
   let watch = 0;
-  const look = () => { if (!btn.isConnected || covered()) closeMore(false); else watch = requestAnimationFrame(look); };
+  const look = () => { if (!btn.isConnected || covered(btn)) closeMore(false); else watch = requestAnimationFrame(look); };
   document.addEventListener('pointerdown', away, true); addEventListener('resize', gone); addEventListener('scroll', scrolled, { passive: true, capture: true });
   const off = () => { cancelAnimationFrame(watch); document.removeEventListener('pointerdown', away, true); removeEventListener('resize', gone); removeEventListener('scroll', scrolled, { capture: true }); };
   open = { el, btn, fk, off };
