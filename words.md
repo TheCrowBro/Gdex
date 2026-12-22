@@ -62,3 +62,5 @@ OWNER to know: Android's own contact picker was tested with a stand-in, not on a
 20 NOTE: Merch report: your takings, best sellers and average per show, and what to reorder before it runs out. It's under More on the Merch page.
 15 README: After a show, open Show report on its page to note how many came, your stars, what went well and what to fix; Tourbook reminds you of it on the venue's sheet and in the checklist of your next show there.
 15 NOTE: Show report: once a show is over, note how it went in a minute. What to fix comes back the next time you play that venue.
+13 README: Load-out, under a booking's ⋯ More, ticks your gear in and back into the van, and tells you the next day if something was not ticked back in.
+13 NOTE: Load-out: tick your gear in at the venue and back into the van after. If something was left, the booking says so the next day.
