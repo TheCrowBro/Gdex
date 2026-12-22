@@ -133,6 +133,11 @@ const shot = (page, n) => (process.env.SHOTS ? page.screenshot({ path: `${proces
     await page.click('#ml-add'); await sleep(250); await F('from').fill('A'); await F('to').fill('B'); await F('distance').fill('3'); await topSheet(page).locator('.form-actions .btn.primary').click(); await sleep(250);
     ok('read-only: the trip is refused and the form keeps what was typed', (await trips(page)).length === before && (await page.locator('.sheet[aria-label="New trip"]').count()) === 1);
   }
+  const units = await page.evaluate(() => Promise.all([import('./js/store.js'), import('./js/legs.js')]).then(([s, l]) => {
+    const was = structuredClone([s.db.billing, s.db.profile]), as = (country, mileage) => { s.update(d => { d.billing = { ...d.billing, mileage }; d.profile = { ...d.profile, ...(country === 'DE' ? { currency: '€', currencyCode: 'EUR', currencyCountry: 'DE' } : { currency: '$', currencyCode: 'USD', currencyCountry: 'US' }) }; }); return l.unit(); };
+    const r = [as('DE', {}), as('US', {}), as('DE', { unit: 'mi' })]; s.update(d => { [d.billing, d.profile] = was; }); return r;
+  }));
+  ok('before a unit is picked, trips are counted as the person’s country counts them, as drive times are', JSON.stringify(units) === '["km","mi","mi"]', JSON.stringify(units));
   const joined = await page.evaluate(() => import('./js/store.js').then(s => {
     const old = { billing: { updatedAt: 5, bank: 'IBAN 1', nextInvoice: 12, mileage: { rate: 0.4, unit: 'km', at: 5 } } }, fresh = { billing: { updatedAt: 0, mileage: { rate: 0.7, unit: 'mi', at: 9 } } };
     return [s.mergeDb(old, fresh).billing, s.mergeDb(fresh, old).billing, s.mergeDb(old, { billing: { updatedAt: 9, bank: 'IBAN 2' } }).billing];

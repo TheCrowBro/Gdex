@@ -12,6 +12,7 @@ import { mine, mineFields, docCur, curKey, sums, sumText, sumsText } from './mon
 import { openForm } from './form.js';
 import { moreButton } from './more-menu.js';
 import { hasGeo } from './map.js';
+import { unit } from './legs.js'; // miles or kilometres: the one picked here, else the person's country's
 import { csv, saveFile } from './print.js';
 import { sheetTutorial } from './tour.js';
 
@@ -44,7 +45,7 @@ export const tripsOf = bookingId => (bookingId ? trips().filter(t => t.bookingId
 
 function settings() {
   const b = store.db.billing, m = b && typeof b === 'object' && b.mileage && typeof b.mileage === 'object' ? b.mileage : {}, p = store.db.profile || {};
-  return { rate: num(m.rate), unit: unitOf(m), start: text(m.start) || oneLine(p.address) || text(p.location), geo: hasGeo(m.geo) ? m.geo : null };
+  return { rate: num(m.rate), unit: unit(), start: text(m.start) || oneLine(p.address) || text(p.location), geo: hasGeo(m.geo) ? m.geo : null };
 }
 const total = list => ({
   far: list.reduce((n, t) => n + convert(tripDistance(t), unitOf(t), settings().unit), 0),
