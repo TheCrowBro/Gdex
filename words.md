@@ -16,3 +16,5 @@ OPEN: terms.html says what a day sheet carries (names accommodation, not travel)
 05 README: When a show is on hold, tap its status to say whether you are the 1st, 2nd or 3rd hold and when to decide by; the Bookings page tells you when that date is close.
 05 NOTE: Holds can now be 1st, 2nd or 3rd, with a decide-by date and a reminder on the Bookings page when it's close.
 TODO at the end: the Bookings page can show two due lines (holds, pitches): see they sit as one quiet group.
+01 README: Under More on Bookings, Tours groups the shows of one run: its dates, its days off, what the agreed shows pay together, and every day sheet in one print.
+01 NOTE: Tours: group a run of shows to see its dates, days off and fees together, and print all its day sheets at once.
