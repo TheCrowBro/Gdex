@@ -234,11 +234,12 @@ const { open, ok, sleep } = require('../helpers.cjs');
   ok('the total follows the new length', (await shownTotal()) === await fmt((await len(testId)).sec));
 
   /* ------------------------------- copy and print ------------------------------- */
-  await ed.locator('[data-fk="sl-copy"]').click(); await sleep(300);
+  const edMore = async id => { const m = sheetNamed('Edit setlist').locator('[data-fk="sl-more"]'); await m.scrollIntoViewIfNeeded(); await sleep(250); await m.click(); await page.click('#' + id); }; // Print, Copy as text and Duplicate are under the sheet's More (Stage view, x11-stage)
+  await edMore('sl-copy'); await sleep(300);
   let text = await page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
   if (await sheetNamed('Setlist as text').count()) { text = text || await sheetNamed('Setlist as text').locator('textarea').inputValue(); await page.keyboard.press('Escape'); await sleep(150); }
   ok('Copy as text puts the setlist on the clipboard', text.startsWith('Test set renamed') && text.includes('1. Drum solo') && text.includes('— SET 2 —') && text.includes('Paper Moon (C) 5:00 → [capo 2]'), text);
-  await ed.locator('[data-fk="sl-print"]').click(); await sleep(250);
+  await edMore('sl-print'); await sleep(250);
   const stage = page.locator('#print-root .sg-stage');
   ok('Print makes the stage copy', (await stage.count()) === 1);
   ok('the stage copy has a big title per item, keys small, and the set break as a heading', (await stage.locator('.sg-stage-song').count()) === 4 && (await stage.locator('.sg-stage-k').count()) === 3 && ((await stage.locator('.sg-stage-break').textContent()) || '').includes('SET 2'));
@@ -250,7 +251,7 @@ const { open, ok, sleep } = require('../helpers.cjs');
 
   /* ------------------------------- duplicate and delete ------------------------------- */
   const before = await store(s => s.db.setlists.length);
-  await ed.locator('[data-fk="sl-dup"]').click(); await sleep(400);
+  await edMore('sl-dup'); await sleep(400);
   const copy = await store(s => s.db.setlists.find(x => x.name === 'Test set renamed (copy)'));
   ok('Duplicate makes a copy with the same items under new ids', copy && (await store(s => s.db.setlists.length)) === before + 1 && copy.items.length === 5 && copy.items.every(x => !(L.items.some(y => y.id === x.id))));
   ok('the editor now shows the copy', (await sheetNamed('Edit setlist').locator('#sl-name').inputValue()) === 'Test set renamed (copy)' && (await page.locator('.sheet').count()) === 1);
@@ -284,10 +285,11 @@ const { open, ok, sleep } = require('../helpers.cjs');
   ok('Edit opens the editor sized to the show’s set length', (await sheetNamed('Edit setlist').locator('#sl-target').inputValue()) === '45');
   ok('…and shows when the set ends', ((await sheetNamed('Edit setlist').textContent()) || '').includes('On at 21:15, off about 21:49'));
   await closeAll();
-  await blk.locator('button:has-text("Print")').click(); await sleep(250);
+  const blkMore = async id => { const m = blk.locator('.more-btn'); await m.scrollIntoViewIfNeeded(); await sleep(250); await m.click(); await page.click('#' + id); }; // Print and Remove are under the box's More
+  await blkMore('sg-blk-print'); await sleep(250);
   ok('Print from the box puts the show’s venue and date on the stage copy', ((await page.locator('#print-root .sg-stage-head').textContent()) || '').includes('The Lantern Rooms'));
   await afterPrint();
-  await blk.locator('button:has-text("Remove from this show")').click(); await sleep(300);
+  await blkMore('sg-blk-remove'); await sleep(300);
   ok('Remove takes the setlist off the show and keeps the setlist', (await booking('s-show1')).setlistId === '' && !!(await list('s-clubset')));
   ok('the box then offers a choice and a new setlist', (await blk.locator('select').count()) === 1 && (await blk.locator('button:has-text("New setlist for this show")').count()) === 1 && (await blk.locator('summary').textContent()) === '');
   const optgroups = await blk.locator('optgroup').evaluateAll(gs => gs.map(g => g.label));
@@ -296,7 +298,7 @@ const { open, ok, sleep } = require('../helpers.cjs');
   let b = await booking('s-show1');
   ok('choosing a setlist attaches it to the show', b.setlistId === 's-clubset');
   ok('a setlist with songs ticks “Setlist ready”', !!(b.checks && b.checks['show-setlist']));
-  await blk.locator('button:has-text("Remove from this show")').click(); await sleep(300);
+  await blkMore('sg-blk-remove'); await sleep(300);
   ok('taking it off unticks “Setlist ready”', !((await booking('s-show1')).checks || {})['show-setlist']);
   await blk.locator('button:has-text("New setlist for this show")').click(); await waitSheet('Edit setlist');
   b = await booking('s-show1');

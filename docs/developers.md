@@ -1949,6 +1949,19 @@ calendar shows one `dueLine` (`#bk-pitches`) for a role that has the tool, only 
 <!-- end 10 -->
 
 <!-- 11 stage view -->
+### 11. Stage view (`js/stage.js`)
+
+`openStage(setlistId, { bookingId })` puts one item of a setlist on a black full screen (z-index 330, over an open sheet),
+through `setlistPlan`, so numbers, keys and retunes agree with the editor. Open it with `stageView(id, opts)` from
+`js/setlist.js`: it asks `gateWork` and fetches the code. The title takes the largest size that fits (`fit()`), so nothing
+scrolls. Moving: the two halves, arrows, Space, Enter, Page Up / Down, Backspace, Home, End; a held key is one step.
+
+- **The countdown** shows only for a show with a set length. It is the set timer's own: `bookingTimer.state(b)` and
+  `.start(b, again)` in `js/tools-timer.js`, so Tools and the stage never disagree. A tap on a running one asks first.
+- `tourbook-stage` `{ id, item, at }` (this device): reopened within 20 minutes, it carries on at the same song.
+- **The click's place** (item 12): when `js/stage-click.js` exports `clickControl(getSong)`, the element it returns goes in
+  the top row. `getSong()` is `{ id, title, bpm, key }`, `bpm` 0 when unknown, or null on a break. The element is sent
+  `stage-song` after every change and `stage-close` as the view closes (stop there).
 
 <!-- end 11 -->
 

@@ -62,6 +62,22 @@ export function tonightShow(now = new Date(), prefer = '') {
   return list.find(x => { const e = nightEnd(x.b, x.night); return !e || e > now; }) || list[list.length - 1];
 }
 
+// The same countdown for a show's set, for Stage view (js/stage.js): whether it runs and the seconds left (below 0: over),
+// and start (or, with again, from the top). Another show's countdown gives way when this one's starts.
+const secsOf = b => clamp(Math.round(Number(b.setLength)), 1, MAX_MIN) * 60;
+export const bookingTimer = {
+  state(b) {
+    const mine = T.bookingId === b.id && !(T.endsAt && Date.now() - T.endsAt > 6 * 36e5) && (running() || T.left !== T.total);
+    return { on: mine && running(), left: mine ? remaining() : secsOf(b) };
+  },
+  start(b, again = false) {
+    if (this.state(b).on && !again) return;
+    const paused = !again && T.bookingId === b.id && !running() && T.left !== T.total; // paused in Tools: it goes on from there
+    if (!paused) { T.total = T.left = secsOf(b); T.bookingId = b.id; }
+    T.endsAt = Date.now() + T.left * 1000; save();
+  },
+};
+
 /* ------------------------------- the tool ------------------------------- */
 export function setTimer(panel) {
   let alive = true, iv = 0, lastZone = zoneOf(remaining(), !running() && T.left === T.total), showKey = '', fullOpen = false;

@@ -99,6 +99,35 @@ body:has(.sheet-back) .rp-toast { display: none; } /* never over a sheet's butto
 /* end 10 */
 
 /* 11 stage view */
+/* Always black, whatever the theme. The tap areas are the two halves under the top row, over the words. */
+.sv { position: fixed; inset: 0; z-index: 330; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; background: #000; color: #fff; text-align: center; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+body.sv-open { overflow: hidden; }
+.sv-bar { position: relative; z-index: 2; display: flex; align-items: center; gap: 4px 8px; padding: 6px 6px 0 16px; font-size: min(1.05rem, 20px); font-variant-numeric: tabular-nums; }
+.sv-count { flex: 1; min-width: 0; text-align: left; font-weight: 700; color: #c4c4c4; white-space: nowrap; }
+.sv-slot { display: flex; } .sv-slot:empty { display: none; }
+.sv-clock, .sv-x { min-height: var(--hit); min-width: var(--hit); border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.sv-clock { padding: 0 10px; border: 1px solid #555; }
+.sv-clock[data-zone=five] { color: #ffd54a; border-color: #ffd54a; } .sv-clock[data-zone=one], .sv-clock[data-zone=over] { color: #ff8a80; border-color: #ff8a80; }
+.sv-now { min-height: 0; margin: 0 20px; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; overflow: hidden; }
+.sv-fit { min-width: 0; padding: 4px 0; }
+.sv-fit p, .sv-title { margin: 0; }
+.sv-title { font-size: var(--sv-fs); line-height: 1.08; font-weight: 800; color: #fff; }
+.sv-cut { overflow-wrap: anywhere; }
+.sv-kicker { font-size: clamp(12px, calc(var(--sv-fs) * .3), 30px); font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #c4c4c4; }
+.sv-facts { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 .7em; padding-top: .4em; font-size: clamp(14px, calc(var(--sv-fs) * .34), 44px); color: #e6e6e6; }
+.sv-key { color: #ffd54a; font-weight: 800; } .sv-facts .sv-key { font-size: 1.35em; }
+.sv-note { padding-top: .5em; font-size: clamp(14px, calc(var(--sv-fs) * .36), 38px); line-height: 1.25; color: #fff; }
+.sv-break .sv-title { letter-spacing: .06em; color: #ffd54a; }
+.sv-next { min-width: 0; min-height: 64px; padding: 4px 60px 14px; display: grid; align-content: end; font-size: clamp(16px, 1.3rem, 26px); line-height: 1.2; }
+.sv-next-k { font-size: .75em; color: #c4c4c4; }
+.sv-next-t { font-weight: 700; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.sv-tap { position: absolute; z-index: 1; top: 0; bottom: 0; width: 50%; display: flex; align-items: flex-end; padding: 0 16px calc(12px + env(safe-area-inset-bottom)); border: 0; background: none; color: #fff; font: inherit; font-size: 46px; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sv-back { left: 0; justify-content: flex-start; } .sv-on { right: 0; justify-content: flex-end; }
+.sv-tap[aria-disabled=true] { color: #555; cursor: default; }
+.sv-tap:active:not([aria-disabled=true]) { background: #ffffff14; }
+.sv-tap:focus-visible { outline: none; } .sv-tap:focus-visible span { outline: 2px solid #ffd54a; outline-offset: 2px; border-radius: 6px; }
+.sv-clock:focus-visible, .sv-x:focus-visible { outline: 3px solid #ffd54a; outline-offset: -3px; }
+@media (max-height: 420px) { .sv-next { min-height: 0; grid-template-columns: auto minmax(0, auto); justify-content: center; align-items: baseline; gap: 0 .5em; } .sv-next-t { -webkit-line-clamp: 1; line-clamp: 1; } }
 
 /* end 11 */
 
