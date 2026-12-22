@@ -7,3 +7,7 @@
 03 README: Travel & hotels on a booking keeps every journey and hotel in one place, with references you copy in a tap, and puts them on the band's day sheet.
 03 NOTE: Travel & hotels: add vans, flights, trains and hotels to any booking. They go on the day sheet too, and references stay off it unless you tick them.
 OPEN: terms.html says what a day sheet carries (names accommodation, not travel): the owner's call.
+06 README: To book a residency or a weekly rehearsal, open the booking, tap ⋯ More, then Repeat…: pick every week, 2 weeks or month, untick any dates you don't want, and add them all at once.
+06 NOTE: Repeat a booking every week, 2 weeks or month: under More on its page. Days already booked are left out, and Undo takes them all back.
+17 README: Mileage (Money → ⋯ More) keeps the trips you drive for your music, works out what they are worth at your own rate, and makes a spreadsheet for your accountant.
+17 NOTE: Mileage: add a trip from a show, get a suggested distance, and see the year's total at your rate.
