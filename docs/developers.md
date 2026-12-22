@@ -354,7 +354,7 @@ import { db, update, upsert, patch, remove, byId, subscribe } from '../store.js'
   contact: { name, role, phone, email },          // promoter / client / studio contact for this booking
   deal: { type, fee, pct, ticketPrice, capacity, expenses, deposit, depositDue, depositPaid, notes },  // shows
   runningOrder: [{ id, act, time, length, ours }],// shows: doors, support acts, changeovers, our set
-  guestList: [{ id, name, plus, note, in }], guestCap,
+  guestList: [{ id, name, plus, note, in, inPlus }], guestCap,
   hospitality, accommodation, parking, backlineProvided,   // text
   setlistId,                                       // setlists id
   settlement: { tickets, comps, merch: [{ id, item, start, end, comps, price }], merchTotal,
@@ -1452,7 +1452,7 @@ button drawn again after a redraw.
     "Invoice #N unpaid", "Paid"); with one, its figures as before.
   * Settlement (`More settlement tools`, `sh-st-more`): ✓ Mark settled, or Reopen once settled, stays; More: 🖨 Print,
     ⬇ Save, 📋 Copy text, ⚖ Equal shares again (only while a share is not 1).
-  * Guest list (`More guest list tools`, `sh-g-more`): + Add stays; More: 🖨 Print door list, 📋 Copy as text,
+  * Guest list (`More guest list tools`, `sh-g-more`): + Add and 🚪 Door stay; More: 🖨 Print door list, 📋 Copy as text,
     ☐ Untick everyone (only while someone is ticked in).
   * Running order (`More running order tools`, `sh-ro-more`): ✎ Edit and ⚡ Build stay; More: ＋ Add slots (the editor
     opens on a new empty slot at the end, the cursor in it), 📋 Copy text. Its editor's footer is only Cancel and ✓ Done.
@@ -1906,6 +1906,16 @@ neither. Escape in the name's box leaves the name, not the file. A booking's del
 <!-- end 13 -->
 
 <!-- 14 door mode -->
+
+**Door mode** (`js/door.js`). `openDoor(bookingId)`, behind `gateWork`: a full-height sheet from the Guest list box's 🚪 Door
+(`#sh-g-door`; to make room, a guest's ✕ went into ✎'s sheet). The search (`#dr-find`, accents ignored, notes too), "12 in · 30 to
+come" in heads (`.dr-count`), then one button per guest (`.dr-tick`): a tap ticks them in, a tap again undoes. No booking notes, no money.
+
+* `guest.inPlus` is how many plus-ones came, only while `in`: absent means all of them (so a tick in the box and an old backup
+  read the same). Ticking in or out drops it (`tickGuest`). `cameOf(g)` reads it, and `guestCounts(b).in` counts with it.
+* Who is in sinks under "In" at the next tick, a new search, or after 4 s; the tapped row stays put till then, and a tap within
+  300 ms of the last one, or of the rows moving, is ignored. Rows are kept and only what changed is redrawn (300 names).
+* `keepAwake()` while it is open. The sheet closes if its booking goes. Spec: `x14-door`.
 
 <!-- end 14 -->
 
