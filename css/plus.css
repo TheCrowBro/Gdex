@@ -15,6 +15,18 @@
 /* end 03 */
 
 /* 04 away */
+.aw { display: grid; gap: 12px; }
+.aw-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.aw-answer { margin: 0; flex: 1 1 180px; font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; }
+.aw-row { display: grid; gap: 3px; padding: 10px 14px; }
+.aw-row > *, .aw-row strong { overflow-wrap: anywhere; min-width: 0; }
+.aw-top { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; }
+.aw-dates { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.aw-booked, .aw-form { color: var(--danger); font-weight: 600; }
+.aw-form { grid-column: 1 / -1; margin: 0; font-size: .9rem; }
+.aw-group { display: grid; gap: 6px; } .aw-group h3 { margin: 6px 0 0; }
+#aw-all { justify-self: center; }
+.pp-away { color: var(--amber); font-size: .8rem; font-weight: 600; }
 
 /* end 04 */
 
