@@ -44,3 +44,5 @@ OWNER to know: two phones ticking the same show's guests at once: the later save
 12 README: In Stage view, tap Click to hear and see each song's tempo; it follows you from song to song, and the speaker beside it leaves only the flash.
 12 NOTE: Stage view has a Click: the metronome at each song's own tempo, with a flash on the beat and a silent, flash-only choice.
 OWNER to know: the click's sound was tested in a browser on this computer only, not on a phone.
+24 README: In a session's Deliverables, tap Notes to write what to change in each mix, with its time and version, tick each one when it is fixed, and copy what is left for the engineer.
+24 NOTE: Mix notes: write what to change at 1:23, version by version, and tick it off when it's fixed.
