@@ -114,6 +114,12 @@ body:has(.sheet-back) .rp-toast { display: none; } /* never over a sheet's butto
 /* end 16 */
 
 /* 17 mileage */
+.ml-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.ml-end { display: flex; flex-wrap: wrap; gap: 8px; }
+.ml-stats, .ml > .empty { margin-bottom: 12px; }
+.ml-trip .card-row { flex-wrap: wrap; } .ml-trip .card-row > div:first-child { flex: 1 1 9rem; } .ml-trip .mn-amt { margin-left: auto; } /* large text on a small phone: the amounts go under the place */
+.ml-fold { grid-column: 1 / -1; } .ml-fold > summary { grid-template-columns: 0 minmax(0, 1fr) auto; column-gap: 0; }
+.ml-fold .list > .card:last-child { margin-bottom: 0; }
 
 /* end 17 */
 

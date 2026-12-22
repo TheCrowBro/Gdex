@@ -331,6 +331,9 @@ export function mergeDb(local, remote) {
   const out = { ...a, deleted: dead };
   for (const c of COLLECTIONS) out[c] = mergeList(a[c], b[c], dead, JOIN[c]);
   for (const k of ['templates', 'billing', 'priceList']) out[k] = newer(a[k], b[k]);
+  // The mileage rate is joined by its own time, so a rate set on a new device never brings its empty bank details with it.
+  const miles = [a, b].map(d => d.billing.mileage).filter(m => m && typeof m === 'object').sort((x, y) => (+y.at || 0) - (+x.at || 0))[0];
+  if (miles) out.billing = { ...out.billing, mileage: miles };
   // A profile someone filled in always beats an empty one or the sample's stand-in, whatever their times; between two
   // filled-in profiles the newer wins. An empty one and the sample's stand-in carry no time of their own (the sample
   // and Remove the sample leave it as it was), so between those two the stand-in stays while the sample does: on

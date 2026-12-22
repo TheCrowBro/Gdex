@@ -1955,6 +1955,17 @@ neither. Escape in the name's box leaves the name, not the file. A booking's del
 
 <!-- 17 mileage -->
 
+**Mileage** (`js/mileage.js`, `openMileage()`, Money → ⋯ More). A trip is `db.trips` `{ id, date, from, to, distance, unit, back,
+purpose, bookingId, actId, tourId, rate, about, currency, code, country }`: `distance` is one way in `unit` (`'mi'` or `'km'`),
+`back` doubles it, and `actId` and `tourId` are copied from its booking when it is saved. Its rate and its currency (`mineFields()`,
+as a document's) are its own, so a later change of either never rewrites it; only a trip with no rate takes the first one set.
+`about: true` marks a suggested distance nobody has corrected. The settings are `db.billing.mileage { rate, unit, start, geo }`, the
+start and its map location being where the person sets off from. A distance is suggested from the last corrected trip between the
+same two places, either way round, else 1.25 × the straight line between two places with a map location; nothing is looked up on
+the network (the rate form's map location is the `place` field of `js/form.js`, with its own Find from address). For Profit:
+`tripsOf(bookingId)`, `tripValue(trip)` (0 with no rate), `tripCurrency(trip)` (a currency as `sums().add` takes it) and
+`tripDistance(trip)`. Trips read in two units are converted for a total; two currencies are never added.
+
 <!-- end 17 -->
 
 <!-- 18 payouts -->
