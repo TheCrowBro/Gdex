@@ -354,7 +354,7 @@ import { db, update, upsert, patch, remove, byId, subscribe } from '../store.js'
   contact: { name, role, phone, email },          // promoter / client / studio contact for this booking
   deal: { type, fee, pct, ticketPrice, capacity, expenses, deposit, depositDue, depositPaid, notes },  // shows
   runningOrder: [{ id, act, time, length, ours }],// shows: doors, support acts, changeovers, our set
-  guestList: [{ id, name, plus, note, in }], guestCap,
+  guestList: [{ id, name, plus, note, in, inPlus }], guestCap,
   hospitality, accommodation, parking, backlineProvided,   // text
   setlistId,                                       // setlists id
   settlement: { tickets, comps, merch: [{ id, item, start, end, comps, price }], merchTotal,
@@ -1452,7 +1452,7 @@ button drawn again after a redraw.
     "Invoice #N unpaid", "Paid"); with one, its figures as before.
   * Settlement (`More settlement tools`, `sh-st-more`): ✓ Mark settled, or Reopen once settled, stays; More: 🖨 Print,
     ⬇ Save, 📋 Copy text, ⚖ Equal shares again (only while a share is not 1).
-  * Guest list (`More guest list tools`, `sh-g-more`): + Add stays; More: 🖨 Print door list, 📋 Copy as text,
+  * Guest list (`More guest list tools`, `sh-g-more`): + Add and 🚪 Door stay; More: 🖨 Print door list, 📋 Copy as text,
     ☐ Untick everyone (only while someone is ticked in).
   * Running order (`More running order tools`, `sh-ro-more`): ✎ Edit and ⚡ Build stay; More: ＋ Add slots (the editor
     opens on a new empty slot at the end, the cursor in it), 📋 Copy text. Its editor's footer is only Cancel and ✓ Done.
@@ -1966,6 +1966,23 @@ calendar shows one `dueLine` (`#bk-pitches`) for a role that has the tool, only 
 
 <!-- 10 calendar import -->
 
+**Import a calendar** (`js/cal-import.js`, `openCalImport()`, Bookings → More, every role). An `.ics` file (up to 5 MB) is read
+on the device. `parseIcs(text, today)` gives the events, or null when it is not a calendar file; `expandRule(rule, start, from,
+to)` the days of a weekly or monthly rule, or null (daily, yearly, unknown parts: only the first date comes in, and the row says so).
+
+* **Times.** A TZID time keeps the clock time of that place (the row names the zone when it is not this device's); a UTC one
+  becomes this device's. A show's start before 18:00 is its load-in, else its doors (always the doors for a role without
+  money); its end is the curfew from two hours on. A show in the small hours goes on the night before, as `js/ics.js` writes it.
+* **A run** (52 rehearsals) is one row and one tick, twelve months from today at most; its bookings share a `repeatId`, and each
+  `importUid` is `<uid>#<day>`. EXDATE and RECURRENCE-ID are followed.
+* **Doubles.** Here already: the same `importUid`, Tourbook's own UID of a booking on this device, or the same day and title
+  (`bookingTitle` or `summaryOf`). Those are folded and unticked, as past ones are.
+* **Tourbook's own file** gives its kind, status, act and every time back, read from its description (`ownFacts`): a change to
+  `descriptionOf` in `js/ics.js` changes it too. Any other event's description is **never** brought in: notes go on the day
+  sheet, and a description can name a fee.
+* Venues are matched by name, never created. One `store.update`, at most 500 bookings; Undo lasts ten seconds and goes at the
+  next change of any kind. A free Audiophile (`workMark()`) adds only shows. Spec: `x10-cal-import`.
+
 <!-- end 10 -->
 
 <!-- 11 stage view -->
@@ -1994,6 +2011,16 @@ scrolls. Moving: the two halves, arrows, Space, Enter, Page Up / Down, Backspace
 <!-- end 13 -->
 
 <!-- 14 door mode -->
+
+**Door mode** (`js/door.js`). `openDoor(bookingId)`, behind `gateWork`: a full-height sheet from the Guest list box's 🚪 Door
+(`#sh-g-door`; to make room, a guest's ✕ went into ✎'s sheet). The search (`#dr-find`, accents ignored, notes too), "12 in · 30 to
+come" in heads (`.dr-count`), then one button per guest (`.dr-tick`): a tap ticks them in, a tap again undoes. No booking notes, no money.
+
+* `guest.inPlus` is how many plus-ones came, only while `in`: absent means all of them (so a tick in the box and an old backup
+  read the same). Ticking in or out drops it (`tickGuest`). `cameOf(g)` reads it, and `guestCounts(b).in` counts with it.
+* Who is in sinks under "In" at the next tick, a new search, or after 4 s; the tapped row stays put till then, and a tap within
+  300 ms of the last one, or of the rows moving, is ignored. Rows are kept and only what changed is redrawn (300 names).
+* `keepAwake()` while it is open. The sheet closes if its booking goes. Spec: `x14-door`.
 
 <!-- end 14 -->
 

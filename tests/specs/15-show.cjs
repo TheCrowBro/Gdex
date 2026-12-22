@@ -215,8 +215,8 @@ const money = (page, n) => page.evaluate(v => import('./js/model.js').then(m => 
   await page.locator('#sh-g-cap').press('Tab');
   ok('guests: the cap is saved', await storeHas(page, 's-show1', b => b.guestCap === 10));
   ok('guests: no warning under the cap', (await page.locator('#blk-guests .warn').count()) === 0);
-  await page.getByRole('button', { name: 'Take Tom Hale off the list' }).click();
-  ok('guests: delete (after a confirm) takes the guest off', await storeHas(page, 's-show1', b => !b.guestList.some(g => g.name === 'Tom Hale')));
+  await page.getByRole('button', { name: 'Edit Tom Hale' }).click(); await topSheet(page).locator('.btn.danger').click(); // a row has only ✎ since Door mode
+  ok('guests: delete in the guest’s sheet (after a confirm) takes the guest off', await storeHas(page, 's-show1', b => !b.guestList.some(g => g.name === 'Tom Hale')));
   await page.getByRole('button', { name: 'Edit Sam (photographer)' }).click();
   sh = topSheet(page);
   await sh.locator('[data-key=plus]').waitFor();

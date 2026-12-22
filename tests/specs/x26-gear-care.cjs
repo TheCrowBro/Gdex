@@ -73,6 +73,7 @@ const months = (day, n) => { const [y, m, d] = day.split('-').map(Number), last 
   ok('due soon: soonest first, and another job never hides it', (await page.locator('.gc-soon .gc-row').allInnerTexts()).map(x => x.replace(/\s+/g, ' ')).join('|') === `Hot Rod Deluxe Service · due ${await span(iso(5))} Done|Hot Rod Deluxe New valves · due ${await span(iso(9))} Done`, (await page.locator('.gc-soon .gc-row').allInnerTexts()).join('|'));
   ok('recent: three, then Show all, newest first', (await page.locator('.gc-recent .gc-row').count()) === 3 && /3 days ago/.test(await page.locator('.gc-recent .gc-row').first().innerText()) && (await page.locator('#gc-all-recent').innerText()) === 'Show all (8)', t);
   ok('what is due much later is folded, with its count', !(await page.locator('.gc-later').evaluate(d => d.open)) && (await page.locator('.gc-later .tag').innerText()) === '1');
+  ok('…on one row, its arrow beside it', await page.locator('.gc-later > summary').evaluate(e => e.getBoundingClientRect().height < 70));
   ok('nothing unreadable shows', !/undefined|Invalid|NaN|object/.test(t), t);
   ok('one main button', (await topSheet(page).locator('.btn.primary').count()) === 1);
   await shot('sheet');

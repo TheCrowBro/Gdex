@@ -24,7 +24,7 @@ function straight(a, b) { // km
   return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(x)));
 }
 // Miles or km: what Mileage was set to, else by the person's country, else by their currency.
-function unit() {
+export function unit() {
   const u = ((db.billing || {}).mileage || {}).unit; if (u === 'mi' || u === 'km') return u;
   const c = mine(); return (c.country ? MILES.includes(c.country) : ['USD', 'GBP'].includes(c.code)) ? 'mi' : 'km';
 }
