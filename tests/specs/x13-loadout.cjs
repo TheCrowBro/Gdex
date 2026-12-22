@@ -69,11 +69,13 @@ const B = 's-show1';
   ok('one line, the day after only, and only when something was left', same(got, { next: '2 items not ticked back in', one: '1 item not ticked back in', inOnly: '3 items not ticked back in', outOnly: '5 items not ticked back in', all: '', unused: '', today: '', later: '', festival: '3 items not ticked back in', off: '' }), JSON.stringify(got));
   await said({ date: iso(-1), loadout: { out: T, back: { 's-tele': true } } });
   ok('it is right under the page’s head, in view', await page.evaluate(() => document.querySelector('.bk-page .page-head').nextElementSibling.id === 'bk-loadout-due') && await line.evaluate(e => e.getBoundingClientRect().bottom < innerHeight));
+  const step = () => page.evaluate(() => import('./js/pages/bookings.js').then(m => m.bookings.tutorial().some(x => x.title === 'Not ticked back in')));
+  const withLine = await step();
   await shot('line');
   await line.click(); await sheet.waitFor(); await sleep(150);
   ok('it opens Load out, with what is left', (await on()) === 'Load out' && (await count()) === '2 still to load');
   await sheet.locator('#lo-all').click(); await sleep(200); await closeAll();
-  ok('ticked back in: the line goes', (await line.count()) === 0);
+  ok('ticked back in: the line goes, and its step in the walkthrough', (await line.count()) === 0 && withLine && !(await step()));
 
   /* ---- junk, roles, a deleted booking ---- */
   let bad = '';
