@@ -335,3 +335,6 @@ body.sv-open { overflow: hidden; }
 /* 30 wish list */
 
 /* end 30 */
+
+/* A very long name with no spaces wraps in a sheet's heading and in the message at the foot, never off the screen. */
+.sheet h2, .toast { overflow-wrap: anywhere; min-width: 0; }
