@@ -165,7 +165,8 @@ body:has(.sheet-back) .rp-toast { display: none; } /* never over a sheet's butto
 /* 26 gear care */
 .gc-late { color: var(--danger); font-weight: 600; }
 .gc-chips { flex-wrap: wrap; overflow: visible; margin: 0 0 8px; }
-.gc-all { justify-self: center; } .gc .ml-fold, .gc-row.card { margin: 0; }
+#bl-care { min-height: 0; padding: 10px 0; } /* two lines never touch the buttons under it */
+.gc-all { justify-self: center; } .gc-later, .gc-row.card { margin: 0; }
 
 /* end 26 */
 

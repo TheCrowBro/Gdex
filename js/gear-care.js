@@ -174,8 +174,8 @@ function careSheet(gearId) {
       part('now', 'Due now', all.filter(r => left(r) <= 0), SHORT, dueRow),
       part('soon', 'Due soon', all.filter(r => left(r) > 0 && left(r) <= SOON), SHORT, dueRow),
       part('recent', 'Recent', list, LATELY, doneRow),
-      later.length > 0 && h('details', { class: 'twirl ml-fold gc-later', open: laterOpen, ontoggle: e => { laterOpen = e.currentTarget.open; } },
-        h('summary', { 'data-fk': 'gc-later' }, h('span', null), h('span', null, h('span', { class: 'twirl-name' }, 'Due later'), h('span', { class: 'twirl-sub' }, `From ${fmtSpan(later[0].nextDue)}`)), h('span', null, h('span', { class: 'tag' }, String(later.length)))),
+      later.length > 0 && h('details', { class: 'twirl gc-later', open: laterOpen, ontoggle: e => { laterOpen = e.currentTarget.open; } },
+        h('summary', { 'data-fk': 'gc-later' }, h('span', { class: 'twirl-ico', 'aria-hidden': 'true' }, '📅'), h('span', null, h('span', { class: 'twirl-name' }, 'Due later'), h('span', { class: 'twirl-sub' }, `From ${fmtSpan(later[0].nextDue)}`)), h('span', null, h('span', { class: 'tag' }, String(later.length)))),
         h('div', { class: 'twirl-body' }, later.map(dueRow))),
     ].filter(Boolean));
     if (key) (body.querySelector(`[data-fk="${CSS.escape(key)}"]`) || body.querySelector('#gc-add'))?.focus({ preventScroll: true });
