@@ -1966,6 +1966,18 @@ scrolls. Moving: the two halves, arrows, Space, Enter, Page Up / Down, Backspace
 <!-- end 11 -->
 
 <!-- 12 stage click -->
+### 12. The setlist's click (`js/stage-click.js`)
+
+`clickControl(getSong)` is Stage view's Click toggle. The sound is the metronome's own engine, `clickEngine({ how, stats, onbeat,
+onpart })` in `js/tools-metronome.js`, at the volume last left in Tools. Off until tapped. Then: a new tempo starts clean, the same
+tempo carries on without a gap, a song with no tempo (or outside 30 to 300 BPM) waits and picks up at the next one, and a break, the
+view closing or the page hidden turns it off. A song has no time signature, so no beat is accented. With neither a tempo nor
+the click on, there is no button.
+
+- The flash is a thin frame round the screen, never the whole screen: a large area flashing over 3 times a second can cause a seizure.
+- `tourbook-stage-click` `{ flash }` (this device): Flash only, the 🔊 / 🔇 beside Click while it plays. It turns the volume
+  to 0 and leaves the clock alone, so the beat never shifts. A browser with no sound gets the flash by the computer's clock.
+- `tourbookAudioState().stageClick` is `{ on, flash, bpm, running, clicks, beats }`. Spec `x12`.
 
 <!-- end 12 -->
 

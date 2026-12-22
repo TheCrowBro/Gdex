@@ -1,4 +1,4 @@
-// The metronome. Clicks are scheduled on the audio clock a little ahead of time (a timer wakes every 25 ms and books
+// The metronome, and the click engine Stage view shares. Clicks are scheduled on the audio clock a little ahead of time (a timer wakes every 25 ms and books
 // every click due in the next 120 ms), so they stay exact however busy the page is; the beat lights follow the same
 // booked times. Tempo is in quarter notes, as in a DAW: in 6/8, 7/8 and 12/8 each click is an eighth note, with the
 // strong beats of the bar accented. Settings are saved on this device.
@@ -42,9 +42,90 @@ registerState('metronome', () => ({ running: E.running, bpm: M.bpm, sig: M.sig, 
 
 const gainOf = v => v * v * 0.9; // a slider that feels even: loudness grows with the square
 
-export function metronome(panel, ctx) {
-  let alive = true, ac = null, master = null, timer = 0, raf = 0;
+const clickSec = ({ bpm, sig }) => (sig.unit === 8 ? 30 : 60) / bpm;
+
+// The click itself, for the metronome here and Stage view's (js/stage-click.js). how() is { bpm, sig, sub, accent }, read as
+// each click is booked, so a change of tempo is heard at once; onbeat(n) and onpart() come as a click reaches the ear.
+// stats counts what it does. start(vol, { silent }) answers false when it was stopped before the sound woke; without sound
+// it throws, or with silent goes on by the computer's own clock, for the flash alone.
+export function clickEngine({ how, stats, onbeat = () => {}, onpart = () => {} }) {
+  let ac = null, master = null, timer = 0, raf = 0, asked = 0;
   let nextTime = 0, beat = 0, part = 0, queue = [];
+  const now = () => (ac ? ac.currentTime : performance.now() / 1000);
+  function click(t, level) {
+    const f = { accent: 1760, group: 1320, beat: 1000, sub: 760 }[level];
+    const v = { accent: 1, group: 0.72, beat: 0.6, sub: 0.3 }[level];
+    const len = level === 'sub' ? 0.03 : level === 'accent' ? 0.06 : 0.045;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + len + 0.02);
+    o.onended = () => { try { o.disconnect(); g.disconnect(); } catch { /* gone */ } };
+  }
+  function schedule() {
+    if (!stats.running || (ac && ac.state === 'closed')) return;
+    // In the background the browser slows timers to about once a second: book further ahead so the click carries on.
+    const ahead = document.hidden ? 1.6 : 0.12;
+    const m = how();
+    if (nextTime < now() - 0.2) nextTime = now() + 0.05; // woke from a long stall: don't machine-gun the missed clicks
+    while (nextTime < now() + ahead) {
+      const level = part ? 'sub' : beat === 0 ? (m.accent ? 'accent' : 'beat') : m.accent && m.sig.groups && m.sig.groups.includes(beat) ? 'group' : 'beat';
+      if (ac) click(nextTime, level);
+      queue.push({ time: nextTime, beat, part });
+      if (queue.length > 4000) queue.splice(0, queue.length - 4000);
+      stats.clicks++;
+      nextTime += clickSec(m) / m.sub;
+      if (++part >= m.sub) { part = 0; beat = (beat + 1) % m.sig.beats; }
+    }
+    timer = setTimeout(schedule, 25);
+  }
+  function frame() {
+    raf = requestAnimationFrame(frame);
+    const heard = now() - (ac ? (ac.outputLatency || 0) + (ac.baseLatency || 0) : 0); // light up when the click reaches the ear
+    let main = null, sub = false;
+    while (queue.length && queue[0].time <= heard) { const n = queue.shift(); if (n.part === 0) { main = n; stats.beats++; } else sub = true; }
+    if (main) { stats.lastBeat = main.beat; onbeat(main.beat); }
+    if (sub || main) onpart();
+  }
+  return {
+    async start(vol, { silent = false } = {}) {
+      const mine = ++asked;
+      let c = null;
+      try { c = await wakeAudio(); } catch (e) { if (!silent) throw e; }
+      if (mine !== asked || stats.running) return false;
+      ac = c;
+      if (ac) { master = ac.createGain(); master.gain.value = gainOf(vol); master.connect(ac.destination); }
+      stats.running = true; stats.clicks = 0; stats.beats = 0; stats.lastBeat = -1;
+      beat = 0; part = 0; queue = [];
+      nextTime = now() + 0.06;
+      schedule();
+      raf = requestAnimationFrame(frame);
+      return true;
+    },
+    stop() {
+      asked++;
+      clearTimeout(timer); cancelAnimationFrame(raf); timer = raf = 0;
+      if (master) { try { master.disconnect(); } catch { /* gone */ } } // silences clicks already booked
+      master = null; ac = null; queue = [];
+      stats.running = false;
+    },
+    volume(vol) { if (master && ac) master.gain.setTargetAtTime(gainOf(vol), ac.currentTime, 0.02); },
+    restartBar() { beat = 0; },
+    // A change of metre or subdivision starts cleanly on the next beat; m is how() before it.
+    toNextBeat(m) {
+      if (!stats.running || !part) return;
+      nextTime += (m.sub - part) * (clickSec(m) / m.sub);
+      part = 0; beat = (beat + 1) % m.sig.beats;
+    },
+  };
+}
+// How loud the metronome was last left on this device, for a click elsewhere.
+export const metronomeVolume = () => M.vol;
+
+export function metronome(panel, ctx) {
   const tapper = createTapper();
 
   /* ---------- tempo ---------- */
@@ -101,85 +182,32 @@ export function metronome(panel, ctx) {
     subBtns.forEach(b => { const n = Number(b.dataset.sub), [short, long] = SUB_NAMES[sig.unit][n - 1], on = n === M.sub; b.textContent = short; b.setAttribute('aria-label', long); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     drawLights();
   }
-  // A change of metre or subdivision while playing starts cleanly on the next beat.
-  const onBeatBoundary = (oldSig, oldSub) => {
-    if (!E.running || !part) return;
-    nextTime += (oldSub - part) * (clickSec(oldSig) / oldSub);
-    part = 0; beat = (beat + 1) % oldSig.beats;
-  };
-  function setSig(id) { const old = sigOf(M.sig); if (id === M.sig) return; onBeatBoundary(old, M.sub); M.sig = id; beat = 0; save(); paintBar(); paintBpm(); }
-  function setSub(n) { if (n === M.sub) return; onBeatBoundary(sigOf(M.sig), M.sub); M.sub = n; save(); paintBar(); }
+  const was = () => ({ bpm: M.bpm, sig: sigOf(M.sig), sub: M.sub });
+  function setSig(id) { if (id === M.sig) return; eng.toNextBeat(was()); M.sig = id; eng.restartBar(); save(); paintBar(); paintBpm(); }
+  function setSub(n) { if (n === M.sub) return; eng.toNextBeat(was()); M.sub = n; save(); paintBar(); }
   const accent = switchBox({ id: 'tl-accent', label: 'Accent beat one', checked: M.accent, onchange: on => { M.accent = on; save(); drawLights(); } });
   const vol = h('input', { type: 'range', id: 'tl-vol', min: 0, max: 100, step: 1, value: Math.round(M.vol * 100), 'aria-label': 'Click volume',
-    oninput: e => { M.vol = Number(e.target.value) / 100; save(); if (master && ac) master.gain.setTargetAtTime(gainOf(M.vol), ac.currentTime, 0.02); } });
+    oninput: e => { M.vol = Number(e.target.value) / 100; save(); eng.volume(M.vol); } });
 
   /* ---------- engine ---------- */
-  const clickSec = sig => (sig.unit === 8 ? 30 : 60) / M.bpm;
-  function click(t, level) {
-    const f = { accent: 1760, group: 1320, beat: 1000, sub: 760 }[level];
-    const v = { accent: 1, group: 0.72, beat: 0.6, sub: 0.3 }[level];
-    const len = level === 'sub' ? 0.03 : level === 'accent' ? 0.06 : 0.045;
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.type = 'triangle'; o.frequency.value = f;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(v, t + 0.002);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
-    o.connect(g); g.connect(master);
-    o.start(t); o.stop(t + len + 0.02);
-    o.onended = () => { try { o.disconnect(); g.disconnect(); } catch { /* gone */ } };
-  }
-  function schedule() {
-    if (!E.running || !ac || ac.state === 'closed') return;
-    // In the background the browser slows timers to about once a second: book further ahead so the click carries on.
-    const ahead = document.hidden ? 1.6 : 0.12;
-    const sig = sigOf(M.sig);
-    if (nextTime < ac.currentTime - 0.2) nextTime = ac.currentTime + 0.05; // woke from a long stall: don't machine-gun the missed clicks
-    while (nextTime < ac.currentTime + ahead) {
-      const level = part ? 'sub' : beat === 0 ? (M.accent ? 'accent' : 'beat') : M.accent && sig.groups && sig.groups.includes(beat) ? 'group' : 'beat';
-      click(nextTime, level);
-      queue.push({ time: nextTime, beat, part });
-      if (queue.length > 4000) queue.splice(0, queue.length - 4000);
-      E.clicks++;
-      nextTime += clickSec(sig) / M.sub;
-      if (++part >= M.sub) { part = 0; beat = (beat + 1) % sig.beats; }
-    }
-    timer = setTimeout(schedule, 25);
-  }
-  function frame() {
-    raf = requestAnimationFrame(frame);
-    if (!ac) return;
-    const heard = ac.currentTime - (ac.outputLatency || 0) - (ac.baseLatency || 0); // light up when the click reaches the ear
-    let main = null, sub = false;
-    while (queue.length && queue[0].time <= heard) { const n = queue.shift(); if (n.part === 0) { main = n; E.beats++; } else sub = true; }
-    if (main) {
+  const eng = clickEngine({
+    how: () => ({ bpm: M.bpm, sig: sigOf(M.sig), sub: M.sub, accent: M.accent }), stats: E,
+    onbeat(n) {
       const kids = lights.children;
-      for (let i = 0; i < kids.length; i++) kids[i].classList.toggle('on', i === main.beat);
-      const el = kids[main.beat];
+      for (let i = 0; i < kids.length; i++) kids[i].classList.toggle('on', i === n);
+      const el = kids[n];
       if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
-      lights.dataset.beat = String(main.beat);
-      E.lastBeat = main.beat;
-    }
-    if (sub || main) { subDot.classList.remove('flash'); void subDot.offsetWidth; subDot.classList.add('flash'); }
-  }
+      lights.dataset.beat = String(n);
+    },
+    onpart() { subDot.classList.remove('flash'); void subDot.offsetWidth; subDot.classList.add('flash'); },
+  });
   async function start() {
     if (E.running) return;
-    let c;
-    try { c = await wakeAudio(); } catch (e) { problem.textContent = e.message; problem.hidden = false; return; }
-    if (!alive || E.running) return;
-    problem.hidden = true;
-    ac = c; master = ac.createGain(); master.gain.value = gainOf(M.vol); master.connect(ac.destination);
-    E.running = true; E.clicks = 0; E.beats = 0; E.lastBeat = -1;
-    beat = 0; part = 0; queue = [];
-    nextTime = ac.currentTime + 0.06;
-    schedule();
-    raf = requestAnimationFrame(frame);
-    paintRun();
+    try { if (!await eng.start(M.vol)) return; } catch (e) { problem.textContent = e.message; problem.hidden = false; return; }
+    problem.hidden = true; paintRun();
   }
   function stop() {
-    clearTimeout(timer); cancelAnimationFrame(raf); timer = raf = 0;
-    if (master) { try { master.disconnect(); } catch { /* gone */ } } // silences clicks already booked
-    master = null; ac = null; queue = [];
-    E.running = false;
+    eng.stop();
     [...lights.children].forEach(el => el.classList.remove('on', 'flash'));
     lights.dataset.beat = '-1';
     paintRun();
@@ -249,7 +277,7 @@ export function metronome(panel, ctx) {
   paintBar(); paintBpm(); paintRun();
 
   return {
-    stop() { alive = false; stop(); },
+    stop,
     space: true,
     key(e, { inside, loose, field, tab }) {
       if (field || tab || e.defaultPrevented) return false;

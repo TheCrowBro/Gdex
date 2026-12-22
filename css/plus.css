@@ -132,6 +132,17 @@ body.sv-open { overflow: hidden; }
 /* end 11 */
 
 /* 12 stage click */
+.sv-clicks { display: flex; }
+.sv-click, .sv-quiet { min-height: var(--hit); min-width: var(--hit); padding: 0 10px; border: 1px solid #555; border-radius: 10px; background: none; color: #c4c4c4; font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.sv-click[aria-pressed=true] { border-color: #ffd54a; color: #ffd54a; } .sv-click.wait { border-style: dashed; }
+.sv-quiet { padding: 0; border: 0; }
+.sv-click:focus-visible, .sv-quiet:focus-visible { outline: 3px solid #ffd54a; outline-offset: -3px; }
+.sv-beat { position: fixed; inset: 0; z-index: 3; border: 6px solid #ffd54a; opacity: 0; pointer-events: none; }
+/* No room for five things in one row: the click gets its own under it. */
+@media (max-width: 400px) { .sv-bar { gap: 4px; } .sv-bar .sv-click, .sv-bar .sv-clock { padding: 0 6px; } }
+@media (max-width: 345px) { .sv-bar { flex-wrap: wrap; } .sv-slot { order: 1; flex: 0 0 100%; justify-content: flex-end; padding-right: 6px; } }
+@media (max-width: 410px) { :root[data-text=large] .sv-bar { flex-wrap: wrap; } :root[data-text=large] .sv-slot { order: 1; flex: 0 0 100%; justify-content: flex-end; padding-right: 6px; } }
+@media (max-width: 440px) { :root[data-text=xlarge] .sv-bar { flex-wrap: wrap; } :root[data-text=xlarge] .sv-slot { order: 1; flex: 0 0 100%; justify-content: flex-end; padding-right: 6px; } }
 
 /* end 12 */
 
