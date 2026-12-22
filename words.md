@@ -52,3 +52,6 @@ OWNER to know: the click's sound was tested in a browser on this computer only, 
 18 NOTE: Tick who's been paid after a show, one by one or all at once, and see on the Money page who you still owe.
 23 README: Royalty checklist (Songs → More) shows which songs are registered for performing rights, mechanicals, sound recording and YouTube Content ID, and which still need splits or an ISRC.
 23 NOTE: Royalty checklist: tick where each song is registered, and see what's still missing.
+29 README: Under More on your bands' page, Your year in gigs adds up the gigs, bands, venues and top scores you logged each year, and makes a picture of it to share.
+29 NOTE: Your year in gigs: see your year's gigs, bands, venues and top scores on one card, and share it as a picture.
+OWNER to know: sharing the picture through a phone's share sheet was tested with a stand-in, not on a phone.
