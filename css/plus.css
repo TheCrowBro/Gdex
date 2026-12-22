@@ -196,6 +196,8 @@ body.sv-open { overflow: hidden; }
 /* end 19 */
 
 /* 20 merch report */
+.mr .seg { margin: 0; } .mr .btn { width: auto; justify-self: start; } .mr-head, .mr-best, .mr-again { display: grid; gap: 6px; } .mr-again { gap: 10px; } .mr-best, .mr-again { margin-top: 8px; }
+.mr-row > .progress { margin: 0 0 4px; } .mr .mr-top { padding: 3px 0; border: 0; } .mr-again > p { overflow-wrap: anywhere; } .mr-sizes > summary { grid-template-columns: minmax(0, 1fr) auto; }
 
 /* end 20 */
 

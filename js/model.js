@@ -675,18 +675,22 @@ export function merchStock(item) {
   }
   return { per, total: Object.values(per).reduce((a, c) => a + c, 0) };
 }
-// Sales: of a show (bookingId), or of a list of items (all the time). { qty, total, lines: [{ itemId, size, qty, total }] }
-export function merchSales({ bookingId, itemIds } = {}) {
-  const ids = itemIds ? new Set(itemIds) : null, lines = new Map();
+// Sales: of a show (bookingId), or of a list of items, all the time or since a moment (since, in ms).
+// { qty, total, lines: [{ itemId, size, qty, total }], shows: [{ bookingId, qty, total }] (the ones made at a show) }
+export function merchSales({ bookingId, itemIds, since } = {}) {
+  const ids = itemIds ? new Set(itemIds) : null, lines = new Map(), shows = new Map();
   let qty = 0, total = 0;
   for (const e of ledger()) {
-    if (e.kind !== 'sale' || (bookingId && e.bookingId !== bookingId) || (ids && !ids.has(e.itemId))) continue;
+    if (e.kind !== 'sale' || (bookingId && e.bookingId !== bookingId) || (ids && !ids.has(e.itemId)) || (since && !(num(e.at) >= since))) continue;
     const n = qtyIn(e), t = n * num(e.price), k = e.itemId + '|' + (e.size || '');
     qty += n; total += t;
     const l = lines.get(k) || { itemId: e.itemId, size: e.size || '', qty: 0, total: 0 };
     l.qty += n; l.total += t; lines.set(k, l);
+    if (!e.bookingId) continue;
+    const s = shows.get(e.bookingId) || { bookingId: e.bookingId, qty: 0, total: 0 };
+    s.qty += n; s.total += t; shows.set(e.bookingId, s);
   }
-  return { qty, total, lines: [...lines.values()] };
+  return { qty, total, lines: [...lines.values()], shows: [...shows.values()] };
 }
 
 // The night's settlement. b.settlement = { tickets, comps, merch: [{ item, start, end, price, comps }], merchTotal,
