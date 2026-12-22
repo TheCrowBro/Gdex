@@ -46,7 +46,7 @@ export async function openTicket(t, { title = 'Ticket', about = '', rename = nul
           if (!next) { toast('Type a name for the file'); return input.focus(); }
           if (next !== called) { const done = rename(next); if (!done) return; called = done; name.textContent = done; const img = body.querySelector('.tk-view-img'); if (img) img.alt = `${title}: ${done}`; }
           back();
-        } }, input, h('button', { type: 'submit', class: 'btn small' }, 'Save'));
+        } }, input, h('button', { type: 'submit', class: 'btn ghost small' }, 'Save'));
       head.replaceWith(form); input.focus(); input.select();
     };
     body.prepend(head);

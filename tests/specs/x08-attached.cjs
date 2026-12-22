@@ -53,7 +53,7 @@ const delSheet = async page => { await moreTool(page, 'Delete…', '.bk-page > .
   ok('Save a copy still makes a .pdf', /pass.*\.pdf$/.test(dl.suggestedFilename()), dl.suggestedFilename());
   await page.keyboard.press('Escape'); await sleep(300);
   ok('closed: the focus is back on the file', await page.evaluate(id => document.activeElement.dataset.id === id, doc.id));
-  // Read-only (the licence's gate on the store): the old name stays, and nothing says it was saved.
+  // Deleted meanwhile (on another device, say).
   await page.click(`#blk-attached .fl-thumb[data-id="${doc.id}"]`); await view.waitFor(); await view.locator('.tk-rename').click();
   await page.evaluate(id => import('./js/store.js').then(s => s.remove('files', id)), doc.id);
   await view.locator('.tk-rename-form input').fill('Gone'); await page.keyboard.press('Enter'); await sleep(200);
@@ -66,7 +66,6 @@ const delSheet = async page => { await moreTool(page, 'Delete…', '.bk-page > .
   ok('8 files: one line says that is all that fits, in place of the buttons', /8 files/.test(await page.locator('#blk-attached .blk-body').innerText()) && (await page.locator('#blk-attached .fl-actions').count()) === 0);
   const copy = await page.evaluate(() => Promise.all([import('./js/pages/bookings.js'), import('./js/store.js'), import('./js/files.js')]).then(([b, s, f]) => { const c = s.upsert('bookings', b.copyOf(s.byId('bookings', 's-show1'), '2031-05-05')); return f.filesOf('booking', c.id).length; }));
   ok('a duplicate starts with no files', copy === 0);
-  await page.evaluate(() => { import('./js/ticket-view.js'); });
   const tk = await page.evaluate(async () => { const T = await import('./js/tickets.js'), s = await import('./js/store.js'), V = await import('./js/ticket-view.js'); await T.addTickets('s-show1', [new File([await (await fetch('icons/icon-192.png')).blob()], 't.png', { type: 'image/png' })]); const v = await V.openTicket(s.byId('bookings', 's-show1').tickets[0]); const r = { open: !!v, plain: !!v && !v.el.querySelector('.tk-rename, .tk-view-about') }; if (v) v.close(); return r; });
   ok('a ticket’s view is as it was: no Rename, no size', tk.open && tk.plain, JSON.stringify(tk));
   ok('no errors in the console', !errors.length, errors.join(' | '));
