@@ -46,3 +46,5 @@ OWNER to know: two phones ticking the same show's guests at once: the later save
 OWNER to know: the click's sound was tested in a browser on this computer only, not on a phone.
 24 README: In a session's Deliverables, tap Notes to write what to change in each mix, with its time and version, tick each one when it is fixed, and copy what is left for the engineer.
 24 NOTE: Mix notes: write what to change at 1:23, version by version, and tick it off when it's fixed.
+25 README: On a studio session, Session recall keeps each source's mic, preamp, settings and photos, so you can set up the same sound again, copy it from another session or print it.
+25 NOTE: Session recall: note each source's mic, preamp and settings on a studio session, with photos of the knobs, and copy them to the next one.
