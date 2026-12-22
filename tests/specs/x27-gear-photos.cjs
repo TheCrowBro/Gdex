@@ -35,7 +35,8 @@ const LEG = process.env.TOURBOOK_LICENCE === 'on' ? 'on' : 'off', shots = proces
   await page.waitForFunction(() => [...document.querySelectorAll('.gp-fold .tk-img')].every(i => i.naturalWidth > 0));
   await page.locator('.gp-fold').scrollIntoViewIfNeeded(); await shot('item');
   await page.locator('.gp-fold .fl-del').nth(1).focus(); await page.evaluate(() => window.__s.patch('gear', 's-tele', { location: 'Van' })); await sleep(200);
-  ok('a redraw keeps the fold open and the focus inside it', await page.evaluate(() => !!document.activeElement.closest('.gp-fold') && document.querySelector('.gp-fold').open));
+  const focused = await page.evaluate(() => !!document.activeElement.closest('.gp-fold') && document.querySelector('.gp-fold').open); await page.evaluate(() => window.__s.patch('gear', 's-tele', { location: '' })); await sleep(200);
+  ok('a redraw keeps the fold open and the focus inside it', focused);
   await page.locator('.gp-fold .fl-thumb').first().click(); await sleep(300);
   ok('a tap opens the photo', (await page.locator('.sheet[aria-label="File"]').count()) === 1); await page.keyboard.press('Escape'); await sleep(200);
 
@@ -43,16 +44,16 @@ const LEG = process.env.TOURBOOK_LICENCE === 'on' ? 'on' : 'off', shots = proces
   const [first] = await ids('s-tele');
   await item(); await page.keyboard.press('Escape'); await sleep(300);
   const pic = page.locator('#bl-item-s-tele .gp-pic');
-  await page.locator('#bl-item-s-tele').scrollIntoViewIfNeeded(); await page.waitForFunction(() => (document.querySelector('#bl-item-s-tele .gp-pic') || {}).naturalWidth > 0);
-  ok('the card shows the first photo, small, and only this card', (await page.locator('.gp-pic').count()) === 1 && (await pic.getAttribute('data-photo')) === first && (await pic.evaluate(e => e.offsetWidth === 48 && e.offsetHeight === 48 && e.naturalWidth <= 96)));
+  await page.locator('#bl-item-s-tele').scrollIntoViewIfNeeded(); await page.waitForFunction(() => (document.querySelector('#bl-item-s-tele .gp-pic img') || {}).naturalWidth > 0);
+  ok('the card shows the first photo, small, and only this card', (await page.locator('.gp-pic').count()) === 1 && (await pic.getAttribute('data-photo')) === first && (await pic.evaluate(e => e.offsetWidth === 48 && e.offsetHeight === 48 && e.firstChild.naturalWidth <= 96)));
   ok('the card is no taller for it', (await page.locator('#bl-item-s-tele').evaluate(e => e.offsetHeight)) <= flat + 1, `${flat}`);
   await shot('page');
   await page.click('#bl-search'); await page.keyboard.type('tele');
-  ok('typing in the search never blinks it', await pic.evaluate(e => e.getAttribute('src').startsWith('data:')));
+  ok('typing in the search never blinks it', await pic.evaluate(e => !!e.firstChild && e.firstChild.src.startsWith('data:')));
   await page.fill('#bl-search', '');
   const lazy = await page.evaluate(async () => { const ids = window.__s.db.gear.map(g => g.id), last = [...document.querySelectorAll('.bl-card')].pop().dataset.id; window.scrollTo(0, 0);
-    const b = await (await fetch(document.querySelector('.gp-pic').src)).blob(); await window.__F.addFiles('gear', last, [new File([b], 'far.jpg', { type: 'image/jpeg' })]); await new Promise(z => setTimeout(z, 300));
-    const img = document.querySelector(`#bl-item-${last} .gp-pic`), before = img.hasAttribute('src'); img.scrollIntoView(); await new Promise(z => setTimeout(z, 500)); return { before, after: document.querySelector(`#bl-item-${last} .gp-pic`).hasAttribute('src'), n: ids.length }; });
+    const c = document.createElement('canvas'); c.width = c.height = 300; c.getContext('2d').fillRect(9, 9, 200, 200); const b = await new Promise(z => c.toBlob(z, 'image/jpeg')); await window.__F.addFiles('gear', last, [new File([b], 'far.jpg', { type: 'image/jpeg' })]); await new Promise(z => setTimeout(z, 300));
+    const img = document.querySelector(`#bl-item-${last} .gp-pic`), before = !!img.firstChild; img.scrollIntoView(); await new Promise(z => setTimeout(z, 500)); return { before, after: !!document.querySelector(`#bl-item-${last} .gp-pic`).firstChild, n: ids.length }; });
   ok('a card far down reads its photo only when it comes near', lazy.before === false && lazy.after === true, JSON.stringify(lazy));
 
   // The theft report
@@ -61,7 +62,7 @@ const LEG = process.env.TOURBOOK_LICENCE === 'on' ? 'on' : 'off', shots = proces
   ok('the report has make, model, serial, value and owner', ['Fender', 'Player Telecaster', 'MX21000001', '$800', 'Maya Brooks'].every(x => t.includes(x)), t);
   ok('its photos, and lines to fill in', (await page.locator('.gp-paper .gp-doc img').count()) === 2 && (await page.locator('.gp-paper .gp-blank').count()) === 3);
   ok('one main button', (await topSheet(page).locator('.btn.primary').count()) === 1);
-  await shot('theft');
+  await sleep(500); await shot('theft');
   await page.click('#gp-print'); await page.waitForFunction(() => window.__prints === 1);
   ok('Print prints it with its photos ready', await page.evaluate(() => { const l = [...document.querySelectorAll('#print-root .gp-report img')]; return l.length === 2 && l.every(i => i.naturalWidth > 0); }));
   if (shots) { await page.pdf({ path: `${shots}/i27-theft.pdf` }); }
@@ -80,7 +81,7 @@ const LEG = process.env.TOURBOOK_LICENCE === 'on' ? 'on' : 'off', shots = proces
   await page.check('#bl-inv-photos'); await page.waitForSelector('.bl-inv-paper .gp-item'); await sleep(200);
   const heads = await page.locator('.bl-inv-paper .gp-item h4').allInnerTexts();
   const no = await page.locator('.bl-inv-paper tr.bl-line').evaluateAll(l => l.find(r => /Telecaster/.test(r.innerText)).cells[0].innerText);
-  ok('ticked: each item’s photos under its number in the list', heads.length === 2 && heads[0].toLowerCase() === `${no}. telecaster · s/n mx21000001` && (await page.locator('.bl-inv-paper img').count()) === 3, heads.join('|'));
+  ok('ticked: each item’s photos under its number in the list', heads.length === 2 && heads[0] === `${no}. Telecaster · S/N MX21000001` && (await page.locator('.bl-inv-paper img').count()) === 3, heads.join('|'));
   ok('the focus stays on the tick', await page.evaluate(() => document.activeElement.id === 'bl-inv-photos'));
   await page.selectOption('#bl-inv-who', 's-maya'); await sleep(500);
   ok('whose gear still narrows it', (await page.locator('.bl-inv-paper .gp-item').count()) === 1 && await page.isChecked('#bl-inv-photos'));
@@ -113,17 +114,17 @@ const LEG = process.env.TOURBOOK_LICENCE === 'on' ? 'on' : 'off', shots = proces
 
   // 320 px with Extra large text, then dark
   await item('s-hotrod'); await page.click('.gp-fold > summary'); await sleep(150); await pick('Averyveryverylongunbrokenphotonameforasmallscreen.png', 320);
-  await page.evaluate(() => window.__s.patch('gear', 's-hotrod', { name: 'Averyveryverylongunbrokenampname', serial: 'B-1234567890-1234567890-1234567890' }));
+  await page.evaluate(() => window.__s.patch('gear', 's-hotrod', { name: 'A very long name for an amplifier', model: 'Averyveryverylongunbrokenmodelname', serial: 'B-1234567890-1234567890-1234567890' }));
   await page.setViewportSize({ width: 320, height: 640 }); await page.evaluate(() => { document.documentElement.dataset.text = 'xlarge'; }); await sleep(250);
   const wide = sel => page.evaluate(s => [...document.querySelectorAll(s)].filter(e => e.scrollWidth > e.clientWidth + 1).length + (document.documentElement.scrollWidth > innerWidth ? 1 : 0), sel);
   ok('320 px, large text: the item’s sheet does not scroll sideways', (await wide('.sheet, .sheet-body, .gp-fold')) === 0); await page.locator('.gp-fold').scrollIntoViewIfNeeded(); await shot('320-item');
-  await moreTool(page, 'Theft report', '.bl-sheet'); await page.waitForSelector('#gp-print:not([disabled])'); ok('nor the report', (await wide('.sheet, .sheet-body, .gp-paper')) === 0); await shot('320-theft');
+  await moreTool(page, 'Theft report', '.bl-sheet'); await page.waitForSelector('#gp-print:not([disabled])'); ok('nor the report', (await wide('.sheet, .sheet-body, .gp-paper')) === 0); await sleep(500); await shot('320-theft');
   await closeAll(); await page.locator('#bl-item-s-hotrod').scrollIntoViewIfNeeded(); ok('nor the page', (await wide('.bl-card')) === 0); await shot('320-page');
   if (shots) {
     await page.setViewportSize({ width: 420, height: 900 }); await page.evaluate(() => { delete document.documentElement.dataset.text; localStorage.setItem('tourbook-prefs', JSON.stringify({ scheme: 'dark' })); window.__s.patch('gear', 's-hotrod', { name: 'Hot Rod Deluxe' }); }); await sleep(300);
     await page.reload(); await page.waitForSelector('#deck .dk-next'); await go(page, 'backline'); await sleep(3000); await page.locator('#bl-item-s-hotrod').scrollIntoViewIfNeeded(); await sleep(400); await shot('dark-page');
     await item('s-hotrod'); await shot('dark-item-closed'); await page.click('.gp-fold > summary'); await sleep(500); await shot('dark-item');
-    await moreTool(page, 'Theft report', '.bl-sheet'); await sleep(700); await shot('dark-theft');
+    await moreTool(page, 'Theft report', '.bl-sheet'); await sleep(700); await sleep(400).then(() => shot('dark-theft'));
   }
   ok(`no errors in the console (${LEG})`, !errors.length, errors.join(' | '));
   await browser.close();

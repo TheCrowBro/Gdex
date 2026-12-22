@@ -2157,6 +2157,18 @@ too): only a job's latest record says when it is due, so logging it again answer
 
 <!-- 27 gear photos -->
 
+**Gear photos** (`js/gear-photos.js`). An item's photos are `db.files` records with `of: 'gear'` (`js/files.js`), the oldest first.
+
+* `photoFold(gearId)`: a function the item's sheet calls at each redraw for its closed **Photos (2)** fold (`fileStrip`, pictures
+  only, drawn once it is opened); it stays open, and keeps the focus inside, across redraws.
+* `cardPhoto(gearId)`: the first photo as a 48 px picture on the item's card, `null` with none. Read only when the card comes
+  near the screen, made small once and kept for the visit; its box has its size from the start.
+* `openTheftReport(gearId)`: the sheet's ⋯ More → **Theft report**: photos, make, model, serial, value, owner and three lines to
+  fill in by hand, to print or save as a web page (the photos inside it, as `data:` addresses).
+* Inventory → **With photos** (only once gear in view has any): `loadPhotos(items)`, then `inventoryPhotos(items, pics)` after the
+  table, each item under its number. `printWithPhotos(doc, css)` prints once every picture can be drawn.
+* Deleting an item deletes its photos (`js/store.js` `remove`). `tests/specs/x27-gear-photos.cjs`.
+
 <!-- end 27 -->
 
 <!-- 28 contacts import -->

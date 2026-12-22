@@ -37,15 +37,16 @@ const near = typeof IntersectionObserver !== 'function' ? null : new Intersectio
   near.unobserve(e.target);
   if (e.isIntersecting) fill(e.target);
 }), { rootMargin: '200px' });
-async function fill(img) {
-  const id = img.dataset.photo, src = icons.get(id) || await picture(id, ICON, true);
-  if (src) { icons.set(id, src); img.src = src; }
+const show = (box, src) => box.replaceChildren(h('img', { src, alt: '' }));
+async function fill(box) {
+  const id = box.dataset.photo, src = icons.get(id) || await picture(id, ICON, true);
+  if (src) { icons.set(id, src); show(box, src); }
 }
 export function cardPhoto(gearId) {
   const f = photosOf(gearId)[0]; if (!f) return null;
-  const img = h('img', { class: 'gp-pic', alt: '', width: 48, height: 48, 'data-photo': f.id });
-  if (icons.has(f.id)) img.src = icons.get(f.id); else if (near) near.observe(img); else fill(img);
-  return img;
+  const box = h('span', { class: 'gp-pic', 'aria-hidden': 'true', 'data-photo': f.id });
+  if (icons.has(f.id)) show(box, icons.get(f.id)); else if (near) near.observe(box); else fill(box);
+  return box;
 }
 
 /* ------------------------------- the fold on an item's sheet ------------------------------- */
@@ -53,7 +54,7 @@ export function cardPhoto(gearId) {
 export function photoFold(gearId) {
   let el = null, open = false;
   return () => {
-    const a = document.activeElement, key = el && el.contains(a) ? a.dataset.fk || a.id : '', n = photosOf(gearId).length;
+    const a = document.activeElement, key = el && el.contains(a) ? a.dataset.fk || a.id || '-' : '', n = photosOf(gearId).length;
     const body = h('div', { class: 'twirl-body' });
     const strip = () => body.replaceChildren(fileStrip('gear', gearId, { key: 'gp', noun: 'photo', pdf: false, label: 'Photos', empty: 'Take the whole item, its serial number and any marks.' }));
     el = h('details', { class: 'twirl gp-fold', open, ontoggle: e => { if (e.currentTarget.open === open) return; open = e.currentTarget.open; if (open) strip(); } },
@@ -81,7 +82,7 @@ function pictures(g, pics) {
 // The inventory's photos, after its table: one part per item that has any, under the number it has in the list.
 export const inventoryPhotos = (items, pics) => items.map((g, i) => photosOf(g.id).some(f => pics.has(f.id)) &&
   h('section', { class: 'cs-sec gp-item' }, h('h4', null, `${i + 1}. ${[nameOf(g), text(g.serial) && 'S/N ' + text(g.serial)].filter(Boolean).join(' · ')}`), pictures(g, pics)));
-export const PHOTO_CSS = '#print-root .gp-doc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0}#print-root .gp-doc img{display:block;width:100%;max-height:90mm;object-fit:contain;object-position:left top}#print-root .gp-report .gp-doc{grid-template-columns:repeat(2,minmax(0,1fr))}#print-root .gp-doc.one{grid-template-columns:minmax(0,1fr)!important}#print-root .gp-item .gp-doc.one img{max-height:60mm}#print-root .gp-blank{min-height:26px;border-bottom:1px solid #999}';
+export const PHOTO_CSS = '#print-root .gp-doc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0}#print-root .gp-doc img{display:block;width:100%;max-height:90mm;object-fit:contain;object-position:left top}#print-root .gp-report .gp-doc{grid-template-columns:repeat(2,minmax(0,1fr))}#print-root .gp-doc.one{grid-template-columns:minmax(0,1fr)!important}#print-root .gp-item .gp-doc.one img{max-height:60mm}#print-root .gp-blank{min-height:26px;border-bottom:1px solid #999}#print-root .cs-sec.gp-item h4{font-size:13px;letter-spacing:0;text-transform:none}';
 const PAGE_CSS = PHOTO_CSS.replace(/#print-root /g, '');
 // Printed only once every picture on it can be drawn.
 export async function printWithPhotos(doc, css) {
