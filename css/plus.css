@@ -31,7 +31,11 @@
 /* end 07 */
 
 /* 08 files on a booking */
-
+.tk-view-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; width: 100%; text-align: start; }
+.tk-view-names { flex: 1; min-width: 0; }
+.tk-view-about { margin: 2px 0 0; }
+.tk-rename-form { display: flex; align-items: center; gap: 8px; width: 100%; }
+.tk-rename-form input { flex: 1; min-width: 0; }
 /* end 08 */
 
 /* 09 pitches */

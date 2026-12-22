@@ -22,6 +22,7 @@ import { rulesFull, venueChip } from '../venues-rules.js';
 import { plusItems, plusSteps } from '../plus.js';
 import { moreButton } from '../more-menu.js'; // ⋯ More beside ✎ Edit: the page's less-used tools
 import { ticketsOf } from '../tickets.js'; // the delete sheet names a gig's tickets
+import { filesOf } from '../files.js'; // …and its files
 import { formerlyLine } from '../bookings-kit.js'; // "formerly The Night Owls" under the name of a booking from before its act changed its name
 // The licence (decisions §9 and the owner's answer 1): a free Audiophile without the working roles (no licence, and its
 // free days not running) keeps its gigs; the working boxes under More boxes, new studio sessions and rehearsals, and
@@ -562,6 +563,7 @@ function deleteSheet(b) {
         ? 'Its deal, running order, guest list, settlement, checklist ticks, quote and invoice go with it. Your act, venue, people and setlist stay. This cannot be undone.'
         : 'Its checklist ticks, notes, clocked hours, quote and invoice go with it. Take logs stay in the Studio log, unlinked. This cannot be undone.'),
     ticketsNote(b),
+    filesNote(b),
     h('div', { class: 'actions' },
       h('button', { type: 'button', class: 'btn danger', onclick: () => { close(); if (remove('bookings', b.id) !== false) { HEAD_NEXT = true; toast('Booking deleted'); haptic(30); announce('Booking deleted'); } } }, '🗑 Delete booking'),
       h('button', { type: 'button', class: 'btn ghost', onclick: () => close() }, 'Keep it'))));
@@ -570,6 +572,11 @@ function deleteSheet(b) {
 function ticketsNote(b) {
   const n = ticketsOf(b).length;
   return n ? h('p', { class: 'small bk-del-tickets' }, n === 1 ? 'Your ticket to it goes with it too, picture or file.' : `Your ${n} tickets to it go with it too, pictures and files.`) : null;
+}
+// …and the files kept on it (js/files.js), as store.remove drops them with it.
+function filesNote(b) {
+  const n = filesOf('booking', b.id).length;
+  return n ? h('p', { class: 'small bk-del-files' }, n === 1 ? 'The file on it goes with it too.' : `The ${n} files on it go with it too.`) : null;
 }
 const holdToDelete = (el, b) => { hold(el, HOLD_MS, () => { haptic(20); deleteSheet(byId('bookings', b.id) || b); }); return el; };
 
