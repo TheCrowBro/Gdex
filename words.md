@@ -30,3 +30,5 @@ OWNER to read before launch: the contract's cancellation wording.
 19 README: Profit by show (Money → More) shows what each show and tour left you after its costs and mileage, best to worst, with how it adds up.
 19 NOTE: Profit by show: see what you kept from each show and tour, after costs and mileage.
 OWNER to know: Profit by show takes a show's Fuel costs off its mileage, as a mileage rate already covers fuel.
+02 README: In a tour, Tourbook shows about how far and how long the drive is between shows, and warns you on a show's page only when it leaves too little time or under 8 hours' rest.
+02 NOTE: See about how long the drive is between the shows of a tour, with a warning when it is too tight.
