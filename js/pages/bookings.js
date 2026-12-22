@@ -530,7 +530,7 @@ export function copyOf(b, date) {
   if (Array.isArray(c.budget)) c.budget = c.budget.map(x => (x && typeof x === 'object' ? { ...x, id: uid() } : x)); // its costs are its own: a receipt is kept by its cost's id
   c.status = moneyShown() ? 'hold' : 'confirmed'; c.checks = {}; c.date = date;
   if (c.endDate) c.endDate = addDays(c.endDate, off);
-  if (Array.isArray(c.guestList)) c.guestList = c.guestList.map(g => ({ ...g, in: false }));
+  if (Array.isArray(c.guestList)) c.guestList = c.guestList.map(({ inPlus, ...g }) => ({ ...g, in: false }));
   if (c.deal && typeof c.deal === 'object') { c.deal.depositPaid = false; if (isoOk(c.deal.depositDue)) c.deal.depositDue = addDays(c.deal.depositDue, off); }
   if (Array.isArray(c.deliverables)) c.deliverables = c.deliverables.map(d => ({ ...d, done: false, due: isoOk(d.due) ? addDays(d.due, off) : d.due }));
   // A free Audiophile without the working roles copies only what it keeps (the owner's answer 1): nothing of the working
