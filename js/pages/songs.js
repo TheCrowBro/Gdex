@@ -15,6 +15,7 @@ import { sectionName, pageOpt, roleId } from '../roles.js';
 // The songs list's folds (an act, then its albums): a song's album is read only through the model.
 import { albumOf, albumKey, NO_ALBUM } from '../model.js';
 import { actWord } from '../roles.js';
+import { chordFold } from '../chords.js'; // Lyrics & chords in another key, or with a capo
 import { gateWork } from '../licence-state.js'; // the working boxes and paid records a free role reaches (the build spec [S-3])
 
 // View state survives redraws: which view, which act's chip (setlists), the search.
@@ -297,7 +298,7 @@ function songView(s, ctx) {
   const splits = (s.splits || []).filter(Boolean), tot = splitTotal(splits);
   const lists = db.setlists.filter(l => (l.items || []).some(it => it && it.songId === s.id)).sort(byName);
   const sessions = db.bookings.filter(b => (b.songIds || []).includes(s.id)).sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  const link = safeUrl(s.link);
+  const link = safeUrl(s.link), chordsAt = h('span', { class: 'twirl-sub' });
   const fact = (k, v, cls = '') => (v ? h('div', { class: 'sg-fact' + (cls ? ' ' + cls : '') }, h('span', null, k), h('b', null, v)) : null);
   const where = l => { const songsOnly = (l.items || []).filter(it => it && !it.isBreak), at = songsOnly.findIndex(it => it.songId === s.id); return `No. ${at + 1} of ${songsOnly.length} · ${fmtDur(setlistLength(l).sec)}`; };
   return [
@@ -312,8 +313,8 @@ function songView(s, ctx) {
       link && h('a', { class: 'btn ghost', href: link, target: '_blank', rel: 'noopener noreferrer', 'data-fk': 'sg-link' }, '🔗 Open link')),
     h('section', { class: 'sg-sec' }, h('h3', null, 'Split sheet'), splitsView(s, splits, tot)),
     str(s.lyrics) && h('details', { class: 'twirl sg-lyr', open: S.lyrics, ontoggle: e => { S.lyrics = e.target.open; } },
-      h('summary', { 'data-fk': 'sg-lyr' }, h('span', { class: 'twirl-ico', 'aria-hidden': 'true' }, '📝'), h('span', { class: 'twirl-name' }, 'Lyrics & chords')),
-      h('div', { class: 'twirl-body' }, h('pre', { class: 'sg-lyrics' }, s.lyrics))),
+      h('summary', { 'data-fk': 'sg-lyr' }, h('span', { class: 'twirl-ico', 'aria-hidden': 'true' }, '📝'), h('span', { class: 'twirl-name' }, 'Lyrics & chords', chordsAt)),
+      h('div', { class: 'twirl-body' }, chordFold(s, chordsAt))),
     str(s.notes) && h('section', { class: 'sg-sec' }, h('h3', null, 'Notes'), h('p', { class: 'prewrap sg-notes' }, s.notes)),
     h('section', { class: 'sg-sec' }, h('h3', null, 'In setlists'),
       lists.length
@@ -505,5 +506,6 @@ sheetTutorial('Song', [
   { target: ['.sg-facts'], title: 'Key, tempo, length', text: 'What the band needs on the night. The length makes setlists add up. Its album or release, if any, is its fold on the songs list.' },
   { target: ['.sg-song-actions'], title: 'Edit and print', text: 'Edit everything, print the split sheet for everyone to sign, or add the song to a setlist.' },
   { target: ['.sg-parties', '.sg-sec'], title: 'Split sheet', text: 'Who wrote it and each share, with PRO, IPI and publisher. You are warned unless the shares total 100%.' },
+  { target: ['.ch-bar'], title: 'Key and capo', text: 'Tap − or + to see the chords in another key, or pick a capo for the shapes to play. The song itself changes only with Save in this key, under More.' },
   { target: ['.sg-links'], title: 'In setlists', text: 'The setlists the song is in and where. Tap one to open it.' },
 ]);
