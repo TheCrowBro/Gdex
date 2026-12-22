@@ -25,3 +25,5 @@ TODO at the end: the Bookings page can show two due lines (holds, pitches): see 
 07 README: On a show, Deal & fee → More → Contract writes a plain-language performance agreement from the booking, ready to print, send and mark as signed.
 07 NOTE: Contracts: turn a show's deal into a plain-language agreement to print, save or copy, and mark it sent or signed.
 OWNER to read before launch: the contract's cancellation wording.
+22 README: Releases (Songs, ⋯ More): give a single, EP or album its day and Tourbook dates the jobs back from it, from masters to release-day posts, and tells you on Songs when one is due or late.
+22 NOTE: Releases, under Songs → More: pick a release day and get a short job list, with dates you can move, tick off or save to your calendar.
