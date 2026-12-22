@@ -432,6 +432,27 @@ async function searchMoney(page, q) {
     ok('…and so does a backup brought in (Bring it in)', JSON.stringify(r.backup) === keep, JSON.stringify(r.backup));
     await x.ctx.close();
   }
+  // The very first open (no welcome tour seen): money starts in the currency of the country the device is in, by its time
+  // zone (US English is common everywhere), marked as a guess. A device already in use keeps what it had.
+  for (const [locale, timezoneId, want] of [['en-US', 'Europe/London', '£ GBP GB true'], ['en-US', 'Europe/Berlin', '€ EUR DE true'], ['en-GB', 'UTC', '£ GBP GB true'], ['en-US', 'America/Chicago', '$   undefined'], ['en-US', 'UTC', '$   undefined']]) {
+    const ctx = await browser.newContext({ viewport: { width: 420, height: 900 }, serviceWorkers: 'block', locale, timezoneId });
+    const p = await ctx.newPage(); p.on('pageerror', e => errors.push(`first open: ${e.message}`));
+    await p.goto(BASE); await p.waitForSelector('.rp-ask'); await sleep(300);
+    const got = await p.evaluate(() => import('./js/store.js').then(s => { const q = s.db.profile; return [`${q.currency} ${q.currencyCode} ${q.currencyCountry} ${q.currencyGuess}`, q.updatedAt, !!localStorage.getItem('tourbook-licence') && JSON.parse(localStorage.getItem('tourbook-licence')).first || 0]; }));
+    ok(`first open, ${locale} in ${timezoneId}: ${want.split(' ').slice(0, 2).join(' ')}, and no free days started`, got[0] === want && got[1] === 0 && got[2] === 0, JSON.stringify(got));
+    if (want.startsWith('£') && timezoneId === 'Europe/London') {
+      const m = await p.evaluate(() => Promise.all([import('./js/store.js'), import('./js/money-currency.js')]).then(([s, c]) => {
+        const blankOld = JSON.parse(s.serialize()); blankOld.profile = { ...blankOld.profile, currency: '$', currencyCode: '', currencyCountry: '' }; delete blankOld.profile.currencyGuess;
+        const usedOld = JSON.parse(JSON.stringify(blankOld)); usedOld.bookings.push({ id: 'b1', kind: 'show', date: '2026-01-01', updatedAt: 5 });
+        const other = JSON.parse(s.serialize()); other.profile = { ...other.profile, currency: '€', currencyCode: 'EUR', currencyCountry: 'DE' };
+        const cur = d => `${d.profile.currency}${d.profile.currencyCode}${d.profile.currencyGuess ? '?' : ''}`, both = x => [cur(s.mergeDb(s.db, x)), cur(s.mergeDb(x, s.db))];
+        const out = { used: both(usedOld), blank: both(blankOld), two: both(other) };
+        c.setMine({ sym: 'C$', code: 'CAD', country: 'CA' }); out.picked = cur(s.db); return out;
+      }));
+      ok('…a device already in use keeps its dollars in a merge, a blank one takes the pounds, two guesses agree both ways, and picking a country ends the guess', JSON.stringify(m) === JSON.stringify({ used: ['$', '$'], blank: ['£GBP?', '£GBP?'], two: ['€EUR?', '€EUR?'], picked: 'C$CAD' }), JSON.stringify(m));
+    }
+    await ctx.close();
+  }
   // 'kr' with no code, from before, on a Norwegian and a Danish device: the device's own krone.
   for (const [locale, cc, name, code] of [['nb-NO', 'NO', 'Norge', 'NOK'], ['da-DK', 'DK', 'Danmark', 'DKK']]) {
     const x = await openIn(locale, { browser, errors });

@@ -7,7 +7,8 @@ import { audioState, registerState, stopAll } from './audio.js';
 import { pref } from './tools-ui.js';
 import { clickEngine, metronomeVolume, BPM_MIN, BPM_MAX } from './tools-metronome.js';
 
-const KEY = 'tourbook-stage-click'; // this device: { flash: true } for Flash only
+const KEY = 'tourbook-stage-click'; // this device: { flash: true } for Flash only, told: the warning below was read
+const WARN = 'The edge of the screen flashes on every beat. Flashing light can trigger seizures in some people. Don’t use the click if you, or anyone who can see the screen, may be affected. Start it?';
 const PLAIN = { beats: 1, unit: 4 }; // a song says no time signature, so every beat is the same: no false "one"
 const S = { running: false, clicks: 0, beats: 0, lastBeat: -1 };
 let bpm = 0, on = false, flash = false; // bpm: what plays now
@@ -19,11 +20,14 @@ const loud = () => (flash ? 0 : metronomeVolume() || .8);
 export function clickControl(getSong) {
   const saved = pref.get(KEY, {});
   on = false; bpm = 0; flash = saved.flash === true;
+  let told = saved.told === true;
+  const keep = () => pref.set(KEY, { flash, told });
+  const mayFlash = () => { if (!told && confirm(WARN)) { told = true; keep(); } return told; }; // asked before the first flash on this device
   let mine = false; // the sound was woken here, so it is put away here
 
   const edge = h('i', { class: 'sv-beat', 'aria-hidden': 'true' });
-  const quiet = h('button', { type: 'button', class: 'sv-quiet', id: 'sv-flash', 'aria-label': 'Flash only, no sound', onclick: () => { flash = !flash; pref.set(KEY, { flash }); eng.volume(loud()); paint(); } });
-  const btn = h('button', { type: 'button', class: 'sv-click', id: 'sv-click', onclick: () => { if (on) off(); else on = true; follow(); } }, 'Click');
+  const quiet = h('button', { type: 'button', class: 'sv-quiet', id: 'sv-flash', 'aria-label': 'Flash only, no sound', onclick: () => { flash = !flash; keep(); eng.volume(loud()); paint(); } });
+  const btn = h('button', { type: 'button', class: 'sv-click', id: 'sv-click', onclick: () => { if (on) off(); else if (mayFlash()) on = true; follow(); } }, 'Click');
   const el = h('div', { class: 'sv-clicks' }, quiet, btn, edge);
   const eng = clickEngine({
     how: () => ({ bpm, sig: PLAIN, sub: 1, accent: false }), stats: S,

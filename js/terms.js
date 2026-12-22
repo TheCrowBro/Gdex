@@ -11,7 +11,7 @@ export const TERMS_SHEET = true;
 // first; before that the date stays. A device agrees only through the one-time sheet, which asks only while licences
 // are on (termsDue below), so while every published build has them off the date stays, even after a publish
 // (docs/developers.md, the legal pages).
-export const TERMS_VERSION = '2026-12-13';
+export const TERMS_VERSION = '2026-12-22';
 const KEY = 'tourbook-terms';
 const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); return v && typeof v === 'object' ? v : null; } catch { return null; } };
 let agreedNow = false; // agreed this visit where storage could not keep it
@@ -48,8 +48,8 @@ export function askTerms({ once = '20 USD once plus any tax where you live' } = 
         h('li', null, 'Tourbook keeps your own records of your shows, sessions, deals, songs and the people you work with. It is not an agent, promoter, manager, label or music publisher, takes no part in your bookings or deals, and never handles money (', link('terms.html#what', 'section 2'), ').'),
         h('li', null, 'Your work stays on your device, and the developer never receives it. Google Drive is optional and free for everyone: it keeps your devices the same, with a dated copy each day, in a private Tourbook folder of your own Drive.'),
         h('li', null, 'Tourbook comes as it is. It can have mistakes, stop working or lose information, so keep your own backups.'),
-        h('li', null, 'You stay responsible for your shows and sessions, the deals and splits you agree, what you send (day sheets, quotes and invoices), your taxes, people’s safety, and the information you keep about other people.'),
-        h('li', null, 'The developer’s responsibility is limited (', link('terms.html#liability', 'sections 13 to 16'), '). If you use Tourbook for your business, many kinds of loss are excluded and the rest is capped at 50 US dollars. If you use it as a consumer, you keep your legal rights.')),
+        h('li', null, 'You stay responsible for your shows and sessions, the deals and splits you agree, what you send (day sheets, quotes, invoices and contracts), your taxes, people’s safety, and the information you keep about other people.'),
+        h('li', null, 'The developer’s responsibility is limited (', link('terms.html#liability', 'sections 13 to 16'), '). If you use Tourbook for your business, many kinds of loss are excluded and the rest is capped at 50 US dollars. If you use it as a consumer, you keep your legal rights; in the United States, the same cap applies as far as the law allows.')),
       h('p', { class: 'lic-terms-links' }, link('terms.html', 'Read the terms of service'), link('privacy.html', 'Read the privacy policy')),
       h('label', { class: 'lic-terms-check', for: 'lic-terms-ok' }, box, h('span', null, 'I am 18 or over, and I have read and agree to the ', link('terms.html', 'terms of service'), '.')),
       h('div', { class: 'actions' }, go, h('button', { type: 'button', class: 'btn ghost', id: 'lic-terms-later', onclick: () => close() }, 'Not now')));

@@ -93,7 +93,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     ok('…About’s closed line is today’s, and Your role’s says nothing of a licence', /· your data stays on this device$/.test(set.sub) && !/free|licen|read-only/i.test(set.role), JSON.stringify(set));
     await page.evaluate(() => { const d = document.getElementById('se-about'); d.open = true; }); await sleep(300);
     const about = await page.evaluate(() => ({ panel: document.querySelectorAll('.licence-panel').length, where: document.querySelector('#se-about .se-where').textContent, terms: document.querySelectorAll('#se-about a[href="terms.html"]').length }));
-    ok('…with no licence panel, no Terms button, and no word of a licence server where the data is kept', about.panel === 0 && about.terms === 0 && /stays in this browser, on this device/.test(about.where) && !/licence/i.test(about.where), JSON.stringify(about));
+    ok('…with no licence panel, the Terms button (the terms apply with licences off too), and no word of a licence server where the data is kept', about.panel === 0 && about.terms === 1 && /stays in this browser, on this device/.test(about.where) && !/licence/i.test(about.where), JSON.stringify(about));
     ok('no licence bar, ever', (await page.locator('.licence-bar').count()) === 0 && !(await page.evaluate(() => document.body.classList.contains('has-licence-bar'))));
 
     // A whole visit: every section, the welcome tour, the tutorials chooser, the idle work after it.

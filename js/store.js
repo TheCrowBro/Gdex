@@ -354,6 +354,15 @@ export function mergeDb(local, remote) {
     const sample = COLLECTIONS.some(c => out[c].some(r => r && r.sample));
     out.profile = empty(pa) === !sample ? pa : pb;
   } else out.profile = newer(pa, pb);
+  // A currency a new device only guessed (js/money-currency.js startCurrency) gives way to the other side's, when that side
+  // has anything of its own; of two guesses, every device takes the same one.
+  const guess = p => !!(p && p.currencyGuess), cur = p => ({ currency: p.currency, currencyCode: p.currencyCode, currencyCountry: p.currencyCountry });
+  if (guess(pa) || guess(pb)) {
+    const [g, s, sd] = guess(pa) ? [pa, pb, b] : [pb, pa, a];
+    const own = !guess(s) && (s.currencyCode || (s.currency || '$') !== '$' || !empty(s) || COLLECTIONS.some(c => sd[c].length));
+    const { currencyGuess: _, ...rest } = out.profile, first = guess(s) && String(s.currencyCode) < String(g.currencyCode) ? s : g;
+    out.profile = own ? { ...rest, ...cur(s) } : { ...rest, ...cur(first), currencyGuess: true };
+  }
   out.updatedAt = Math.max(a.updatedAt || 0, b.updatedAt || 0);
   return out;
 }

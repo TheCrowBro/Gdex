@@ -5,6 +5,18 @@
 //   { id, date: 'YYYY-MM-DD', bullets: ['…'], more: ['…'] }
 export const NOTES = [
   {
+    id: 4, date: '2026-12-22',
+    bullets: [
+      'Clearer, fuller terms of service and privacy policy. Find both under Settings → About.',
+      'On a new device, money starts in your country’s currency. Yours stays as it is.',
+      'Stage view warns you about flashing light before its click starts for the first time.',
+    ],
+    more: [
+      'The terms now cover contracts, drive times, costs, royalties, contacts and the other new tools.',
+      'The privacy policy now lists the files and photos you keep, and your privacy rights.',
+    ],
+  },
+  {
     id: 3, date: '2026-12-22',
     bullets: [
       'Thirty new tools, mostly tucked under ⋯ More, so your pages stay simple.',

@@ -75,6 +75,7 @@ export function askRole({ then = () => {}, title = 'Who’s using Tourbook?' } =
   };
   const body = h('div', { class: 'stack rp-ask' },
     h('p', { class: 'rp-intro' }, `Pick the role closest to you, and Tourbook puts the sections you’ll use on your menu, in your words. Change it any time under Settings → Your role. Nothing is ever deleted, and every other section stays one tap away on ${menuWords().list}.${licenceIntro()}`),
+    h('p', { class: 'small rp-terms' }, 'By using Tourbook you agree to its ', h('a', { href: 'terms.html', target: '_blank', rel: 'noopener' }, 'terms of service'), '. The ', h('a', { href: 'privacy.html', target: '_blank', rel: 'noopener' }, 'privacy policy'), ' says what happens to your information.'),
     h('div', { class: 'list rp-list', role: 'group', 'aria-label': 'Roles' }, CARDS.map(r => card(r, { onPick: pick }))));
   const unpicked = () => {
     nudged();

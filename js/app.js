@@ -328,6 +328,7 @@ window.addEventListener('pagehide', () => { if (hiddenAt === null) hiddenAt = Da
 window.addEventListener('pageshow', e => { dayCheck(); if (e.persisted) cameBack(); });
 const startOn = () => { try { return !!localStorage.getItem('tourbook-start'); } catch { return false; } }; // js/start.js: a start under way comes back on every open, even if a welcome tour ran meanwhile
 if (!tourSeen() || startOn()) {
+  if (!tourSeen() && !roleChosen()) import('./money-currency.js').then(m => m.startCurrency()).catch(e => console.error(e));
   if (roleChosen()) setTimeout(() => whenClear(tourThenAsk), 700);
   else setTimeout(() => import('./role-pick.js').then(m => whenClear(() => m.askRole({ then: tourThenAsk }))).catch(e => { console.error(e); whenClear(tourThenAsk); }), 500);
 } else {

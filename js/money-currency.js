@@ -8,7 +8,7 @@
 // by hand): the chooser shows it as it is ("Other — A$ AUD") until a country is picked. Sums of documents are kept per
 // currency.
 import { h } from './util.js';
-import { db, update } from './store.js';
+import { db, update, adopt, COLLECTIONS } from './store.js';
 import { fmtMoney } from './model.js';
 import { knownCode } from './money-pay.js';
 
@@ -78,6 +78,18 @@ export function deviceRegion() {
   if (!cc) for (const t of tags) { try { const r = loc(t)?.maximize().region; if (r && COUNTRY_CURRENCY[r]) { cc = r; break; } } catch { /* no likely region */ } }
   region = { key, cc };
   return cc;
+}
+
+// The country this device is in, from its time zone (a browser is often in US English anywhere in the world), else from its
+// language, or ''.
+export function deviceCountry() {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const zones = cc => { const l = new Intl.Locale('und-' + cc); return (l.getTimeZones ? l.getTimeZones() : l.timeZones) || []; };
+    const cc = tz && Object.keys(COUNTRY_CURRENCY).find(c => zones(c).includes(tz));
+    if (cc) return cc;
+  } catch { /* a browser that cannot say: its language */ }
+  return deviceRegion();
 }
 
 /* ------------------------------- yours, and a document's ------------------------------- */
@@ -179,6 +191,15 @@ export function applyMine(d, c) {
     }
   }
   d.profile = { ...d.profile, currency: c.sym, currencyCode: c.code || '', currencyCountry: c.country || '', updatedAt: now };
+  delete d.profile.currencyGuess;
+}
+// Tourbook's very first open (js/app.js), with nothing kept yet: money starts in the currency of the country the device is
+// in. It is a guess: profile.currencyGuess marks it and the profile keeps its old time, so a merge with a device or a
+// backup that has anything of its own keeps that one's currency (js/store.js mergeDb). Picking a country clears the mark.
+export function startCurrency() {
+  const cc = deviceCountry(), code = COUNTRY_CURRENCY[cc], p = db.profile || {};
+  if (!code || code === 'USD' || isCode(p.currencyCode) || (p.currency || '$') !== '$' || p.updatedAt || COLLECTIONS.some(c => db[c].length)) return;
+  adopt({ ...db, profile: { ...p, currency: symbolFor(code), currencyCode: code, currencyCountry: cc, currencyGuess: true } }); // not a change anyone made: it never starts the free days
 }
 export const setMine = c => !!c && update(d => applyMine(d, c));
 // Your chooser, for Settings → Quotes & invoices: it saves as soon as a country is picked (and goes back to what is
