@@ -1842,6 +1842,26 @@ PDFs with a record (`db.files`, whose bytes travel as the tickets' do). `tests/s
 <!-- end 05 -->
 
 <!-- 06 repeat -->
+### Repeat bookings (`js/repeat.js`)
+
+⋯ More › Repeat… on a booking with a date (`openRepeat(b)`). Alone, it opens the form (`formSheet`): the rule, how many or
+until a day, the status (hold, offer or confirmed), and the dates as chips. In a group already, it says where the booking
+stands ("2 of 7") and lists the next five (`seriesSheet`), with Add more dates (the same form, going on after the group's
+last date) and Delete the later ones… (asks, with the count).
+
+* `rulesFor(iso)`: `week`, `two`, `weekday` (the third Saturday; a fifth one is read as the month's last) and `date` (the
+  31st: a short month's last day). `datesFor(start, rule, { count | until, after })`: each date is worked out from the start
+  itself, never from the one before; `MAX_DATES` (52) at most.
+* `bookedOn(b, date)`: live bookings on the days a copy would take, for the same act (or act name typed the same) or any of
+  its people. Such a day is marked and starts unticked; the person may tick it. A cancelled booking does not count.
+* The copies are `copyOf` (js/pages/bookings.js) with the status picked and one `repeatId`, pushed in one `store.update`,
+  which also gives the first booking the `repeatId`. `copyOf` gives each copied cost an id of its own, as a receipt belongs to
+  its cost's id: without that, deleting a copy would delete the original's receipts.
+* Undo (a message of its own, `.rp-toast`: ten seconds, hidden while a sheet is up) and Delete the later ones… go through
+  `store.remove`, one booking after another, so files, hours and tombstones are handled as for any delete.
+* `seriesOf(b)`: the bookings sharing its `repeatId`, in day order. Editing one never changes the others.
+
+Checked by `tests/specs/x06-repeat.cjs`.
 
 <!-- end 06 -->
 

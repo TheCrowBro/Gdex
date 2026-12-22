@@ -3,7 +3,7 @@
 // js/blocks/index.js, and the boxes the role keeps out of the way in one "More boxes" fold below them), with the forms
 // and sheets that make, copy and delete a booking.
 // Adapted from Vdex's bookings page: press and hold to delete, duplicate.
-import { h, nodes, todayISO, fmtLong, fmtShort, toast, announce, sheet, backBtn, hold, telUrl, safeUrl } from '../util.js';
+import { h, nodes, uid, todayISO, fmtLong, fmtShort, toast, announce, sheet, backBtn, hold, telUrl, safeUrl } from '../util.js';
 import { db, byId, update, upsert, remove, upcoming, covers, lastDay, canChange } from '../store.js';
 import * as model from '../model.js';
 import { openForm } from '../form.js';
@@ -500,6 +500,7 @@ export function copyOf(b, date) {
   const c = JSON.parse(JSON.stringify(b));
   for (const k of ['id', 'createdAt', 'updatedAt', 'sample', 'settlement', 'quote', 'invoice', 'daySheet', 'went', 'tickets', 'contract', 'report', 'loadout', 'hold', 'travel', 'stay', 'importUid', 'repeatId']) delete c[k]; // tickets: the copy never shares the original's (js/tickets.js)
   c.status = moneyShown() ? 'hold' : 'confirmed'; c.checks = {}; c.date = date;
+  if (Array.isArray(c.budget)) c.budget = c.budget.map(x => (x && x.id ? { ...x, id: uid() } : x)); // a receipt is kept by its cost's id: the copy's costs are its own
   if (c.endDate) c.endDate = addDays(c.endDate, off);
   if (Array.isArray(c.guestList)) c.guestList = c.guestList.map(g => ({ ...g, in: false }));
   if (c.deal && typeof c.deal === 'object') { c.deal.depositPaid = false; if (isoOk(c.deal.depositDue)) c.deal.depositDue = addDays(c.deal.depositDue, off); }

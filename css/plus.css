@@ -23,6 +23,13 @@
 /* end 05 */
 
 /* 06 repeat */
+.rp-of { display: grid; gap: 2px; margin: 0; } .rp-form > .rp-of { grid-column: 1 / -1; } #rp-sum, #rp-note { margin: 0; }
+.rp-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0; } .rp-chip:not(.on) { border-style: dashed; color: var(--muted); }
+.rp-head { margin: 0 0 4px; }
+.rp-rows { display: grid; margin-bottom: 10px; } .rp-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; min-height: var(--hit); padding: 6px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.toast.rp-toast, body.has-licence-bar .toast.rp-toast { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding-block: 2px; }
+body:has(.sheet-back) .rp-toast { display: none; } /* never over a sheet's buttons */
+.rp-toast button { min-height: var(--hit); padding: 0 6px; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 
 /* end 06 */
 
