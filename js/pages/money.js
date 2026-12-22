@@ -13,6 +13,7 @@ import { dateText } from '../money-doc.js';
 import { csv, saveFile } from '../print.js';
 import { openBooking, newBooking } from './bookings.js';
 import { isSettled } from '../blocks/settlement.js';
+import { owedTo } from '../payouts.js';
 import { sectionName, pageOpt, actWord } from '../roles.js';
 import { plusItems, plusSteps } from '../plus.js';
 import { moreButton } from '../more-menu.js';
@@ -139,7 +140,7 @@ function render(root) {
   // Payouts per person from the year's settled shows.
   const payouts = new Map();
   for (const b of settled) for (const p of settle(b).payouts) { const cur = payouts.get(p.personId) || { amount: 0, shows: 0, open: 0 }; cur.amount += p.amount; cur.shows += 1; if (!isSettled(b)) cur.open += 1; payouts.set(p.personId, cur); }
-  const payRows = [...payouts].map(([id, v]) => ({ id, name: (db.people.find(p => p.id === id) || {}).name || 'Someone removed', ...v })).sort((a, b) => b.amount - a.amount);
+  const payRows = [...payouts].map(([id, v]) => ({ id, name: (db.people.find(p => p.id === id) || {}).name || 'Someone removed', owed: owedTo(id, { year: Y }), ...v })).sort((a, b) => b.amount - a.amount);
 
   const exportInvoices = async () => {
     if (!yearInv.length) return toast(`No invoices dated ${Y}.`);
@@ -226,7 +227,7 @@ function render(root) {
     }))
       : h('p', { class: 'muted small' }, `No bookings in ${Y}.`)),
 
-    section('mn-payouts', 'Payouts per person', payRows.length ? [h('div', { class: 'card mn-pay-card' }, ...payRows.map(p => h('div', { class: 'card-row mn-payout' }, h('div', null, h('strong', null, p.name), h('div', { class: 'muted small' }, `from ${plural(p.shows, 'show')}` + (p.open ? ` · ${p.open === p.shows ? (p.shows === 1 ? 'not' : 'none') : p.open + ' not'} marked settled yet` : ''))), h('b', null, fmtMoney(r2(p.amount)))))),
+    section('mn-payouts', 'Payouts per person', payRows.length ? [h('div', { class: 'card mn-pay-card' }, ...payRows.map(p => h('div', { class: 'card-row mn-payout' }, h('div', null, h('strong', null, p.name), h('div', { class: 'muted small' }, `from ${plural(p.shows, 'show')}` + (p.open ? ` · ${p.open === p.shows ? (p.shows === 1 ? 'not' : 'none') : p.open + ' not'} marked settled yet` : ''), p.owed > 0 && [' · ', h('span', { class: 'po-owed' }, `${fmtMoney(p.owed)} still to pay`)])), h('b', null, fmtMoney(r2(p.amount)))))),
       h('p', { class: 'small muted' }, 'Each show’s profit is split by the shares in its settlement. Shows not yet marked settled count as they stand.')]
       : h('p', { class: 'muted small' }, `No payouts in ${Y}: they come from settled shows with people on them.`))));
 }
