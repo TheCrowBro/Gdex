@@ -1,10 +1,11 @@
 // The Setlist box on a show or a rehearsal: pick one of the act's setlists (or any other), or start a new one for this
-// booking; see it compactly with its running time against the show's set length; edit it, print the stage copy, or
-// take it off the booking. Attaching a setlist with songs to a show ticks "Setlist ready" on its checklist.
+// booking; see it compactly with its running time against the show's set length; edit it, open Stage view, or
+// (under More) print the stage copy or take it off the booking. Attaching a setlist with songs to a show ticks "Setlist ready" on its checklist.
 import { h, announce, toast, fmtShort } from '../util.js';
 import { db, byId, patch } from '../store.js';
 import { setlistLength, fmtDur, fmtMin, actName, markCheck, venueOf, bookingTitle } from '../model.js';
-import { openSetlist, newSetlist, printSetlist, setlistPlan, shortKey, fitNote, tickShows, hasSongs, setClock, plural } from '../setlist.js';
+import { openSetlist, newSetlist, printSetlist, stageView, setlistPlan, shortKey, fitNote, tickShows, hasSongs, setClock, plural } from '../setlist.js';
+import { moreButton } from '../more-menu.js';
 
 const byName = (a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base', numeric: true });
 const what = b => (b.kind === 'show' ? 'show' : b.kind === 'rehearsal' ? 'rehearsal' : 'booking');
@@ -93,10 +94,13 @@ export default {
       rows.length ? h('ol', { class: 'sg-mini', 'aria-label': `${list.name || 'Setlist'}, in playing order` }, rows) : h('p', { class: 'small muted' }, 'Nothing in it yet: tap Edit to add songs.'),
       h('div', { class: 'actions' },
         h('button', { class: 'btn primary small', type: 'button', 'data-fk': 'sg-blk-main-' + b.id, onclick: () => openSetlist(list.id, { target: slot || undefined, bookingId: b.id }) }, '✎ Edit'),
-        h('button', { class: 'btn ghost small', type: 'button', onclick: () => printSetlist(list.id, { bookingId: b.id }) }, '🖨 Print'),
-        h('button', { class: 'btn ghost small', type: 'button', onclick: () => detach(b) }, `Remove from this ${what(b)}`)));
+        rows.length > 0 && h('button', { class: 'btn ghost small', type: 'button', 'data-fk': 'sg-blk-stage-' + b.id, onclick: () => stageView(list.id, { bookingId: b.id }) }, '🎤 Stage view'),
+        moreButton([
+          { ico: '🖨', label: 'Print', sub: 'The big stage copy, on one page', id: 'sg-blk-print', onclick: () => printSetlist(list.id, { bookingId: b.id }) },
+          { ico: '✕', label: `Remove from this ${what(b)}`, sub: 'The setlist stays under Songs', id: 'sg-blk-remove', onclick: () => detach(b) },
+        ], { name: 'More for this setlist', fk: 'sg-blk-more-' + b.id })));
   },
   tutorial: [
-    { target: ['#blk-setlist'], title: 'Setlist', text: 'Pick one of the act’s setlists or start a new one. Its running time is checked against the set length and curfew. Print makes the big stage copy. A show’s setlist with songs ticks “Setlist ready” on the checklist.' },
+    { target: ['#blk-setlist'], title: 'Setlist', text: 'Pick one of the act’s setlists or start a new one. Its running time is checked against the set length and curfew. Stage view shows one song at a time, very large, for the night; Print is under More. A show’s setlist with songs ticks “Setlist ready” on the checklist.' },
   ],
 };

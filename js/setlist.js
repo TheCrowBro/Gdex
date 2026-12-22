@@ -9,6 +9,7 @@ import { earlierNames } from './model.js'; // an act's earlier names: the song s
 import { openForm } from './form.js';
 import { printElement } from './print.js';
 import { sheetTutorial } from './tour.js';
+import { moreButton } from './more-menu.js';
 import { gateWork } from './licence-state.js'; // the working boxes and paid records a free role reaches (the build spec [S-3])
 
 /* --------------------------------- helpers --------------------------------- */
@@ -250,9 +251,12 @@ function editor(list, st, ctx) {
     label('Notes for the band', h('textarea', { id: 'sl-notes', 'data-fk': 'sl-notes', rows: 2, value: list.notes || '', placeholder: 'Count-ins, who starts what, changes since last time…', onchange: e => saveList(list.id, { notes: e.target.value.trim() }) }), 'sg-f-notes'),
     used.length > 0 && h('p', { class: 'small muted' }, 'Coming up with this setlist: ' + used.slice(0, 3).map(x => [x.date && fmtShort(x.date), venueOf(x).name].filter(Boolean).join(' · ')).join('; ') + (used.length > 3 ? ` and ${used.length - 3} more` : '') + '.'),
     h('div', { class: 'actions sg-ed-foot' },
-      h('button', { class: 'btn ghost', type: 'button', 'data-fk': 'sl-print', onclick: () => printSetlist(list.id, { bookingId: st.bookingId }) }, '🖨 Print'),
-      h('button', { class: 'btn ghost', type: 'button', 'data-fk': 'sl-copy', onclick: () => copySetlist(list.id) }, '📋 Copy as text'),
-      h('button', { class: 'btn ghost', type: 'button', 'data-fk': 'sl-dup', onclick: () => duplicate(list.id, st, ctx) }, '⧉ Duplicate'),
+      rows.length > 0 && h('button', { class: 'btn ghost', type: 'button', 'data-fk': 'sl-stage', onclick: () => stageView(list.id, { bookingId: st.bookingId }) }, '🎤 Stage view'),
+      moreButton([
+        { ico: '🖨', label: 'Print', sub: 'The big stage copy, on one page', id: 'sl-print', onclick: () => printSetlist(list.id, { bookingId: st.bookingId }) },
+        { ico: '📋', label: 'Copy as text', sub: 'To paste into the band chat', id: 'sl-copy', onclick: () => copySetlist(list.id) },
+        { ico: '⧉', label: 'Duplicate', sub: 'A copy to change for another night', id: 'sl-dup', onclick: () => duplicate(list.id, st, ctx) },
+      ], { name: 'More setlist tools', fk: 'sl-more' }),
       h('button', { class: 'btn danger', type: 'button', 'data-fk': 'sl-del', onclick: () => deleteSetlist(list.id, ctx) }, 'Delete')),
   ];
 }
@@ -577,6 +581,9 @@ export const STAGE_CSS = (pre = '') => [
   ['.sg-stage-list li.sg-stage-break', 'justify-content:center;font-size:calc(var(--sg-fs)*.5);font-weight:800;letter-spacing:.24em;border-top:3px solid #000;border-bottom:3px solid #000;margin:.25em 0;padding:.12em 0'],
 ].map(([sel, decl]) => `${pre}${sel}{${decl}}`).join('');
 
+// Stage view (js/stage.js), its code fetched when it is opened. A working tool: a free role gets the working roles first.
+export const stageView = (id, opts = {}) => gateWork(() => import('./stage.js').then(m => m.openStage(id, opts), e => { console.error(e); toast('That could not be loaded. Check the connection and try again.'); }));
+
 export function printSetlist(id, opts = {}) {
   const list = byId('setlists', id);
   if (!list) { toast('That setlist is not there any more.'); return; }
@@ -592,7 +599,7 @@ sheetTutorial('Edit setlist', [
   { target: ['.sg-items .sg-start'], title: 'Running clock', text: 'When each item starts, from 0:00 with the gaps. Marked key changes and retunes help you plan the talk and guitar swaps.' },
   { target: ['.sg-items .sg-seg'], title: 'Segue', text: 'Tap to go straight into the next item with no gap; the running time drops by the gap.' },
   { target: ['.sg-add'], title: 'Add', text: 'Songs from your library (several at once), set breaks such as SET 2, and anything else that takes time, like a drum solo.' },
-  { target: ['.sg-ed-foot'], title: 'Print, copy, duplicate', text: 'Print the big stage copy, copy it as text for the band chat, duplicate it for another night, or delete it.' },
+  { target: ['.sg-ed-foot'], title: 'Stage view and more', text: 'Stage view shows one song at a time, very large: tap right or left, or use the arrow keys or a foot pedal. Under More: print the big stage copy, copy it as text, or duplicate it for another night.' },
 ]);
 const ITEM_STEPS = [
   { target: ['.sg-item-form'], title: 'This item', text: 'A song’s length in this set (empty: the song’s own) or a free item’s title and length, a note for the band, segue and encore.' },
