@@ -362,8 +362,10 @@ const money = (page, n) => page.evaluate(v => import('./js/model.js').then(m => 
   // Remove the deal: under the deal box's More, after a confirm (the form has only Cancel and Done).
   await show(page, 's-show1', ['deal']);
   ok('deal: More holds the contract and Remove the deal', JSON.stringify(await moreNames(page, '#blk-deal')) === JSON.stringify(['Contract', 'Remove the deal']));
+  await page.evaluate(() => import('./js/store.js').then(s => { const b = s.byId('bookings', 's-show1'); s.patch('bookings', b.id, { contract: { terms: { law: 'Kent' }, sentAt: '2026-01-02', signedAt: '2026-01-03' }, checks: { ...b.checks, 'show-contract': true } }); })); await sleep(300);
   await moreTool(page, 'Remove the deal', '#blk-deal');
   ok('deal: Remove the deal takes it off the show', await storeHas(page, 's-show1', b => !b.deal));
+  ok('deal: …and the contract signed for it is a draft again, its terms kept and its checklist line unticked', await storeHas(page, 's-show1', b => !b.contract.signedAt && !b.contract.sentAt && b.contract.terms.law === 'Kent' && !b.checks['show-contract']));
   await page.evaluate(() => import('./js/store.js').then(s => s.patch('bookings', 's-show1', { deal: { type: 'versus', fee: 250, pct: 70, ticketPrice: 12, capacity: 300 } })));
 
   // Every box on a narrow phone: nothing pushes the page sideways.

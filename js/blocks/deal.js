@@ -69,7 +69,12 @@ export function editDeal(b) {
 // Remove the deal from the show, after a confirm (the form itself has only Cancel and Done).
 export function removeDeal(b) {
   if (!confirm('Remove the deal from this show? The fee, the door split and the deposit go.')) return;
-  if (saveBooking(b.id, x => { delete x.deal; })) toast('Deal removed');
+  // A contract signed or sent was for that deal: a new deal starts at Draft, with the terms kept.
+  if (saveBooking(b.id, x => {
+    delete x.deal;
+    if (x.contract && x.contract.signedAt && x.checks) { x.checks = { ...x.checks }; delete x.checks['show-contract']; }
+    if (x.contract) x.contract = { terms: x.contract.terms };
+  })) toast('Deal removed');
 }
 
 // One tap: the deposit is in (or not, after all). Ticks the "Deposit received" line of the advance checklist too.
