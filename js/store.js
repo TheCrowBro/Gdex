@@ -37,6 +37,7 @@ export function normalise(raw) {
     for (const k of ['title', 'client', 'venueName', 'address']) if (k in x && typeof x[k] !== 'string') x[k] = Number.isFinite(x[k]) ? String(x[k]) : '';
     return x;
   });
+  out.songs = out.songs.map(x => (x.splits == null || Array.isArray(x.splits) ? x : { ...x, splits: [] })); // a split sheet that is not a list
   out.deleted = Object.fromEntries(Object.entries(raw && raw.deleted && typeof raw.deleted === 'object' ? raw.deleted : {}).filter(([, t]) => Date.now() - t < 180 * 864e5));
   for (const k of ['templates', 'billing', 'priceList']) out[k] = raw && raw[k] && typeof raw[k] === 'object' ? raw[k] : b[k];
   out.app = 'tourbook';
