@@ -58,3 +58,6 @@ OWNER to know: sharing the picture through a phone's share sheet was tested with
 28 README: People › ⋯ More › Import contacts brings people in from your phone or a spreadsheet: tick who to keep, and anyone already here is only filled in where something is missing.
 28 NOTE: Import contacts: bring people in from a contacts file or a spreadsheet, and tick who to keep.
 OWNER to know: Android's own contact picker was tested with a stand-in, not on a phone.
+20 README: Merch → More → Merch report shows what your merch took, what sells best and in which sizes, and what to reorder, with a list to copy to your printer.
+20 NOTE: Merch report: your takings, best sellers and average per show, and what to reorder before it runs out. It's under More on the Merch page.
+BEFORE PUBLISHING: confirm the Google (calendar and contacts) and Outlook calendar export steps.
