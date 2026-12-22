@@ -11,3 +11,5 @@
 17 NOTE: Mileage: add a trip from a show, get a suggested distance, and see the year's total at your rate.
 17 README: Mileage (Money → ⋯ More) keeps the trips you drive for your music, works out what they are worth at your own rate, and makes a spreadsheet for your accountant.
 OPEN: terms.html says what a day sheet carries (names accommodation, not travel): the owner's call.
+09 README: Pitches (Bookings, ⋯ More) keeps the venues you've asked for a show, tells you who to chase, and turns a yes into a booking.
+09 NOTE: Pitches: keep track of the venues you've asked for a show, and see on Bookings when one needs chasing.
