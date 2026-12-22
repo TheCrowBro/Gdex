@@ -1966,6 +1966,23 @@ calendar shows one `dueLine` (`#bk-pitches`) for a role that has the tool, only 
 
 <!-- 10 calendar import -->
 
+**Import a calendar** (`js/cal-import.js`, `openCalImport()`, Bookings → More, every role). An `.ics` file (up to 5 MB) is read
+on the device. `parseIcs(text, today)` gives the events, or null when it is not a calendar file; `expandRule(rule, start, from,
+to)` the days of a weekly or monthly rule, or null (daily, yearly, unknown parts: only the first date comes in, and the row says so).
+
+* **Times.** A TZID time keeps the clock time of that place (the row names the zone when it is not this device's); a UTC one
+  becomes this device's. A show's start before 18:00 is its load-in, else its doors (always the doors for a role without
+  money); its end is the curfew from two hours on. A show in the small hours goes on the night before, as `js/ics.js` writes it.
+* **A run** (52 rehearsals) is one row and one tick, twelve months from today at most; its bookings share a `repeatId`, and each
+  `importUid` is `<uid>#<day>`. EXDATE and RECURRENCE-ID are followed.
+* **Doubles.** Here already: the same `importUid`, Tourbook's own UID of a booking on this device, or the same day and title
+  (`bookingTitle` or `summaryOf`). Those are folded and unticked, as past ones are.
+* **Tourbook's own file** gives its kind, status, act and every time back, read from its description (`ownFacts`): a change to
+  `descriptionOf` in `js/ics.js` changes it too. Any other event's description is **never** brought in: notes go on the day
+  sheet, and a description can name a fee.
+* Venues are matched by name, never created. One `store.update`, at most 500 bookings; Undo lasts ten seconds and goes at the
+  next change of any kind. A free Audiophile (`workMark()`) adds only shows. Spec: `x10-cal-import`.
+
 <!-- end 10 -->
 
 <!-- 11 stage view -->
