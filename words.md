@@ -48,3 +48,5 @@ OWNER to know: the click's sound was tested in a browser on this computer only, 
 24 NOTE: Mix notes: write what to change at 1:23, version by version, and tick it off when it's fixed.
 25 README: On a studio session, Session recall keeps each source's mic, preamp, settings and photos, so you can set up the same sound again, copy it from another session or print it.
 25 NOTE: Session recall: note each source's mic, preamp and settings on a studio session, with photos of the knobs, and copy them to the next one.
+27 README: Keep photos with each piece of gear: the first shows on its card, and an item's ⋯ More makes a theft report for the police with its photos, serial and value.
+27 NOTE: Add photos to your gear, print them with your inventory, and make a theft report if something is stolen.
