@@ -203,6 +203,14 @@ export function seenStats(a) {
     last: list.length ? list[0].date : '',
   };
 }
+// An act on the wish list (js/wishes.js): { at, note, day, seen }, or null. seen is the latest time you saw them since the
+// wish (a later day, or logged after it on the same day), or null while they are still to see. at: when it was made (ms).
+export function wishOf(a) {
+  const w = a && a.wish; if (!w || typeof w !== 'object') return null;
+  const d = new Date(typeof w.at === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(w.at) ? w.at + 'T00:00' : Number(w.at)), known = !Number.isNaN(+d) && +d > 0;
+  const at = known ? +d : 0, day = known ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` : '';
+  return { at, day, note: typeof w.note === 'string' ? w.note.trim() : '', seen: (known && seenOf(a).find(s => s.date > day || (s.date === day && (Number(s.savedAt) || 0) >= at))) || null };
+}
 // Where a sighting was: the venue's name while it is in Venues, else what was typed.
 export const seenWhere = s => (s && s.venueId && byId('venues', s.venueId) ? byId('venues', s.venueId).name : (s && s.where) || '');
 // The act's shows on a day, not cancelled (a festival weekend covers each of its days).

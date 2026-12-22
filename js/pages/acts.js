@@ -24,7 +24,8 @@ import { earlierNames, earlierSpans, formerName, nameSince, formerlyOn, formerly
 // Main genres (the list's fold-down groups, the form's Main genre): every reading of them is the model's too.
 import { MAIN_GENRES, genreOf, mainGenreOf, mainGenreLabel } from '../model.js';
 import { actWord } from '../roles.js';
-import { withMore, plusSteps } from '../plus.js';
+import { withMore, plusSteps, plusItems } from '../plus.js';
+import { wishOf } from '../model.js'; // the wish list (js/wishes.js): the ⭐ on a card, and its row under an act's More
 import { moreButton } from '../more-menu.js';
 // Sample work (item 15): its link on the act's form and its QR code on the act's card (a producer, a manager, Jack of Trades).
 import { sampleField, sampleFormReady, sampleSave, samplePart, sampleStep, sampleFormStep } from '../acts-sample.js';
@@ -89,6 +90,10 @@ export const openActCard = id => openSeen(id, null);
 // The words the acts list's search looks through (and the search at the top of every page): the name, every earlier
 // name, the genre and its main genre ("rock" finds a doom folk band set to Rock by hand), the members' names and the notes.
 export const actSearchText = a => [a.name, a.genre, mainGenreOf(a).id && mainGenreOf(a).label, ...membersOf(a).map(p => p.name), ...earlierNames(a).map(n => n.name), a.notes].filter(Boolean).join(' ').toLowerCase();
+
+// The roles with the wish list (js/plus.js says which), and an act still on it: wished for and not seen since.
+const hasWishes = () => plusItems('acts').some(i => i.id === 'px-wishes');
+export const onWishList = a => { const w = hasWishes() && wishOf(a); return !!w && !w.seen; };
 
 // The next colour no other act uses, for a new act.
 const freshColor = () => { const used = new Set(db.acts.map(x => x.color)); return (ACT_COLORS.find(([c]) => c && !used.has(c)) || ACT_COLORS[1])[0]; };
@@ -290,7 +295,7 @@ function actCard(a) {
       st.avg != null && h('span', null, ' · average ', h('b', null, String(st.avg)), '/100'), st.latest != null && st.times > 1 && h('span', null, ' · latest ', h('b', null, String(st.latest)))]
     : h('span', { class: 'muted' }, 'Not seen live yet');
   const head = h('button', { type: 'button', class: 'ac-card-head', id: 'ac-head-' + a.id, 'aria-expanded': String(open), 'aria-controls': panelId, onclick: () => toggle(a.id) },
-    h('span', { class: 'ac-card-top' }, h('span', { class: 'ac-card-name' }, name), h('span', { class: 'ac-chev', 'aria-hidden': 'true' }, '▾')),
+    h('span', { class: 'ac-card-top' }, h('span', { class: 'ac-card-name' }, name), onWishList(a) && h('span', { class: 'ac-wish', role: 'img', 'aria-label': ', on your wish list' }, '⭐'), h('span', { class: 'ac-chev', 'aria-hidden': 'true' }, '▾')),
     formerName(a) && h('span', { class: 'ac-formerly' }, 'formerly ' + formerName(a)),
     !!sub && h('span', { class: 'ac-card-sub muted' }, sub),
     !seenHidden(a) && h('span', { class: 'ac-seen-line' }, seenLine));
@@ -557,15 +562,18 @@ function actView(a) {
       : h('div', { class: 'ac-panel' }, part));
 }
 
-// ⋯ More beside ✎ Edit: Email the band (two or more members with an email), the QR code big (when the act has one) and
-// Delete, last. An email opens the person's own email app, as a link would.
+// ⋯ More beside ✎ Edit: Email the band (two or more members with an email), the QR code big (when the act has one), on or
+// off the wish list (the roles that have it) and Delete, last. An email opens the person's own email app, as a link would.
 const memberEmails = a => membersOf(a).map(p => String(p.email || '').trim()).filter(Boolean);
+const wish = (id, on) => import('../wishes.js').then(m => m.setWish(id, on), e => { console.error(e); toast('That could not be loaded. Check the connection and try again.'); });
 const openMail = href => h('a', { href }).click();
 function actMore(a) {
   const emails = memberEmails(a), t = qrTarget(a);
   return moreButton([
     emails.length > 1 && { ico: '✉', label: 'Email the band', sub: `Everyone in it with an email (${emails.length})`, id: 'ac-mailband', onclick: () => openMail(`mailto:${emails.join(',')}?subject=${encodeURIComponent(a.name || '')}`) },
     t && { ico: '⛶', label: 'Show QR big', sub: 'The act’s code, to scan at the merch desk', id: 'ac-head-qr', onclick: () => showBigQr(a) },
+    hasWishes() && (onWishList(a) ? { ico: '⭐', label: 'Take off the wish list', sub: 'Their page and scores stay', id: 'ac-wish', onclick: () => wish(a.id, false) }
+      : { ico: '⭐', label: 'Add to wish list', sub: 'Bands you want to see', id: 'ac-wish', onclick: () => wish(a.id, true) }),
     { ico: '🗑', label: 'Delete this act', sub: 'Its bookings and songs stay, without the act', id: 'ac-delete', onclick: () => deleteAct(a.id) },
   ], { name: `More ${actWord()} tools`, fk: 'ac-more' });
 }
@@ -782,7 +790,7 @@ const actSteps = () => {
   const was = formerName(byId('acts', S.id)); // an act that changed its name: its page says so, and so does its tour
   return [
     { title: 'The act', text: 'Name, genre and members, with its links as buttons and its contact. ✎ Edit changes them.' + (was ? ' “formerly …” under the name is the name it had before.' : ''), target: ['.ac-hero'], before: () => setTab('about') },
-    { title: 'Under More', text: 'Beside ✎ Edit: email the band, show the QR code big, or delete this act.', target: ['.ac-view .page-head .more-btn'] },
+    { title: 'Under More', text: 'Beside ✎ Edit: email the band, show the QR code big, ' + (hasWishes() ? 'put them on your wish list, ' : '') + 'or delete this act.', target: ['.ac-view .page-head .more-btn'] },
     tabs.length > 1 && { title: tabs.length === 3 ? 'Three parts' : 'Two parts', text: tabs.map(([id]) => PART_TEXT[id]).join(', ') + '.', target: ['.ac-tabs'] },
     seenOnPage() && { title: 'Times seen', text: 'Each time you saw them play, newest first: when, where, the score and your notes. Log another, or pick one of their past shows.', target: ['#ac-seen'] },
     ...(has('about') ? [

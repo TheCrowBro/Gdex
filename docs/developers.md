@@ -2311,6 +2311,19 @@ More once a time is logged; reading it asks nothing of the licence.
 
 <!-- 30 wish list -->
 
+#### Wish list (`js/wishes.js`)
+
+`openWishes()` (Acts → More; scout, Audiophile, Jack of Trades, free with the Audiophile): the bands to see, newest wish first, each with
+its next show on the calendar; those seen since are folded with the score. A wish is `act.wish = { at, note }` (`at` in ms, or a
+date) and is read only through `model.wishOf(a)`: `{ at, day, note, seen }`, `seen` being the latest time seen on a later day, or
+logged later that day. Taken off, the key is deleted. A band wished for again gets a new `at`.
+
+* `setWish(actId, on, note?)`: the one write. True, or false when the licence refused it.
+* `onWishList(a)` in `js/pages/acts.js`: still to see, in a role that has the tool (`plusItems`). It decides the ⭐ on a card, the
+  row under an act's More, and “On your wish list!” when a new show of theirs, today or later, is added.
+* A new name typed in + Band makes the act (`addActNamed`). Two acts of that name: the form waits for a pick.
+* `tests/specs/x30-wishes.cjs`.
+
 <!-- end 30 -->
 
 ### Feedback and What's new (`js/feedback.js`, `js/release-notes.js`, `js/whats-new.js`)

@@ -376,6 +376,13 @@ body.sv-open { overflow: hidden; }
 /* end 29 */
 
 /* 30 wish list */
+.ac-wish { flex: none; margin-inline-start: auto; font-size: .9rem; line-height: 1; }
+.ws { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; } .ws p { margin: 0; overflow-wrap: anywhere; }
+.ws-sum { display: grid; gap: 2px; min-width: 0; }
+.ws-row { display: grid; gap: 2px; width: 100%; min-height: var(--hit); font: inherit; color: inherit; text-align: start; overflow-wrap: anywhere; }
+.ws-row > .muted { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } /* a long note: the rest is a tap away */
+.ws-seen { grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: center; } .ws-seen > span:first-child { display: grid; gap: 2px; }
+.ws .twirl > summary { grid-template-columns: minmax(0, 1fr) auto; }
 
 /* end 30 */
 
