@@ -238,6 +238,9 @@ body.sv-open { overflow: hidden; }
 /* end 25 */
 
 /* 26 gear care */
+.gc-late { color: var(--danger); font-weight: 600; }
+.gc-chips { flex-wrap: wrap; overflow: visible; margin: 0 0 8px; }
+.gc-all { justify-self: center; } .gc .ml-fold, .gc-row.card { margin: 0; }
 
 /* end 26 */
 
