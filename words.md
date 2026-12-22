@@ -1,13 +1,13 @@
-08 README: Keep the contract, stage plan or parking pass with a booking: open its Files box, take a photo or add a picture or PDF, and tap a file to view or rename it.
-08 NOTE: Files on a booking: keep the contract, stage plan or parking pass with it, as photos or PDFs.
-04 README: Note when someone can't play or work under People → More → Who's away, and any booking on those days with them on its line-up says so.
-04 NOTE: Who's away: note the days people can't play or work, and Tourbook warns you when a booking lands on them.
-16 README: Keep a photo or PDF of the receipt with each cost, and under Money → More → Costs & receipts see the year's costs by category and booking, find the ones without a receipt, and save it all for your accountant.
-16 NOTE: Costs & receipts: keep a receipt with each cost, and see the whole year's costs under Money → More.
-03 README: Travel & hotels on a booking keeps every journey and hotel in one place, with references you copy in a tap, and puts them on the band's day sheet.
 03 NOTE: Travel & hotels: add vans, flights, trains and hotels to any booking. They go on the day sheet too, and references stay off it unless you tick them.
-OPEN: terms.html says what a day sheet carries (names accommodation, not travel): the owner's call.
-06 README: To book a residency or a weekly rehearsal, open the booking, tap ⋯ More, then Repeat…: pick every week, 2 weeks or month, untick any dates you don't want, and add them all at once.
+03 README: Travel & hotels on a booking keeps every journey and hotel in one place, with references you copy in a tap, and puts them on the band's day sheet.
+04 NOTE: Who's away: note the days people can't play or work, and Tourbook warns you when a booking lands on them.
+04 README: Note when someone can't play or work under People → More → Who's away, and any booking on those days with them on its line-up says so.
 06 NOTE: Repeat a booking every week, 2 weeks or month: under More on its page. Days already booked are left out, and Undo takes them all back.
-17 README: Mileage (Money → ⋯ More) keeps the trips you drive for your music, works out what they are worth at your own rate, and makes a spreadsheet for your accountant.
+06 README: To book a residency or a weekly rehearsal, open the booking, tap ⋯ More, then Repeat…: pick every week, 2 weeks or month, untick any dates you don't want, and add them all at once.
+08 NOTE: Files on a booking: keep the contract, stage plan or parking pass with it, as photos or PDFs.
+08 README: Keep the contract, stage plan or parking pass with a booking: open its Files box, take a photo or add a picture or PDF, and tap a file to view or rename it.
+16 NOTE: Costs & receipts: keep a receipt with each cost, and see the whole year's costs under Money → More.
+16 README: Keep a photo or PDF of the receipt with each cost, and under Money → More → Costs & receipts see the year's costs by category and booking, find the ones without a receipt, and save it all for your accountant.
 17 NOTE: Mileage: add a trip from a show, get a suggested distance, and see the year's total at your rate.
+17 README: Mileage (Money → ⋯ More) keeps the trips you drive for your music, works out what they are worth at your own rate, and makes a spreadsheet for your accountant.
+OPEN: terms.html says what a day sheet carries (names accommodation, not travel): the owner's call.
