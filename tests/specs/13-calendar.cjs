@@ -8,6 +8,7 @@ const { open, ok, sleep, go, licenceAt, menuRow, moreTool } = require('../helper
 const dayFromNow = (page, n) => page.evaluate(n => import('./js/util.js').then(u => { const d = new Date(); d.setDate(d.getDate() + n); return u.ymd(d); }), n);
 const plus = (page, iso, n) => page.evaluate(([iso, n]) => import('./js/util.js').then(u => { const d = u.parseISO(iso); d.setDate(d.getDate() + n); return u.ymd(d); }), [iso, n]);
 const put = (page, list, rec) => page.evaluate(([l, r]) => import('./js/store.js').then(s => s.upsert(l, r).id), [list, rec]);
+const toolStep = page => page.evaluate(() => import('./js/plus.js').then(m => m.plusSteps('calendar', 'x').map(x => x.title))); // the walkthrough's one step about the tools under More (js/plus.js)
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const sheetNamed = (page, title) => page.locator(`.sheet[aria-label="${title}"]`);
 const view = async (page, v) => { await page.click('#bk-view-' + v); await sleep(250); };
@@ -125,7 +126,6 @@ async function press(page, loc, ms) {
   /* ------------------------------ an empty diary: the frame, the buttons, the steps ------------------------------ */
   {
     const { browser, page, errors } = await open();
-  const toolStep = await page.evaluate(() => import('./js/plus.js').then(m => m.plusSteps('calendar', 'x').map(x => x.title))); // the one step about the tools under More (js/plus.js)
     await page.waitForSelector('.bk-monthview');
     const today = await dayFromNow(page, 0);
     const btns = await page.locator('.bk-views button').evaluateAll(els => els.map(e => [e.id, e.textContent, e.getAttribute('aria-pressed'), e.classList.contains('on')]));
@@ -199,7 +199,7 @@ async function press(page, loc, ms) {
       const tour = await steps(page), names = tour.map(s => s[0]);
       const cal = (tour.find(s => s[0] === 'The calendar') || [])[1] || '';
       // The filter chips are under the calendar: their step comes after it, as a keyboard and a screen reader meet them.
-      ok(`${v}: the walkthrough has New booking, Export calendar, Views, The calendar, Filters and Coming up`, same(names.filter(n => !['Add to this day', 'Bookings'].includes(n)), ['New booking', ...toolStep, 'Export calendar', 'Views', 'The calendar', 'Filters', 'Coming up'])
+      ok(`${v}: the walkthrough has New booking, Export calendar, Views, The calendar, Filters and Coming up`, same(names.filter(n => !['Add to this day', 'Bookings'].includes(n)), ['New booking', ...(await toolStep(page)), 'Export calendar', 'Views', 'The calendar', 'Filters', 'Coming up'])
         && (tour.find(s => s[0] === 'Views') || [])[1] === 'Month, 2 weeks, Week, 3 days or Day. Tourbook opens on the one you picked here last.' && same((tour.find(s => s[0] === 'Coming up') || [])[2], ['.bk-agenda', '.bk-calview > .empty']), names.join(', '));
       ok(`${v}: …and its Filters step says the chips are under the calendar, and points at them`, same(tour.find(s => s[0] === 'Filters'), ['Filters', 'Under the calendar: show one act, or one kind of booking, on the calendar and in Coming up.', ['.bk-filters']]), JSON.stringify(tour.find(s => s[0] === 'Filters')));
       ok(`${v}: …and The calendar step speaks of this view`, cal.startsWith({ month: 'Each line or dot is a booking', two: 'Two weeks of days, each booking with the time the band plays.', week: 'One week of tall days, each booking with the time the band plays, in the order they play. Tap a day to open it; swipe, or use ‹ ›, to move a week.', three: 'Three days with nothing on. Tap a day’s name to see that day alone', day: 'Hours run down the side' }[v]), cal); // no hours on three empty days (an empty Day skips the step)
@@ -567,7 +567,7 @@ async function press(page, loc, ms) {
   // The steps for the lines a card can carry come after Coming up, each only when one is on screen.
   const lines = async () => [...((await page.locator('.bk-calview .vn-chip').count()) ? ['House rules'] : []), ...((await page.locator('.bk-calview .bk-overlap').count()) ? ['Overlapping sets'] : [])];
   let walk = await tourTitles(page);
-  ok('a day with bookings: its walkthrough shows The calendar and the step for its bookings, then the filter chips under them', same(walk, ['New booking', ...toolStep, 'Export calendar', 'Views', 'The calendar', 'Add to this day', 'Bookings', 'Filters', 'Coming up', ...(await lines())]), walk.join(', '));
+  ok('a day with bookings: its walkthrough shows The calendar and the step for its bookings, then the filter chips under them', same(walk, ['New booking', ...(await toolStep(page)), 'Export calendar', 'Views', 'The calendar', 'Add to this day', 'Bookings', 'Filters', 'Coming up', ...(await lines())]), walk.join(', '));
 
   // the hours fit what is on
   await page.click('[aria-label="Next day"]'); await sleep(250);
@@ -583,7 +583,7 @@ async function press(page, loc, ms) {
   await page.click('[aria-label="Next day"]'); await sleep(250);
   ok('a day with nothing on draws no grid', (await title(page)) === (await wantTitle(page, 'day', T3, T3)) && (await page.locator('.bk-grid').count()) === 0 && (await page.locator('.bk-dayview .bk-none').textContent()) === 'Nothing booked on this day.' && (await page.locator('.bk-new-day').count()) === 1);
   walk = await tourTitles(page);
-  ok('…and its walkthrough leaves out The calendar’s hours and the bookings to tap, which are not there', same(walk, ['New booking', ...toolStep, 'Export calendar', 'Views', 'Add to this day', 'Filters', 'Coming up', ...(await lines())]), walk.join(', '));
+  ok('…and its walkthrough leaves out The calendar’s hours and the bookings to tap, which are not there', same(walk, ['New booking', ...(await toolStep(page)), 'Export calendar', 'Views', 'Add to this day', 'Filters', 'Coming up', ...(await lines())]), walk.join(', '));
   // only "any time": no empty hours
   await put(page, 'bookings', { id: 'c-U', kind: 'other', status: 'hold', title: 'Untimed', date: T3 }); await sleep(300);
   ok('a day with nothing timed shows the “any time” row and “No times set yet.”, without empty hours', (await page.locator('.bk-any #bk-ev-c-U-any').count()) === 1 && (await page.locator('.bk-grid-body').count()) === 0 && (await page.locator('.bk-grid-note').textContent()) === 'No times set yet.' && (await page.locator('.bk-cal-panel .bk-none').count()) === 0);
