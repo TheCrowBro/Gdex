@@ -1980,6 +1980,19 @@ scrolls. Moving: the two halves, arrows, Space, Enter, Page Up / Down, Backspace
 
 <!-- 13 load-out -->
 
+**Load-out** (`js/loadout.js`). `booking.loadout` holds `{ out: { gearId: true }, back: { gearId: true } }`: `out` is ticked at load
+in, `back` at load out; only `true` counts, ids no longer on the booking are ignored, and with no tick left the field goes.
+`openLoadout(booking)` is the sheet under a booking's More (only with gear on it): the count left, **Load in | Load out**, a big tick
+per item by category with its count (`usedQty`), and **All loaded** (`#lo-all`), which asks first. It opens on Load out once the
+show is over, its day has gone, everything is loaded in, or load out has begun. A count is of rows, not pieces.
+
+| Export | What it gives |
+| --- | --- |
+| `loadSide(booking, 'out' or 'back')` | `{ list, left, done, skipped }`: load out lists what was ticked in (everything when nothing was); `skipped` is the rest |
+| `loadoutLine(booking)` | "2 items not ticked back in" under the page's head, above the booking's card (`#bk-loadout-due`), the day after the last day only, when something was ticked and something is left; else null |
+
+Duplicate and Repeat never copy it. Spec: `x13-loadout`.
+
 <!-- end 13 -->
 
 <!-- 14 door mode -->

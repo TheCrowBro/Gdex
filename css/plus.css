@@ -144,6 +144,14 @@ body.sv-open { overflow: hidden; }
 /* end 12 */
 
 /* 13 load-out */
+.lo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; } .lo p { margin: 0; overflow-wrap: anywhere; }
+.lo-count { position: sticky; top: -8px; z-index: 1; padding: 4px 0; background: var(--bg); font-size: 1.4rem; font-weight: 800; } /* in view however long the list */
+.lo-rows h3 { margin: 14px 0 2px; }
+.lo-item { min-height: 56px; border-bottom: 1px solid var(--line); font-size: 1.05rem; user-select: none; -webkit-user-select: none; }
+.lo-item input { width: 32px; height: 32px; } .lo-item span { min-width: 0; overflow-wrap: anywhere; } .lo-item.on span { color: var(--muted); }
+#lo-skipped { margin-top: 12px; }
+.lo-foot { position: sticky; z-index: 1; bottom: -20px; padding: 10px 0; background: var(--bg); } .lo-foot[hidden] { display: none; } .lo-foot .btn { width: 100%; min-height: 52px; justify-content: center; }
+.sheet-body:has(.lo-foot:not([hidden])) { scroll-padding: 60px 0 80px; } /* a tick reached with Tab is never under the count or the button */
 
 /* end 13 */
 
