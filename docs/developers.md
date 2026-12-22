@@ -1882,6 +1882,22 @@ PDFs with a record (`db.files`, whose bytes travel as the tickets' do). `tests/s
 <!-- end 15 -->
 
 <!-- 16 costs & receipts -->
+### Costs & receipts (`js/costs.js`, `js/blocks/budget.js`, `css/plus.css` 16)
+
+* A cost is a row of `booking.budget` (`{ id, cat, desc, amount }`, unchanged); its receipts are files with `of: 'receipt'`
+  and the row's id as `ownerId`. Deleting a cost removes them (`store.remove('files', id)`, a tombstone each); deleting the
+  booking does too (`js/store.js`). A copied booking's costs get ids of their own (`copyOf`): anything else that copies a
+  booking must do the same, or two bookings share receipts and deleting one takes the other's.
+* `js/blocks/budget.js` exports `costLines(b)`, `costTotal(b)`, `editCost(bookingId, line, { bookings })` (`bookings`:
+  `[[id, label]]` asks which booking), `receiptsOf(line)`, `costRow(b, line)` (the row with its 📎) and `redrawIn(box, draw)`
+  (a sheet's box drawn again with its focus and scroll kept). The form's receipt is held until the row is saved.
+* `openCosts({ year })` (Money → More): the year's total, by category, each booking folded, the filter "Without a receipt".
+  `costsIn(year)` lists `{ b, c, night }`: the rows and the settlement's costs on the night (`night: true`: they have no id,
+  so no receipts, and are left out of the filter). Costs are in your currency. Cancelled bookings count, and so do bookings
+  to come, whose part of the total is said under it. The Money page's By act counts only bookings done, and none cancelled.
+* Under its More: the spreadsheet, and Save receipts (one printed document; a PDF is named on it, not drawn).
+* A sheet can have its own ⋯ More: the menu shows over the sheet its button is in (`js/more-menu.js`, `.more-over`).
+* `tests/specs/x16-costs.cjs`.
 
 <!-- end 16 -->
 

@@ -63,6 +63,20 @@
 /* end 15 */
 
 /* 16 costs & receipts */
+.cr-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); }
+.cr-row .mn-cost { border-bottom: 0; }
+.cr-clip { display: inline-flex; align-items: center; justify-content: center; gap: 2px; font-size: 1rem; }
+.cr-clip:not(.on) span { opacity: .45; }
+.cr-clip small { font-weight: 700; }
+.cr-of { display: grid; gap: 2px; margin: 0; overflow-wrap: anywhere; }
+.cr-new { align-items: center; } .cr-new-name { min-width: 0; overflow-wrap: anywhere; }
+.cr-label { font-size: .85rem; color: var(--muted); }
+.cr-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.cr-end { display: flex; flex-wrap: wrap; gap: 8px; } .cr-all .cr-end .btn, .cr-all .cr-more { width: auto; } .cr-all .cr-more { margin-top: 8px; }
+.cr-list .cr-top { margin-bottom: 8px; }
+.cr-total { margin: 0; } .cr-total b { font-size: 1.8rem; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.cr-all { gap: 12px; } .cr-all h3, .cr-all p { margin: 0; }
+.cr-all .twirl > summary b { white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* end 16 */
 

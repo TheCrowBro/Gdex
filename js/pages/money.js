@@ -163,7 +163,7 @@ function render(root) {
 
   // The accountant's spreadsheets for the year, under ⋯ More in the head.
   headEnd.append(moreButton([
-    ...plusItems('money'),
+    ...plusItems('money', { year: Number(Y) }), // a tool opens on the year on show
     { ico: '⬇', label: `Invoices ${Y} (CSV)`, sub: 'A spreadsheet of the year’s invoices', id: 'mn-csv-invoices', onclick: exportInvoices },
     { ico: '⬇', label: `Shows and settlements ${Y} (CSV)`, sub: 'Each show’s deal, door, merch and costs', id: 'mn-csv-shows', onclick: exportShows },
   ], { name: 'More money tools', fk: 'mn-more' }));
