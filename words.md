@@ -22,3 +22,6 @@ TODO at the end: the Bookings page can show two due lines (holds, pitches): see 
 11 NOTE: Stage view: your setlist one song at a time, large enough to read from the floor, with the set time left. Works with a foot pedal.
 21 README: In a song's Lyrics & chords, tap − or + to see the chords in another key, or pick a capo to see the shapes to play; the song itself changes only when you choose Save in this key under More.
 21 NOTE: Change a song's key: see its chords in any key or with a capo, print them, and save the new key when it suits.
+07 README: On a show, Deal & fee → More → Contract writes a plain-language performance agreement from the booking, ready to print, send and mark as signed.
+07 NOTE: Contracts: turn a show's deal into a plain-language agreement to print, save or copy, and mark it sent or signed.
+OWNER to read before launch: the contract's cancellation wording.
