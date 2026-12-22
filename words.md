@@ -50,3 +50,5 @@ OWNER to know: the click's sound was tested in a browser on this computer only, 
 27 NOTE: Add photos to your gear, print them with your inventory, and make a theft report if something is stolen.
 18 README: After a show, tick Paid on each person's share in the Settlement box, or everyone at once under More (cash, bank or app, and the day); Tourbook says how many have been paid, what is left if a share changes, and on the Money page who you still have to pay.
 18 NOTE: Tick who's been paid after a show, one by one or all at once, and see on the Money page who you still owe.
+23 README: Royalty checklist (Songs → More) shows which songs are registered for performing rights, mechanicals, sound recording and YouTube Content ID, and which still need splits or an ISRC.
+23 NOTE: Royalty checklist: tick where each song is registered, and see what's still missing.
