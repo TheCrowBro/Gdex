@@ -2,7 +2,7 @@
 // sheet. What it shows (song x of y, key, tempo, length, note, the next song, breaks and the encore), every way to move,
 // the show's countdown (shared with Tools), the screen kept on, closing and the focus, where it carries on, live changes,
 // the More menus Print moved to, the licence, and that nothing scrolls or is cut at 320 px, on its side, or with long words.
-const { open, ok, sleep, topSheet } = require('../helpers.cjs');
+const { open, ok, sleep } = require('../helpers.cjs');
 const shots = process.env.SHOTS || '';
 
 (async () => {
@@ -163,11 +163,12 @@ const shots = process.env.SHOTS || '';
 
   /* ---------------- the licence ---------------- */
   if (process.env.TOURBOOK_LICENCE === 'on') {
-    await page.evaluate(() => import('./js/kv.js').then(k => { const t = Date.now(), first = t - 40 * 864e5; localStorage.setItem('tourbook-licence', JSON.stringify({ on: true, statusAt: t, first, seen: t })); return k.kvSet('licence-days', { first, seen: t }).catch(() => {}); }));
+    await page.evaluate(() => import('./js/kv.js').then(k => { const t = Date.now(), first = t - 40 * 864e5; localStorage.setItem('tourbook-role', 'audiophile'); localStorage.setItem('tourbook-licence', JSON.stringify({ on: true, statusAt: t, first, seen: t })); return k.kvSet('licence-days', { first, seen: t }).catch(() => {}); }));
     await page.reload(); await page.waitForSelector('#deck .dk-next'); await sleep(500);
     for (let i = 0; i < 4 && await page.locator('.sheet').count(); i++) { await key('Escape'); await sleep(150); }
     await page.evaluate(() => import('./js/setlist.js').then(m => { m.stageView('s-clubset', {}); })); await sleep(700);
-    ok('free days over: Stage view offers the licence instead', !(await isOpen()) && (await topSheet(page).count()) === 1);
+    const sheets = await page.$$eval('.sheet', e => e.map(x => x.getAttribute('aria-label') + ' ' + x.className));
+    ok('a free role, its free days over: Stage view offers the licence instead', !(await isOpen()) && sheets.length === 1, `open ${await isOpen()}; ${sheets.join(' / ')}`);
   }
   ok('no errors in the console', !errors.length, errors.join(' | '));
   await browser.close();
