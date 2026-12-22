@@ -1854,6 +1854,16 @@ PDFs with a record (`db.files`, whose bytes travel as the tickets' do). `tests/s
 <!-- end 08 -->
 
 <!-- 09 pitches -->
+#### Pitches (`js/pitches.js`)
+
+`openPitches()`: the venues asked for a show. Groups in order: **To chase** (an open pitch with `chaseOn` today or past:
+`pitchDue` in `js/bookings-kit.js`, the one test of it), **Waiting** (sent, replied), **To send**, then **Booked** and **No**
+folded with their counts. A row's one button is its next step (Sent, Chased, Replied, Booked); a tap on the row opens the
+pitch, with its email draft (`pitchEmail`: a first ask, a reminder or an answer, by stage) and all five stages. Sent sets
+`sentAt` and a `chaseOn` 10 days on, unless a later day was already chosen. Booked opens `newBooking` prefilled
+(`venueName`, `client` and `contact` as typed, beside `venueId` and `actId`); only its `onSaved` marks the pitch booked and sets
+`bookingId`. `venueName` and `actName` are kept beside the ids, so a deleted venue or act leaves the pitch readable. The
+calendar shows one `dueLine` (`#bk-pitches`) for a role that has the tool, only while something is due. Spec `x09`.
 
 <!-- end 09 -->
 

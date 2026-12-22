@@ -14,9 +14,10 @@ import { db, byId, covers, lastDay, byPlay } from './store.js';
 import * as model from './model.js';
 import { moneyShown, sectionName, actWord } from './roles.js';
 import { runOfDay } from './ics.js';
-import { plusItems, plusSteps } from './plus.js';
+import { plusItems, plusSteps, dueLine, runPlus } from './plus.js';
 import { moreButton } from './more-menu.js';
 import { isoOk, monthStart, addDays, safeColor, actStyle, tone, pill, multi, dateRange, sortByName, capital, KIND_CHIP, cardExtras, CAL_MODES, saveCalMode } from './bookings-kit.js';
+import { plural, pitchesDue } from './bookings-kit.js';
 import { formerlyLine } from './bookings-kit.js'; // "formerly The Night Owls" under the name of a booking from before its act changed its name
 
 let X = null; // the page's side (ctx), the same object on every draw
@@ -149,6 +150,7 @@ export function calendarView(ctx) {
       h('div', { class: 'bk-head-actions' },
         moreButton([{ ico: '📆', label: 'Export calendar', sub: 'Your upcoming bookings as a calendar file (.ics)', id: 'bk-export', onclick: X.exportCalendar }, ...plusItems('calendar')], { name: 'More calendar tools', fk: 'bk-cal-more' }),
         h('button', { type: 'button', class: 'btn primary bk-new', onclick: () => X.newBooking({ date: newDate }) }, '+ New'))),
+    pitchLine(),
     h('section', { class: 'cal-panel box-dark bk-cal-panel', 'aria-label': 'Calendar' },
       views,
       h('div', { class: 'cal-nav' },
@@ -163,6 +165,14 @@ export function calendarView(ctx) {
       isDay && h('div', { class: 'bk-day-add' }, h('button', { type: 'button', class: 'btn ghost small bk-new-day', onclick: () => X.newBooking({ date: S.day }) }, '+ New on this day'))),
     filters(), // under the calendar, above Coming up: they apply to both
     comingUp());
+}
+
+// "2 pitches to chase", for a role that has Pitches under More, and only while something is due (js/pitches.js).
+function pitchLine() {
+  const n = pitchesDue();
+  const line = n > 0 && plusItems('calendar').some(x => x.id === 'px-pitches') && dueLine(`${plural(n, 'pitch', 'pitches')} to chase`, () => runPlus('px-pitches'), 'bk-pitches');
+  if (line) line.dataset.fk = 'bk-pitches';
+  return line;
 }
 
 // The filter chips, under the calendar: one kind of booking, one act. Shown once there is more than one of either to

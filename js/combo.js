@@ -62,7 +62,7 @@ export function exactOf(items, typed, keep = '') { const hits = exactAll(items, 
 
 // The box. id: the form's id for it (its <label for> names it); key: the form's key (data-key); items(): the records
 // [{ id, name, names, sub, group }], read at every keystroke; value: the id it opens with; text: the name it opens with
-// when that is none of the items; words.many: the list in the role's words ('bands', 'venues'). Returns { node, input,
+// when that is none of the items; words.many: the list in the role's words ('bands', 'venues'); words.fresh: the line under a new name, where it is not asked about (js/pitches.js). Returns { node, input,
 // id(), text() }: the id it stands for ('' for none) and the text trimmed, its spaces tidied. While the text is two or
 // more records' name, the box carries data-tied (how many) and no id.
 export function comboBox({ id, key, items, value = '', text = '', words = {}, placeholder = '' }) {
@@ -103,7 +103,7 @@ export function comboBox({ id, key, items, value = '', text = '', words = {}, pl
     if (!t) state.replaceChildren();
     else if (cur) state.replaceChildren(h('span', { class: 'cb-yes', 'aria-hidden': 'true' }, '✓ '), toLetter(t) === toLetter(cur.name) ? `In your ${many}` : `In your ${many}, as ${cur.name}`);
     else if (tied.length) state.replaceChildren(`${tied.length === 2 ? 'Two' : tied.length} of your ${many} have this name. Pick the one you mean from the list.`);
-    else if (boxKey(t) !== boxKey(input.dataset.was || '')) state.replaceChildren(isOpen() ? 'Pick one from the list, or keep typing for a new name.' : `Not in your ${many} yet. You’ll be asked whether to add it.`);
+    else if (boxKey(t) !== boxKey(input.dataset.was || '')) state.replaceChildren(isOpen() ? 'Pick one from the list, or keep typing for a new name.' : words.fresh || `Not in your ${many} yet. You’ll be asked whether to add it.`);
     else state.replaceChildren(`Typed, not picked from your ${many}.`);
   };
   const sayCount = n => {

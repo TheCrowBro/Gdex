@@ -35,6 +35,13 @@
 /* end 08 */
 
 /* 09 pitches */
+.pt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.pt h3 { margin: 4px 0 8px; } .pt > .btn { justify-content: center; } .pt-line { margin: 0; overflow-wrap: anywhere; } h2 + .pt-line { margin-top: 4px; }
+.pt-sum, .pt-open { display: grid; gap: 2px; }
+.pt-row { padding: 6px 12px 6px 0; }
+.pt-open { flex: 1 1 auto; min-width: 0; min-height: var(--hit); padding: 6px 0 6px 14px; border: 0; border-radius: var(--radius); background: none; color: inherit; font: inherit; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+.pt-row > .btn { flex: none; }
+.pt-stages { flex-wrap: wrap; overflow: visible; }
 
 /* end 09 */
 
