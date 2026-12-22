@@ -264,6 +264,13 @@ body.sv-open { overflow: hidden; }
 /* end 28 */
 
 /* 29 year in gigs */
+.yr .btn.primary { width: 100%; } .yr > .mn-year { justify-self: start; } .yr > strong.mn-year-now { text-align: start; padding: 0; font-size: 1.25rem; } .yr-few { margin: 4px 0; font-size: 1.05rem; }
+.yr-card { display: grid; gap: 14px; margin: 0; padding: 16px; background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 20%, var(--card)), var(--card) 55%); }
+.yr-card .stats { margin: 0; } .yr-card .stat { padding: 0; border: 0; background: none; } .yr-card .stat b { font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; } .yr-card h3 { margin: 0 0 4px; }
+.yr-top { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; } .yr-top li { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .yr-top li > span { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.yr-top b { flex: none; font-variant-numeric: tabular-nums; } .yr-top li:first-child .yr-name { font-size: 1.2rem; font-weight: 800; } .yr-top li:first-child b { font-size: 1.7rem; color: var(--accent); }
+.yr-lines { display: grid; gap: 4px; margin: 0; } .yr-lines div { display: flex; flex-wrap: wrap; gap: 0 10px; } .yr-lines dt { color: var(--muted); } .yr-lines dd { margin: 0; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.yr-months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; align-items: end; color: var(--muted); font-size: .7rem; text-align: center; } .yr-months i { display: block; margin-bottom: 3px; border-radius: 3px; background: var(--line); } .yr-months .on i { background: var(--accent); }
 
 /* end 29 */
 

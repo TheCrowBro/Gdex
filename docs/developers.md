@@ -2139,6 +2139,19 @@ still to come and the release days as all-day events (`daysIcs` in `js/ics.js`).
 <!-- end 28 -->
 
 <!-- 29 year in gigs -->
+### Your year in gigs (`js/year.js`, `openYear()`, Acts → ⋯ More: a scout, the Audiophile, Jack of Trades)
+
+Nothing is stored: every figure comes from `act.seen` (`seenOf`, `ratingOf`, `seenWhere`), days that exist and have come. The row is on
+More once a time is logged; reading it asks nothing of the licence.
+
+* A gig is a day at a place, so several bands on one bill are one gig; a time without a place joins that day's gig. Venues are
+  counted by name, whatever the capitals.
+* Only years with a time seen are offered. It opens on the latest with three gigs or more. Under three (`ENOUGH`): a kind line, no picture.
+* Top five: each band once, by its best score. With no scores that year, the bands by times seen. New bands: not seen in an earlier
+  year; nothing is said in the first year logged, when all of them would be.
+* `drawPicture` is a 1080 × 1350 canvas in the theme's own colours and the page's font; `saveFile` shares it (a touch device that shares
+  files) or saves it. On it: bands, places, scores and days. The first name goes on only when ticked, and the tick is not remembered.
+  Never put a note, an address or a last name on it.
 
 <!-- end 29 -->
 
