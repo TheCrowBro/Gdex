@@ -23,15 +23,18 @@ const steps = page => page.evaluate(() => import('./js/pages/bookings.js').then(
   ok('no floating row of buttons under the header', (await page.locator('.bk-actions, .bk-delete').count()) === 0);
   ok('More is named for a show', (await page.getAttribute('.bk-page .more-btn', 'aria-label')) === 'More show tools' && (await page.getAttribute('.bk-page .more-btn', 'data-fk')) === 'bk-page-more');
   const names = await moreNames(page, '.bk-page > .page-head');
-  ok('More holds the show’s tools, Delete… last', JSON.stringify(names) === JSON.stringify(['Duplicate', 'Add to calendar', 'Google Maps', 'Apple Maps', 'Open the act', 'Venue details', 'Delete…']), names.join(', '));
+  ok('More holds the show’s tools, Delete… last', JSON.stringify(names) === JSON.stringify(['Duplicate', 'Add to calendar', 'Open in maps', 'Delete…']), names.join(', '));
   ok('one 🧭 Directions in the header, and no other map buttons on the page', (await page.locator('.bk-hero a', { hasText: 'Directions' }).count()) === 1
     && (await page.locator('.bk-page a', { hasText: /Google Maps|Apple Maps/ }).count()) === 0);
   await moreTool(page, 'Duplicate', '.bk-page > .page-head');
   ok('Duplicate opens its sheet', await page.locator('.sheet[aria-label="Duplicate booking"]').isVisible());
   await page.keyboard.press('Escape'); await sleep(400);
   ok('…and the focus is back on More', await page.evaluate(() => document.activeElement && document.activeElement.classList.contains('more-btn')));
-  await moreTool(page, 'Venue details', '.bk-page > .page-head');
-  ok('Venue details opens the venue', await page.locator('.vn-sheet').isVisible());
+  await moreTool(page, 'Open in maps', '.bk-page > .page-head');
+  ok('Open in maps offers Google Maps and Apple Maps', JSON.stringify(await page.$$eval('.sheet .bk-maps a', els => els.map(e => e.textContent))) === JSON.stringify(['Google Maps', 'Apple Maps']));
+  await page.keyboard.press('Escape'); await sleep(400);
+  await page.click('[data-fk="bk-venue-details"]'); await sleep(400);
+  ok('Details in the header opens the venue (More does not repeat it)', await page.locator('.vn-sheet').isVisible());
   await page.keyboard.press('Escape'); await sleep(400);
 
   /* ---------------- the house rules fold ---------------- */

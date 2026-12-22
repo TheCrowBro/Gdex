@@ -24,6 +24,7 @@ import { earlierNames, earlierSpans, formerName, nameSince, formerlyOn, formerly
 // Main genres (the list's fold-down groups, the form's Main genre): every reading of them is the model's too.
 import { MAIN_GENRES, genreOf, mainGenreOf, mainGenreLabel } from '../model.js';
 import { actWord } from '../roles.js';
+import { withMore, plusSteps } from '../plus.js';
 import { moreButton } from '../more-menu.js';
 // Sample work (item 15): its link on the act's form and its QR code on the act's card (a producer, a manager, Jack of Trades).
 import { sampleField, sampleFormReady, sampleSave, samplePart, sampleStep, sampleFormStep } from '../acts-sample.js';
@@ -518,7 +519,7 @@ function listView() {
   };
   if (all.length) fill();
   return h('div', { class: 'ac-page' },
-    h('div', { class: 'page-head' }, h('h1', null, secName()), h('button', { type: 'button', class: 'btn primary', id: 'ac-new', onclick: newAct }, `+ New ${actWord()}`)),
+    h('div', { class: 'page-head' }, h('h1', null, secName()), withMore('acts', `More ${actWord()} tools`, 'ac-list-more', h('button', { type: 'button', class: 'btn primary', id: 'ac-new', onclick: newAct }, `+ New ${actWord()}`))),
     all.length > 5 && h('input', { class: 'search', id: 'ac-search', type: 'search', placeholder: 'Search acts, genres, members…', 'aria-label': 'Search acts', value: S.q, autocomplete: 'off', oninput: e => { S.q = e.target.value; S.shut.clear(); fill(); } }),
     all.length ? listBox : empty(emptyText(), h('button', { type: 'button', class: 'btn primary', id: 'ac-new-empty', onclick: newAct }, `+ New ${actWord()}`)));
 }
@@ -811,7 +812,7 @@ export const acts = {
     if (!keptTabs().some(([id]) => id === S.tab)) S.tab = keptTabs()[0][0]; // a part the role leaves out (or unknown)
     root.append(a ? actView(a) : listView());
   },
-  tutorial: () => (S.view === 'act' && byId('acts', S.id) ? actSteps() : listSteps()),
+  tutorial: () => (S.view === 'act' && byId('acts', S.id) ? actSteps() : [...listSteps(), ...plusSteps('acts', '.ac-page .page-head .more-btn')]),
 };
 
 // The press kit is named only for a role that keeps it on the act's page.

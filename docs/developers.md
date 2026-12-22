@@ -1814,6 +1814,133 @@ data (a ticket brought in by a backup) is left as it is.
   the ids gone dropped), so an edit does not read every picture again (`ticketReads()` counts the reads, for 57). A daily
   copy in Google Drive carries only the list; the files come from the tickets' own files there.
 
+### The thirty (`js/plus.js`, `js/files.js`, `css/plus.css`; `docs/layout.md`)
+
+Thirty tools added together (owner, 22 December 2026), each in a file of its own and none a new section. `js/plus.js` lists the
+ones that open from a page's ⋯ More (`plusItems(place, ctx)`, `plusSteps`, `withMore`, `dueLine`); `js/files.js` keeps pictures and
+PDFs with a record (`db.files`, whose bytes travel as the tickets' do). `tests/specs/x00-calm.cjs` holds every page to
+`docs/layout.md`. A block may carry `when(b)`: drawn only for the bookings it answers for.
+
+<!-- 01 tours -->
+
+<!-- end 01 -->
+
+<!-- 02 legs (drive time) -->
+
+<!-- end 02 -->
+
+<!-- 03 travel & hotels -->
+
+<!-- end 03 -->
+
+<!-- 04 away -->
+
+<!-- end 04 -->
+
+<!-- 05 holds -->
+
+<!-- end 05 -->
+
+<!-- 06 repeat -->
+
+<!-- end 06 -->
+
+<!-- 07 contract -->
+
+<!-- end 07 -->
+
+<!-- 08 files on a booking -->
+
+<!-- end 08 -->
+
+<!-- 09 pitches -->
+
+<!-- end 09 -->
+
+<!-- 10 calendar import -->
+
+<!-- end 10 -->
+
+<!-- 11 stage view -->
+
+<!-- end 11 -->
+
+<!-- 12 stage click -->
+
+<!-- end 12 -->
+
+<!-- 13 load-out -->
+
+<!-- end 13 -->
+
+<!-- 14 door mode -->
+
+<!-- end 14 -->
+
+<!-- 15 show report -->
+
+<!-- end 15 -->
+
+<!-- 16 costs & receipts -->
+
+<!-- end 16 -->
+
+<!-- 17 mileage -->
+
+<!-- end 17 -->
+
+<!-- 18 payouts -->
+
+<!-- end 18 -->
+
+<!-- 19 profit -->
+
+<!-- end 19 -->
+
+<!-- 20 merch report -->
+
+<!-- end 20 -->
+
+<!-- 21 chords -->
+
+<!-- end 21 -->
+
+<!-- 22 releases -->
+
+<!-- end 22 -->
+
+<!-- 23 royalties -->
+
+<!-- end 23 -->
+
+<!-- 24 mix notes -->
+
+<!-- end 24 -->
+
+<!-- 25 session recall -->
+
+<!-- end 25 -->
+
+<!-- 26 gear care -->
+
+<!-- end 26 -->
+
+<!-- 27 gear photos -->
+
+<!-- end 27 -->
+
+<!-- 28 contacts import -->
+
+<!-- end 28 -->
+
+<!-- 29 year in gigs -->
+
+<!-- end 29 -->
+
+<!-- 30 wish list -->
+
+<!-- end 30 -->
+
 ### Feedback and What's new (`js/feedback.js`, `js/release-notes.js`, `js/whats-new.js`)
 
 The owner (27 Nov 2026): "A feedback button in settings and it should be obvious and separate from the rest of

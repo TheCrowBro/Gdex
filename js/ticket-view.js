@@ -7,9 +7,10 @@ import { sheetTutorial } from './tour.js';
 import { ticketUrl, readTicket } from './tickets.js';
 import { saveFile } from './print.js';
 
-export async function openTicket(t) {
+// title: 'File' for a picture or PDF kept with another record (js/files.js).
+export async function openTicket(t, { title = 'Ticket' } = {}) {
   const url = await ticketUrl(t.id);
-  if (!url) { toast('This ticket’s file isn’t on this device yet. It comes from your backup or Google Drive.'); return null; }
+  if (!url) { toast(`This ${title === 'Ticket' ? 'ticket’s file' : 'file'} isn’t on this device yet. It comes from your backup or Google Drive.`); return null; }
   const pdf = t.type === 'application/pdf';
   let body;
   if (pdf) {
@@ -21,7 +22,7 @@ export async function openTicket(t) {
         h('button', { type: 'button', class: 'btn primary tk-open', onclick: () => { if (!window.open(url, '_blank')) toast('Your browser stopped the new tab. Use Save a copy instead.'); } }, 'Open the PDF'),
         h('button', { type: 'button', class: 'btn tk-save', onclick: save }, 'Save a copy')));
   } else {
-    const img = h('img', { class: 'tk-view-img', src: url, alt: `Ticket: ${t.name}` });
+    const img = h('img', { class: 'tk-view-img', src: url, alt: `${title}: ${t.name}` });
     const zoom = h('button', { type: 'button', class: 'btn small tk-zoom', 'aria-pressed': 'false', onclick: () => {
       const on = body.classList.toggle('tk-zoomed');
       zoom.textContent = on ? 'Fit to screen' : 'Zoom in'; zoom.setAttribute('aria-pressed', String(on));
@@ -29,9 +30,12 @@ export async function openTicket(t) {
     body = h('div', { class: 'tk-view' }, h('div', { class: 'tk-view-pic' }, img), h('div', { class: 'tk-view-bar' }, zoom));
   }
   body.prepend(h('p', { class: 'tk-view-name' }, t.name));
-  return sheet('Ticket', body);
+  return sheet(title, body);
 }
 
 sheetTutorial('Ticket', [
   { title: 'Your ticket', text: 'Show it at the door. Pinch to zoom on a phone, or tap Zoom in. A PDF opens in your browser’s viewer.', target: ['.tk-zoom', '.tk-open'] },
+]);
+sheetTutorial('File', [
+  { title: 'Your file', text: 'Pinch to zoom on a phone, or tap Zoom in. A PDF opens in your browser’s viewer.', target: ['.tk-zoom', '.tk-open'] },
 ]);

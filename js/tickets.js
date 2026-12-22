@@ -15,7 +15,7 @@ const PREFIX = 'ticket:';
 export const goodId = id => typeof id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(id);
 const isTicket = t => !!t && typeof t === 'object' && goodId(t.id);
 export const ticketsOf = b => (b && Array.isArray(b.tickets) ? b.tickets.filter(isTicket) : []);
-export function ticketIds(d = store.db) { const s = new Set(); for (const b of (d && d.bookings) || []) for (const t of ticketsOf(b)) s.add(t.id); return s; }
+export function ticketIds(d = store.db) { const s = new Set(); for (const b of (d && d.bookings) || []) for (const t of ticketsOf(b)) s.add(t.id); for (const f of (d && d.files) || []) if (isTicket(f)) s.add(f.id); return s; } // db.files: js/files.js
 const allTickets = (d = store.db) => ((d && d.bookings) || []).flatMap(ticketsOf);
 const say = msg => { toast(msg); announce(msg); };
 const mb = n => `${Math.round((n / (1024 * 1024)) * 10) / 10} MB`;
@@ -142,7 +142,7 @@ async function shrink(file) {
   } finally { if (pic.close) pic.close(); }
   throw new Error('too big');
 }
-const cleanName = (f, pdf) => String(f.name || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 80) || (pdf ? 'Ticket.pdf' : 'Photo');
+const cleanName = (f, pdf, noun = 'ticket') => String(f.name || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 80) || (pdf ? `${noun.charAt(0).toUpperCase()}${noun.slice(1)}.pdf` : 'Photo');
 
 // One file onto a booking. Resolves the stored ticket, null (refused: said), or 'stop' (nothing more fits: said).
 async function addOne(bookingId, file) {
@@ -151,33 +151,46 @@ async function addOne(bookingId, file) {
   if (ticketsOf(b).length >= LIMITS.perGig) { say(`A gig holds up to ${LIMITS.perGig} tickets. Delete one to add another.`); return 'stop'; }
   const all = allTickets();
   if (all.length >= LIMITS.all) { say(`Tourbook keeps up to ${LIMITS.all} tickets in all. Delete the tickets of gigs you’ve been to, to add more.`); return 'stop'; }
-  const pdf = isPdf(file);
-  if (!pdf && !isImage(file)) { say(`“${cleanName(file)}” isn’t a picture or a PDF. Add a photo of the ticket, or the e-ticket’s PDF.`); return null; }
+  const got = await prepareFile(file, 'ticket');
+  if (!got) return null;
+  const used = all.reduce((n, t) => n + (Number(t.size) || 0), 0);
+  if (used + got.blob.size > LIMITS.bytes) { say(`Tickets can take up to 15 MB in all, and this one would go over. Delete the tickets of gigs you’ve been to, to make room.`); return 'stop'; }
+  const rec = { id: uid(), name: got.name, type: got.type, size: got.blob.size, at: Date.now() };
+  return (await storeFile(rec, got.blob, () => store.update(d => {
+    const x = d.bookings.find(r => r.id === bookingId);
+    if (!x) return;
+    x.tickets = [...ticketsOf(x), rec]; x.updatedAt = Date.now();
+  }))) ? rec : 'stop';
+}
+// A picked file made ready to keep: { blob, name, type } (a picture made smaller, a PDF as it is), or null (refused: said).
+// noun: what it is to the person ('ticket', 'receipt', 'photo', 'file').
+export async function prepareFile(file, noun = 'file') {
+  const ticket = noun === 'ticket', pdf = isPdf(file);
+  if (!pdf && !isImage(file)) { say(`“${cleanName(file)}” isn’t a picture or a PDF. ${ticket ? 'Add a photo of the ticket, or the e-ticket’s PDF.' : 'Add a photo or a PDF.'}`); return null; }
   let blob;
   if (pdf) {
-    if (file.size > LIMITS.pdf) { say(`That PDF is over 3 MB (${mb(file.size)}). Save a smaller copy of the ticket, or take a photo of it.`); return null; }
+    if (file.size > LIMITS.pdf) { say(`That PDF is over 3 MB (${mb(file.size)}). Save a smaller copy${ticket ? ' of the ticket' : ''}, or take a photo of it.`); return null; }
     const head = new Uint8Array(await file.slice(0, 5).arrayBuffer());
-    if (String.fromCharCode(...head) !== '%PDF-') { say(`“${cleanName(file, true)}” isn’t a picture or a PDF Tourbook can open.`); return null; }
+    if (String.fromCharCode(...head) !== '%PDF-') { say(`“${cleanName(file, true, noun)}” isn’t a picture or a PDF Tourbook can open.`); return null; }
     blob = file;
   } else {
-    try { blob = await shrink(file); } catch { say(`That picture couldn’t be opened. Try a JPEG or PNG, or the e-ticket’s PDF.`); return null; }
+    try { blob = await shrink(file); } catch { say(`That picture couldn’t be opened. Try a JPEG or PNG${ticket ? ', or the e-ticket’s PDF' : ''}.`); return null; }
   }
-  const used = all.reduce((n, t) => n + (Number(t.size) || 0), 0);
-  if (used + blob.size > LIMITS.bytes) { say(`Tickets can take up to 15 MB in all, and this one would go over. Delete the tickets of gigs you’ve been to, to make room.`); return 'stop'; }
-  const rec = { id: uid(), name: cleanName(file, pdf), type: pdf ? 'application/pdf' : 'image/jpeg', size: blob.size, at: Date.now() };
+  return { blob, name: cleanName(file, pdf, noun), type: pdf ? 'application/pdf' : 'image/jpeg' };
+}
+// The bytes into IndexedDB, then the record through write() (false or null when refused). Resolves whether both are kept;
+// neither is when one could not be.
+export async function storeFile(rec, blob, write) {
   pending.add(rec.id);
   try {
     try { await putTicket(rec.id, { type: rec.type, bytes: await blob.arrayBuffer() }); }
-    catch { say('Tickets are kept in this browser’s storage, which can’t be used here (a private window, or storage full).'); return 'stop'; }
-    const done = store.update(d => {
-      const x = d.bookings.find(r => r.id === bookingId);
-      if (!x) return;
-      x.tickets = [...ticketsOf(x), rec]; x.updatedAt = Date.now();
-    });
-    if (done === false || !ticketIds().has(rec.id)) { await dropFile(rec.id); return 'stop'; }
-    return rec;
+    catch { say(`${rec.of ? 'Files' : 'Tickets'} are kept in this browser’s storage, which can’t be used here (a private window, or storage full).`); return false; }
+    const done = write();
+    if (done === false || done === null || !ticketIds().has(rec.id)) { await dropFile(rec.id); return false; }
+    return true;
   } finally { pending.delete(rec.id); }
 }
+export const dropStored = id => { forget(id); return dropFile(id); };
 // Files picked for a booking (a photo, or files: pictures and PDFs), one by one, until one does not fit. Resolves how
 // many came in.
 export async function addTickets(bookingId, files) {

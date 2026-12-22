@@ -11,6 +11,7 @@ import { openForm } from '../form.js';
 import { qrSvg, loadQR } from '../qr.js';
 import { saveFile, fileName } from '../print.js';
 import { sheetTutorial } from '../tour.js';
+import { plusItems, plusSteps } from '../plus.js';
 import { moreButton } from '../more-menu.js';
 import { playField, playLabel, playTime } from '../model.js'; // the time a show is sorted by, printed on its row
 import { sectionName, pageOpt, actWord, moneyShown } from '../roles.js';
@@ -473,7 +474,7 @@ function draw(root) {
     h('div', { class: 'page-head' }, h('h1', null, sectionName('people', 'People')),
       h('div', { class: 'more-head' },
         // More, while anyone is on screen: everyone (or the people shown) as a contacts file.
-        shown.length > 0 && moreButton([{ ico: '⤓', id: 'pp-export', onclick: () => exportContacts(shown),
+        moreButton([...plusItems('people'), shown.length > 0 && { ico: '⤓', id: 'pp-export', onclick: () => exportContacts(shown),
           label: filtered ? (shown.length === 1 ? 'Save this one as a contact' : `Save these ${shown.length} as contacts`) : 'Save everyone as contacts',
           sub: 'A contacts file (.vcf) your phone or computer can import' }], { name: 'More people tools', fk: 'pp-more' }),
         h('button', { class: 'btn primary', type: 'button', id: 'pp-add', 'aria-label': 'Add a person', onclick: add }, '+ Add'))),
@@ -508,6 +509,7 @@ export const people = {
     { title: 'Call, text or email', text: 'Straight from the card, with the number and address saved for them.', target: ['.pp-card .pp-quick'] },
     { title: 'Save as contacts', text: 'Under More: save the people on screen as a contacts file (.vcf) your phone or computer can import.', target: ['.pp-page .page-head .more-btn'] },
     { title: 'Nobody here yet', text: FIRST_ADD[moneyShown() ? newGroup() : 'contact'] || FIRST_ADD.band, target: ['#pp-empty-add'] },
+    ...plusSteps('people', '.pp-page .page-head .more-btn'),
   ],
 };
 

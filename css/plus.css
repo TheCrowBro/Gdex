@@ -1,0 +1,123 @@
+/* The thirty (docs/layout.md): one section each, between its own two marks, so two of them never touch the same lines. */
+.due-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: var(--hit); margin: 0 0 12px; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg2); color: var(--text); font: inherit; font-weight: 600; text-align: start; cursor: pointer; }
+.fl-actions { margin-top: 8px; }
+
+/* 01 tours */
+
+/* end 01 */
+
+/* 02 legs (drive time) */
+
+/* end 02 */
+
+/* 03 travel & hotels */
+
+/* end 03 */
+
+/* 04 away */
+
+/* end 04 */
+
+/* 05 holds */
+
+/* end 05 */
+
+/* 06 repeat */
+
+/* end 06 */
+
+/* 07 contract */
+
+/* end 07 */
+
+/* 08 files on a booking */
+
+/* end 08 */
+
+/* 09 pitches */
+
+/* end 09 */
+
+/* 10 calendar import */
+
+/* end 10 */
+
+/* 11 stage view */
+
+/* end 11 */
+
+/* 12 stage click */
+
+/* end 12 */
+
+/* 13 load-out */
+
+/* end 13 */
+
+/* 14 door mode */
+
+/* end 14 */
+
+/* 15 show report */
+
+/* end 15 */
+
+/* 16 costs & receipts */
+
+/* end 16 */
+
+/* 17 mileage */
+
+/* end 17 */
+
+/* 18 payouts */
+
+/* end 18 */
+
+/* 19 profit */
+
+/* end 19 */
+
+/* 20 merch report */
+
+/* end 20 */
+
+/* 21 chords */
+
+/* end 21 */
+
+/* 22 releases */
+
+/* end 22 */
+
+/* 23 royalties */
+
+/* end 23 */
+
+/* 24 mix notes */
+
+/* end 24 */
+
+/* 25 session recall */
+
+/* end 25 */
+
+/* 26 gear care */
+
+/* end 26 */
+
+/* 27 gear photos */
+
+/* end 27 */
+
+/* 28 contacts import */
+
+/* end 28 */
+
+/* 29 year in gigs */
+
+/* end 29 */
+
+/* 30 wish list */
+
+/* end 30 */

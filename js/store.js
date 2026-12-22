@@ -8,7 +8,10 @@ const KEY = 'tourbook-db-v1';
 // Every list of records, in the order the backup file shows them.
 // merch: the merch items (js/merch.js); merchlog: their stock-ins and sales, an add-only ledger (each entry its own record,
 // so a merge of two devices keeps every sale made on either).
-export const COLLECTIONS = ['bookings', 'acts', 'people', 'gear', 'kits', 'venues', 'songs', 'setlists', 'logs', 'shifts', 'insurance', 'merch', 'merchlog'];
+export const COLLECTIONS = ['bookings', 'acts', 'people', 'gear', 'kits', 'venues', 'songs', 'setlists', 'logs', 'shifts', 'insurance', 'merch', 'merchlog',
+  // The thirty (docs/developers.md): tours; pitches to venues; trips (mileage); away (who can't make which dates); releases;
+  // care (a log per item of gear); recalls (session settings); mixnotes; files (pictures and PDFs with a record, js/files.js).
+  'tours', 'pitches', 'trips', 'away', 'releases', 'care', 'recalls', 'mixnotes', 'files'];
 const blank = () => ({
   app: 'tourbook', version: 1, updatedAt: 0,
   profile: { name: '', business: '', role: '', phone: '', email: '', website: '', location: '', address: '', currency: '$', currencyCode: '', currencyCountry: '', bio: '', updatedAt: 0 }, // your currency: js/money-currency.js
@@ -165,7 +168,20 @@ export function remove(list, id) {
     // A show whose setlist is deleted is no longer 'Setlist ready'.
     if (list === 'setlists') d.bookings.forEach(b => { if (b.setlistId === id) { b.setlistId = ''; if (b.checks && b.checks['show-setlist']) { b.checks = { ...b.checks }; delete b.checks['show-setlist']; } touch(b); } });
     if (list === 'kits') d.bookings.forEach(b => { if ((b.kits || []).includes(id)) { b.kits = without(b.kits, id); touch(b); } });
+    // The thirty: what only means something on the record that goes, goes with it (a tombstone each); links elsewhere are cleared.
+    const drop = (c, hit) => { d[c].filter(hit).forEach(r => { d.deleted[r.id] = now; if (c !== 'files') dropFilesOf(r.id); }); d[c] = d[c].filter(r => !hit(r)); };
+    const dropFilesOf = ownerId => { d.files.filter(f => f.ownerId === ownerId).forEach(f => { d.deleted[f.id] = now; }); d.files = d.files.filter(f => f.ownerId !== ownerId); };
+    const unlink = (c, k) => d[c].forEach(r => { if (r[k] === id) { r[k] = ''; touch(r); } });
+    dropFilesOf(id);
+    if (list === 'people') drop('away', r => r.personId === id);
+    if (list === 'gear') drop('care', r => r.gearId === id);
+    if (list === 'tours') { unlink('bookings', 'tourId'); unlink('trips', 'tourId'); }
+    if (list === 'acts') for (const c of ['tours', 'pitches', 'releases', 'trips']) unlink(c, 'actId');
+    if (list === 'venues') unlink('pitches', 'venueId');
+    if (list === 'songs') d.releases.forEach(r => { if ((r.songIds || []).includes(id)) { r.songIds = without(r.songIds, id); touch(r); } });
     if (list === 'bookings') {
+      drop('recalls', r => r.bookingId === id); drop('mixnotes', r => r.bookingId === id); unlink('trips', 'bookingId'); unlink('pitches', 'bookingId');
+      (gone && Array.isArray(gone.budget) ? gone.budget : []).forEach(x => { if (x && x.id) dropFilesOf(x.id); }); // its costs' receipts
       // Take logs stand on their own in the Studio log; clock shifts only mean something on their booking, so they go
       // with it (a clock left running on it stops).
       d.logs.forEach(l => { if (l.bookingId === id) { l.bookingId = ''; touch(l); } });

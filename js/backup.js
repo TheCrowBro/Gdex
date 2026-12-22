@@ -39,6 +39,8 @@ const NAMES = {
   kits: ['stage pack', 'stage packs'], venues: ['venue', 'venues'], songs: ['song', 'songs'], setlists: ['setlist', 'setlists'],
   logs: ['take log', 'take logs'], shifts: ['clock entry', 'clock entries'], insurance: ['policy', 'policies'],
   merch: ['merch item', 'merch items'], merchlog: ['stock or sale record', 'stock and sale records'],
+  tours: ['tour', 'tours'], pitches: ['pitch', 'pitches'], trips: ['trip', 'trips'], away: ['time away', 'times away'], releases: ['release', 'releases'],
+  care: ['gear care note', 'gear care notes'], recalls: ['session recall', 'session recalls'], mixnotes: ['mix note', 'mix notes'], files: ['file', 'files'],
 };
 const isRecord = x => x && typeof x === 'object' && x.id;
 export const countsOf = data => Object.fromEntries(store.COLLECTIONS.map(c => [c, arr(data && data[c]) ? data[c].filter(isRecord).length : 0]));

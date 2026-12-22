@@ -19,6 +19,7 @@ import { kindHelp, kindOrder, moneyShown, blockShown, pageOpt, sectionName, actW
 import { isoOk, addDays, daysBetween, actOf, actStyle, tone, multi, dateRange, plural, sortByName, capital, KIND_CHIP, calMode } from '../bookings-kit.js';
 import { calendarView, calendarSteps } from '../bookings-cal.js';
 import { rulesFull, venueChip } from '../venues-rules.js';
+import { plusItems, plusSteps } from '../plus.js';
 import { moreButton } from '../more-menu.js'; // ⋯ More beside ✎ Edit: the page's less-used tools
 import { ticketsOf } from '../tickets.js'; // the delete sheet names a gig's tickets
 import { formerlyLine } from '../bookings-kit.js'; // "formerly The Night Owls" under the name of a booking from before its act changed its name
@@ -497,7 +498,7 @@ function statusPicker(b) {
 export function copyOf(b, date) {
   const off = isoOk(b.date) && isoOk(date) ? daysBetween(b.date, date) : 0;
   const c = JSON.parse(JSON.stringify(b));
-  for (const k of ['id', 'createdAt', 'updatedAt', 'sample', 'settlement', 'quote', 'invoice', 'daySheet', 'went', 'tickets']) delete c[k]; // tickets: the copy never shares the original's (js/tickets.js)
+  for (const k of ['id', 'createdAt', 'updatedAt', 'sample', 'settlement', 'quote', 'invoice', 'daySheet', 'went', 'tickets', 'contract', 'report', 'loadout', 'hold', 'travel', 'stay', 'importUid', 'repeatId']) delete c[k]; // tickets: the copy never shares the original's (js/tickets.js)
   c.status = moneyShown() ? 'hold' : 'confirmed'; c.checks = {}; c.date = date;
   if (c.endDate) c.endDate = addDays(c.endDate, off);
   if (Array.isArray(c.guestList)) c.guestList = c.guestList.map(g => ({ ...g, in: false }));
@@ -604,7 +605,7 @@ const CTX = {
 /* ------------------------------- the booking ------------------------------- */
 function bookingPage(b) {
   const here = covers(b, S.day) ? S.day : b.date;
-  const blocks = blocksFor(b.kind);
+  const blocks = blocksFor(b.kind, b);
   const ctx = {
     sym: model.currency(),
     // Open another box (Settle the night → Settlement). One under More boxes opens the fold first. The box is filled at
@@ -651,19 +652,20 @@ function grouped(blocks) {
 const moreName = kind => `More ${kind === 'show' ? showWord() : kind === 'session' ? 'session' : kind === 'rehearsal' ? 'rehearsal' : 'booking'} tools`;
 function pageMore(b) {
   const where = placeOf(b), mapped = hasGeo(where.geo) || !!String(where.address || '').trim(), link = safeUrl(where.mapLink);
-  const act = actOf(b), venue = b.venueId && byId('venues', b.venueId);
-  const away = url => () => { window.open(url, '_blank', 'noopener,noreferrer'); };
   const noun = nounOf(b.kind);
   return moreButton([
     { ico: '⧉', label: 'Duplicate', sub: `A copy of this ${noun} on another date`, onclick: () => duplicateSheet(byId('bookings', b.id) || b) },
     { ico: '📆', label: 'Add to calendar', sub: 'A calendar file for your phone or computer', onclick: () => addToCalendar(byId('bookings', b.id) || b) },
-    { ico: '🗺️', label: 'Google Maps', sub: `Find ${where.name || 'the place'} on the map`, show: mapped, onclick: away(googleUrl(where)) },
-    { ico: '🍎', label: 'Apple Maps', sub: `Find ${where.name || 'the place'} in Apple Maps`, show: mapped, onclick: away(appleUrl(where)) },
-    { ico: '🔗', label: 'Saved map link', sub: 'The map link saved with the venue', show: !!link, onclick: away(link) },
-    { ico: '🎭', label: `Open the ${actWord()}`, sub: act ? `${act.name || 'Unnamed act'}: contacts, links and rider` : '', show: !!act, onclick: () => openAct(act.id) },
-    { ico: '📍', label: 'Venue details', sub: venue ? `${venue.name || 'The venue'}: address, contact and house rules` : '', show: !!venue, onclick: () => openVenue(b.venueId) },
+    ...plusItems('booking', b),
+    { ico: '🗺️', label: 'Open in maps', sub: 'Google Maps, Apple Maps or the saved link', id: 'bk-maps', show: mapped || !!link, onclick: () => mapsSheet(where, link, mapped) },
     { ico: '🗑', label: 'Delete…', sub: `Asks first. Press and hold the ${noun} above does the same`, onclick: () => deleteSheet(byId('bookings', b.id) || b) },
   ], { name: moreName(b.kind), fk: 'bk-page-more' });
+}
+// The maps the place can open in, one tap each. The act and the venue have their own buttons in the header, so More does not
+// repeat them (docs/layout.md: one way in for each thing on a page).
+function mapsSheet(where, link, mapped) {
+  const row = (label, url) => h('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener noreferrer' }, label);
+  sheet('Open in maps', h('div', { class: 'actions bk-maps' }, mapped && row('Google Maps', googleUrl(where)), mapped && row('Apple Maps', appleUrl(where)), link && row('Saved map link', link)));
 }
 // The booking's place as the header shows it: the saved venue, else the one typed.
 const placeOf = b => { const v = model.venueOf(b); return { ...v, address: v.address || b.address || '' }; };
@@ -682,7 +684,7 @@ function workNote(b) {
 // the page, closed and filled only when opened, so ctx.open can reach them. Its closed line names a few of them and
 // says nothing of what is in them (a box's own summary cannot tell an empty box from a filled one).
 function moreBoxes(b, ctx) {
-  const list = foldedFor(b.kind);
+  const list = foldedFor(b.kind, b);
   if (!list.length) return null;
   const titles = list.map(x => x.title || x.id);
   const line = titles.length <= 3 ? andList(titles) : `${titles.slice(0, 2).join(', ')} and ${titles.length - 2} more`;
@@ -902,7 +904,8 @@ function bookingSteps(b) {
     scoreable(b) && !actOf(b) && scoresShows() && !typedOnly(b) && { title: 'Score this show', text: `Pick the ${actWord()} you saw, then score the night here. It goes on their card.`, target: ['.bk-score'] },
     scoreable(b) && !actOf(b) && scoresShows() && typedOnly(b) && { title: 'Score this show', text: `Add them to your ${actWord()}s, then score the night here. It goes on their card.`, target: ['.bk-score'] },
     { title: 'Edit', text: 'Change the date, venue, times or contact.', target: ['.bk-edit'] },
-    { title: 'More', text: `Under More: Duplicate makes a copy on another date${moneyShown() ? ' (on hold, without the money)' : ''}, Add to calendar saves a calendar file, then the maps, the ${actWord()}, the venue, and Delete… last.`, target: ['.bk-page .more-btn'] },
+    { title: 'More', text: `Under More: Duplicate makes a copy on another date${moneyShown() ? ' (on hold, without the money)' : ''}, Add to calendar saves a calendar file, then the maps, and Delete… last.`, target: ['.bk-page .more-btn'] },
+    ...plusSteps('booking', '.bk-page .more-btn', b),
     { title: 'The boxes', text: pageOpt('bookings', 'groups', null) === false ? 'Everything else about the booking, one box each: tap a box to open it. Boxes you open stay open on this device, on every one like it.'
       : 'Everything else about the booking, one box each, under headings: tap a box to open it. Boxes you open stay open on this device, on every one like it.', target: ['.bk-blocks'] },
     foldedFor(b.kind).length > 0 && { title: 'More boxes', text: 'The boxes your role uses less, folded away under the others. Tap to open them. Settings → Your role changes which boxes are here.' + (workMark() ? ' The working boxes (line-up, setlist, take log and the rest) come with Tourbook’s working roles.' : ''), target: ['.bk-more'] },

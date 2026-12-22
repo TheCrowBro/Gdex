@@ -14,6 +14,7 @@ import { csv, saveFile } from '../print.js';
 import { openBooking, newBooking } from './bookings.js';
 import { isSettled } from '../blocks/settlement.js';
 import { sectionName, pageOpt, actWord } from '../roles.js';
+import { plusItems, plusSteps } from '../plus.js';
 import { moreButton } from '../more-menu.js';
 
 let year = null;          // the year on show (null: this year)
@@ -162,8 +163,9 @@ function render(root) {
 
   // The accountant's spreadsheets for the year, under ⋯ More in the head.
   headEnd.append(moreButton([
-    { ico: '⬇', label: `Invoices ${Y} (CSV)`, sub: 'For the accountant: a spreadsheet for Excel, Numbers or Google Sheets', id: 'mn-csv-invoices', onclick: exportInvoices },
-    { ico: '⬇', label: `Shows and settlements ${Y} (CSV)`, sub: 'For the accountant: each show’s deal, door, merch, costs and profit', id: 'mn-csv-shows', onclick: exportShows },
+    ...plusItems('money'),
+    { ico: '⬇', label: `Invoices ${Y} (CSV)`, sub: 'A spreadsheet of the year’s invoices', id: 'mn-csv-invoices', onclick: exportInvoices },
+    { ico: '⬇', label: `Shows and settlements ${Y} (CSV)`, sub: 'Each show’s deal, door, merch and costs', id: 'mn-csv-shows', onclick: exportShows },
   ], { name: 'More money tools', fk: 'mn-more' }));
   const section = (cls, title, ...kids) => h('section', { class: 'mn-sec ' + cls, 'aria-label': title }, h('h3', null, title), ...kids);
   const settledShown = showAllSettled ? settled : settled.slice(0, 5);
@@ -241,5 +243,6 @@ export const money = {
     { title: 'By month', text: `Each month’s income: ${ownEarned() ? 'earned' : whatEarned()} in the solid bar, booked ahead in the lighter one.`, target: ['.mn-months'] },
     { title: 'Shows, acts and players', text: 'What each settled show made, the totals per act, and what each person was paid out.', target: ['.mn-settled', '.mn-acts'] },
     { title: 'For the accountant', text: 'Under More: the year’s invoices, and its shows and settlements, as spreadsheets for Excel, Numbers or Google Sheets.', target: ['#page .page-head .more-btn'] },
+    ...plusSteps('money', '#page .page-head .more-btn'),
   ],
 };

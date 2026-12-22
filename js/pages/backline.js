@@ -7,6 +7,7 @@ import { GEAR_CATS, PEOPLE_GROUPS, fmtMoney, currency, bookingTitle, kindIcon, s
 import { openForm } from '../form.js';
 import { printElement, docPage, saveFile, fileName, csv } from '../print.js';
 import { sheetTutorial } from '../tour.js';
+import { plusItems, plusSteps } from '../plus.js';
 import { moreButton } from '../more-menu.js';
 import { sectionName } from '../roles.js';
 import { gateWork, mayOpen } from '../licence-state.js'; // the working boxes and paid records a free role reaches (the build spec [S-3])
@@ -79,7 +80,7 @@ export const backline = {
     const draw = () => keepFocus(root, () => root.replaceChildren(...nodes(S.view === 'packs' ? packsView(draw) : itemsView(draw))));
     draw();
   },
-  tutorial: () => (S.view === 'packs' ? PACK_STEPS : itemSteps()),
+  tutorial: () => (S.view === 'packs' ? PACK_STEPS : [...itemSteps(), ...plusSteps('backline', '.bl-head .more-btn')]),
 };
 
 const stat = (v, label, cls = '') => h('div', { class: 'stat' + (cls ? ' ' + cls : '') }, h('b', null, String(v)), h('span', null, label));
@@ -94,6 +95,7 @@ function head(draw) {
       h('div', { class: 'more-head' },
         // More, on Items with at least one item: the inventory for an insurer or a carnet, and the spreadsheet.
         !packs && db.gear.length > 0 && moreButton([
+          ...plusItems('backline'),
           { ico: '🖨', label: 'Inventory', sub: 'Print or save the list with serials and values', id: 'bl-inv', onclick: () => openInventory() },
           { ico: '⤓', label: 'CSV', sub: 'Everything as a spreadsheet file', id: 'bl-csv', onclick: () => saveCsv('') },
         ], { name: 'More backline tools', fk: 'bl-more' }),

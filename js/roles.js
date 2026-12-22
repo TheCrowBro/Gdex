@@ -38,7 +38,7 @@ export const SECTIONS = ['bookings', 'acts', 'people', 'songs', 'sessions', 'bac
 //              songs.view ('setlists' to open there when there are songs and setlists), tools.tool (the first tool while none is
 //              remembered), money.earned (the label of the year's income), venues.first ('studio': the empty Venues page's
 //              button adds a studio, "Add a studio"; the producer's).
-const HIDE_ALL = ['lineup', 'advance', 'deal', 'running', 'guests', 'settlement', 'daysheet', 'setlist', 'money', 'budget', 'clock', 'takes', 'worksongs', 'deliverables'];
+const HIDE_ALL = ['lineup', 'advance', 'deal', 'running', 'guests', 'settlement', 'daysheet', 'setlist', 'money', 'budget', 'clock', 'takes', 'worksongs', 'deliverables', 'travel', 'attached', 'report', 'recall'];
 export const ROLES = [
   { id: 'producer', label: 'Producer', icon: '🎛️', what: 'Producer',
     blurb: 'Studio sessions on the clock, take logs, songs and splits, your artists and the invoices.',

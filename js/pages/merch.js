@@ -2,6 +2,7 @@
 // size) to record a sale at its price, which takes one off the stock; undo the last. Stock: the counts, stock that came
 // in, and the count set again after a count at the table. A producer and a manager keep each act's merch apart (the act
 // chips); everyone else keeps one inventory. A show's Merch box sells at that show (js/blocks/merch.js).
+import { withMore, plusSteps } from '../plus.js';
 import { h, empty } from '../util.js';
 import { db, redraw } from '../store.js';
 import { merchOn, merchByAct, sectionName } from '../roles.js';
@@ -38,7 +39,7 @@ export const merch = {
     const actName = byAct && (acts.find(a => a.id === act) || {}).name;
     const tab = (id, text) => h('button', { type: 'button', role: 'tab', id: 'mc-v-' + id, 'aria-controls': 'mc-list', class: view === id ? 'on' : '', 'aria-selected': String(view === id), onclick: () => { view = id; redraw(); } }, text);
     root.append(h('div', { class: 'mc-page' },
-      h('div', { class: 'page-head' }, h('h1', null, title), h('button', { type: 'button', class: 'btn primary', id: 'mc-add', 'aria-label': 'Add merch', onclick: add }, '+ Add')),
+      h('div', { class: 'page-head' }, h('h1', null, title), withMore('merch', 'More merch tools', 'mc-more', h('button', { type: 'button', class: 'btn primary', id: 'mc-add', 'aria-label': 'Add merch', onclick: add }, '+ Add'))),
       byAct && acts.length > 1 && h('div', { class: 'chips mc-acts', role: 'group', 'aria-label': 'Whose merch' },
         acts.map(a => h('button', { type: 'button', class: 'chip' + (a.id === act ? ' on' : ''), id: 'mc-act-' + (a.id || 'none'), 'aria-pressed': String(a.id === act), onclick: () => { pickAct(a.id); redraw(); } }, a.name))),
       byAct && !db.acts.length && h('p', { class: 'small muted' }, `Add your acts under ${sectionName('acts', 'Acts')} to keep each one’s merch apart.`),
@@ -66,5 +67,6 @@ export const merch = {
       { title: 'Counts', text: 'How many are left of each size. + Stock adds what came in; Set stock is for after a count at the table.', target: ['.mc-counts'] },
       { title: 'Edit', text: '✎ changes the name, the price or the sizes, or deletes the item.', target: ['.mc-stock .icon-btn'] },
     ]),
+    ...plusSteps('merch', '.mc-page .page-head .more-btn'),
   ],
 };

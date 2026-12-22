@@ -1,6 +1,7 @@
 // Songs: the library (in folds by act and album, search), each song's sheet (key, tempo, length, album, the split sheet,
 // the setlists it is in), the song form, the printed split sheet; and the Setlists view (filter chips by act), whose
 // cards open the editor in js/setlist.js.
+import { withMore, plusSteps } from '../plus.js';
 import { h, toast, empty, safeUrl, fmtShort, fmtLong, todayISO, uid, sheet } from '../util.js';
 import { db, byId, upsert, remove, update } from '../store.js';
 import { SONG_STATUS, songStatusLabel, KEYS, SPLIT_ROLES, fmtDur, parseDur, actName, setlistLength, venueOf, bookingTitle, kindIcon, byDayPlay } from '../model.js';
@@ -101,6 +102,7 @@ function songSteps() {
     { target: ['#sg-q'], title: 'Search', text: 'Find a song by title, album, key, tuning, ISRC or writer.' + (folds ? ' The folds with a match open; clear the search and they are as they were.' : '') },
     { target: ['.sg-song'], title: 'A song', text: 'Tap for its details, split sheet, setlists and Print split sheet.', before: folds ? openFirstFold : undefined },
     { target: ['#sg-new-song'], title: 'Add a song', text: 'Title, album or release, key, tempo, length (type 3:45) and more, with the split sheet.' },
+    ...plusSteps('songs', '.page-head .more-btn'),
   ].filter(Boolean);
 }
 
@@ -114,9 +116,9 @@ function view(draw) {
   const chip = (k, name) => h('button', { class: 'chip' + (S.act === k ? ' on' : ''), type: 'button', 'aria-pressed': String(S.act === k), onclick: () => { S.act = S.act === k || !k ? '' : k; draw(); } }, name);
   return [
     h('div', { class: 'page-head' }, h('h1', null, sectionName('songs', 'Songs')),
-      isSongs
+      withMore('songs', 'More song tools', 'sg-more', isSongs
         ? h('button', { class: 'btn primary', type: 'button', id: 'sg-new-song', 'data-fk': 'pg-new', onclick: () => editSong({}) }, '+ Song')
-        : h('button', { class: 'btn primary', type: 'button', id: 'sg-new-setlist', 'data-fk': 'pg-new', onclick: () => newSetlistForm() }, '+ New setlist')),
+        : h('button', { class: 'btn primary', type: 'button', id: 'sg-new-setlist', 'data-fk': 'pg-new', onclick: () => newSetlistForm() }, '+ New setlist'))),
     h('div', { class: 'seg sg-views', role: 'group', 'aria-label': 'Show songs or setlists' },
       [['songs', 'Songs', db.songs.length], ['setlists', 'Setlists', db.setlists.length]].map(([v, l, n]) => h('button', {
         type: 'button', id: 'sg-view-' + v, class: S.view === v || (v === 'songs' && isSongs) ? 'on' : '', 'aria-pressed': String(S.view === v || (v === 'songs' && isSongs)),
