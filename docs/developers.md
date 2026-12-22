@@ -2230,6 +2230,27 @@ too): only a job's latest record says when it is due, so logging it again answer
 
 <!-- 28 contacts import -->
 
+**Import contacts** (`js/contacts-import.js`, People's ⋯ More, `openContactsImport()`). One sheet, a step at a time: choose a file
+(or, where `navigator.contacts` exists, **Pick from my phone**), the columns only when a spreadsheet's can't be told, then
+the list with ticks. The file is read in the page and nothing is requested from any server.
+
+* `readFile(file)` gives `{ list }` (a vCard file) or `{ table }` (a spreadsheet), or rejects with a sentence to show
+  (`kind: true`). UTF-8, UTF-16 and Windows-1252 are told apart from the bytes.
+* `readVcf(text)`: vCard 2.1, 3 and 4; folded lines (2.1 keeps the space it folds at), quoted-printable with its character
+  set, `item1.` prefixes. A mobile comes before the preferred number, then the rest; faxes, pagers, pictures and group cards
+  are left out. Further numbers and addresses go into the notes. Tourbook's own cards give the instruments back.
+* `readTable(csvRows(text))`: `{ map, rows, heads, sure }`. Google's, Outlook's and plain English headings are known by name (`HEAD`).
+  `sure` is false with no column of names, or a phone found only by its look: then the person picks, from that first guess.
+* `finder(people)(contact)`: who is here already, by email, then phone (`samePhone`: with or without the country's code), then
+  name. They start folded and unticked; a tick fills in only what is blank (`gaps`). `joinTwins` makes one of a person
+  who is in the file twice.
+* New people start ticked, `MOST` (500) at once; the same file again brings the rest, as the first are here by then. The
+  group for all starts at Industry contacts.
+* `save` is one `store.update`; its Undo (`.rp-toast`, as Repeat's) is one more, with tombstones: it takes the new ones out,
+  through `store.remove` for one already put on something, and empties what was filled in if it has not changed since.
+
+Checked by `tests/specs/x28-contacts.cjs`.
+
 <!-- end 28 -->
 
 <!-- 29 year in gigs -->

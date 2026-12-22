@@ -338,6 +338,12 @@ body.sv-open { overflow: hidden; }
 /* end 27 */
 
 /* 28 contacts import */
+.ci { font-size: 1rem; } .ci p { margin: 0; } .ci .twirl { margin: 0; } .ci .twirl > summary { grid-template-columns: minmax(0, 1fr) auto; }
+.ci-form { gap: 12px; } .ci-form .btn, .ci .form-actions .btn { width: auto; } .ci-form .search { margin: 0; }
+.ci-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: var(--hit); }
+.ci-row { border-bottom: 1px solid var(--line); overflow-wrap: anywhere; } .ci-row > span { min-width: 0; } .ci-row em { display: block; }
+.ci-row:has(:disabled) { cursor: default; color: var(--muted); }
+#ci-more, #ci-more-here { margin-top: 8px; }
 
 /* end 28 */
 
