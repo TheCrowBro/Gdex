@@ -35,6 +35,26 @@ export const pitchStage = p => (PITCH_STAGES.some(s => s[0] === (p && p.stage)) 
 export const pitchDue = (p, today = ymd(new Date())) => ['todo', 'sent', 'replied'].includes(pitchStage(p)) && isoOk(p.chaseOn) && p.chaseOn <= today;
 export const pitchesDue = () => db.pitches.filter(p => pitchDue(p)).length;
 
+/* ------------------------------- releases ------------------------------- */
+// The jobs of a release (js/releases.js) and the ones that are late or due within three days: decided here, once, so the
+// Songs page can say so without fetching the tool. Each job reads { id, t, due ('' when it is no date), done }, whatever is
+// stored. A release that came out over 30 days ago stops asking.
+const dayOf = x => (typeof x === 'string' && isoOk(x) ? x : '');
+export function releaseJobs(r) {
+  const seen = new Set();
+  return (Array.isArray(r && r.tasks) ? r.tasks : []).filter(x => x && typeof x === 'object').map((x, i) => {
+    let id = typeof x.id === 'string' && x.id ? x.id : `n${i}`; if (seen.has(id)) id += `-${i}`; seen.add(id);
+    return { ...x, id, t: typeof x.t === 'string' && x.t.trim() ? x.t.trim() : 'Unnamed job', due: dayOf(x.due), done: x.done === true };
+  });
+}
+export const releaseDay = r => dayOf(r && r.date);
+export function releaseJobsDue(today = ymd(new Date())) {
+  const by = addDays(today, 3), old = addDays(today, -30);
+  return db.releases.filter(r => !(releaseDay(r) && releaseDay(r) < old))
+    .flatMap(r => releaseJobs(r).filter(j => !j.done && j.due && j.due <= by).map(job => ({ r, job, late: job.due < today })))
+    .sort((a, b) => a.job.due.localeCompare(b.job.due));
+}
+
 /* ------------------------------- the calendar's view, kept on this device ------------------------------- */
 // tourbook-cal-view: 'month' | 'two' (two weeks) | 'week' | 'three' (three days) | 'day'. A display preference like the
 // theme: it is not in backups, and Erase this device keeps it (js/store.js). Only the calendar's view buttons save it.

@@ -18,7 +18,7 @@ export const PLUS = [
   { n: 13, place: 'booking', id: 'px-loadout', ico: '📦', label: 'Load-out', sub: 'Tick the gear back into the van', roles: WORK, when: b => (b.gear || []).length > 0, file: './loadout.js', fn: 'openLoadout', ready: false },
   { n: 28, place: 'people', id: 'px-contacts', ico: '📥', label: 'Import contacts', sub: 'From your phone or a spreadsheet', roles: null, file: './contacts-import.js', fn: 'openContactsImport', ready: false },
   { n: 4, place: 'people', id: 'px-away', ico: '🌴', label: 'Who’s away', sub: 'Dates people can’t play or work', roles: WORK, file: './away.js', fn: 'openAway', ready: true },
-  { n: 22, place: 'songs', id: 'px-releases', ico: '💿', label: 'Releases', sub: 'Dates and jobs for each release', roles: WORK, file: './releases.js', fn: 'openReleases', ready: false },
+  { n: 22, place: 'songs', id: 'px-releases', ico: '💿', label: 'Releases', sub: 'Dates and jobs for each release', roles: WORK, file: './releases.js', fn: 'openReleases', ready: true },
   { n: 23, place: 'songs', id: 'px-royalties', ico: '©️', label: 'Royalty checklist', sub: 'Which songs are registered, and where', roles: WORK, when: () => db.songs.length > 0, file: './royalties.js', fn: 'openRoyalties', ready: false },
   { n: 26, place: 'backline', id: 'px-care', ico: '🔧', label: 'Gear care', sub: 'Strings, repairs and what’s due', roles: null, when: () => db.gear.length > 0, file: './gear-care.js', fn: 'openGearCare', ready: false },
   { n: 16, place: 'money', id: 'px-costs', ico: '🧾', label: 'Costs & receipts', sub: 'Every cost this year, with its receipt', roles: WORK, file: './costs.js', fn: 'openCosts', ready: true },
