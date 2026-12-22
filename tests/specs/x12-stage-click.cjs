@@ -115,7 +115,7 @@ const shots = process.env.SHOTS || '';
 
   /* ---------------- it fits ---------------- */
   const long = await store((s, x) => { const songId = s.byId('setlists', x).items[0].songId; return s.upsert('setlists', { name: 'Long', items: Array.from({ length: 24 }, (_, i) => ({ id: 'l' + i, songId, note: i === 23 ? 'Capo 2, slow count-in' : '' })) }).id; }, id);
-  for (const [w, hgt, size] of [[320, 568, 'xlarge'], [568, 320, 'xlarge'], [360, 740, 'xlarge'], [393, 850, 'xlarge'], [420, 900, 'xlarge'], [1280, 800, 'xlarge'], [320, 568, 'normal'], [360, 740, 'normal'], [360, 740, 'large'], [411, 850, 'large'], [441, 900, 'xlarge'], [346, 740, 'normal']]) {
+  for (const [w, hgt, size] of [[320, 568, 'xlarge'], [568, 320, 'xlarge'], [360, 740, 'xlarge'], [393, 850, 'xlarge'], [420, 900, 'xlarge'], [1280, 800, 'xlarge'], [320, 568, 'normal'], [360, 740, 'normal'], [360, 740, 'large'], [412, 850, 'large'], [431, 900, 'large'], [401, 850, 'normal'], [441, 900, 'xlarge'], [346, 740, 'normal']]) {
     await page.setViewportSize({ width: w, height: hgt }); await page.evaluate(t => { document.documentElement.dataset.text = t; }, size);
     await enter(long); await key('End'); await page.click('#sv-click'); await sleep(250);
     const look = () => page.evaluate(() => {
