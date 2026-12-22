@@ -26,7 +26,7 @@ export const PLUS = [
   { n: 19, place: 'money', id: 'px-profit', ico: '📈', label: 'Profit by show', sub: 'What you kept after costs', roles: WORK, file: './profit.js', fn: 'openProfit', ready: true },
   { n: 20, place: 'merch', id: 'px-merch-report', ico: '📊', label: 'Merch report', sub: 'Best sellers and what to reorder', roles: null, when: () => merchOn() && db.merch.length > 0, file: './merch-report.js', fn: 'openMerchReport', ready: false },
   { n: 30, place: 'acts', id: 'px-wishes', ico: '⭐', label: 'Wish list', sub: 'Bands you want to see', roles: FANS, file: './wishes.js', fn: 'openWishes', ready: false },
-  { n: 29, place: 'acts', id: 'px-year', ico: '🎆', label: 'Your year in gigs', sub: 'Bands, venues and top scores, to share', roles: FANS, file: './year.js', fn: 'openYear', ready: false },
+  { n: 29, place: 'acts', id: 'px-year', ico: '🎆', label: 'Your year in gigs', sub: 'Bands, venues and top scores, to share', roles: FANS, when: () => db.acts.some(a => a && Array.isArray(a.seen) && a.seen.length > 0), file: './year.js', fn: 'openYear', ready: true },
 ];
 const MONEY = ['money'];
 const shown = (p, place, ctx) => p.ready && p.place === place && (!p.roles || p.roles.includes(roleId())) && (!MONEY.includes(place) || moneyShown()) && (!p.when || p.when(ctx));
