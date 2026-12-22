@@ -106,6 +106,7 @@ const shot = (page, n) => (process.env.SHOTS ? page.screenshot({ path: `${proces
   await page.evaluate(() => localStorage.setItem('tourbook-prefs', '{"text":"xlarge"}')); await page.reload(); await page.waitForSelector('#deck .dk-next'); await go(page, 'merch');
   await openIt();
   ok('odd records break nothing; a long list shows the first few, then Show all', (await sh.locator('.mr-best .mr-row').count()) === 5 && (await sh.locator('.mr-again .mr-need').count()) === 5 && /Show all \(\d+\)/.test(await flat(sh)), await flat(sh));
+  await shot(page, '320-top');
   await sh.locator('#mr-again-all').click(); await sh.locator('#mr-best-all').click();
   ok('Show all shows them all', (await sh.locator('.mr-best .mr-row').count()) > 7 && (await sh.locator('.mr-again .mr-need').count()) > 7);
   ok('no sideways scroll at 320 px with extra-large text', await page.evaluate(() => { const b = document.querySelector('.sheet .sheet-body'); return b.scrollWidth <= b.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth; }));
