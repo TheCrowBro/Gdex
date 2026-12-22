@@ -16,6 +16,7 @@ import { formerlyNote } from '../model.js'; // "formerly The Night Owls": a book
 import { gearActId, gearPaidBy, gearWorth, gearInvested, earlierNames } from '../model.js';
 import { actWord, moneyShown, gearByBand } from '../roles.js';
 import { careLine, careText, logCare, openGearCare } from '../gear-care.js'; // the thirty, 26
+import { photosOf, cardPhoto, photoFold, openTheftReport, loadPhotos, inventoryPhotos, printWithPhotos, PHOTO_CSS } from '../gear-photos.js'; // the thirty, 27
 
 // What the page is showing. Kept here so it survives the redraw after every change.
 const S = { view: 'items', q: '', owner: '' }; // owner: '' everyone, 'band' (nobody's own), or a person's id
@@ -151,8 +152,9 @@ const valueText = g => {
 };
 
 function itemCard(g) {
-  const n = qtyOf(g), owner = ownerOf(g), next = aheadOf(g.id), mm = makeModel(g), val = valueText(g);
-  return h('button', { type: 'button', class: 'card tap bl-card', id: 'bl-item-' + g.id, 'data-id': g.id, onclick: () => openGear(g.id) },
+  const n = qtyOf(g), owner = ownerOf(g), next = aheadOf(g.id), mm = makeModel(g), val = valueText(g), pic = cardPhoto(g.id);
+  return h('button', { type: 'button', class: 'card tap bl-card' + (pic ? ' gp-card' : ''), id: 'bl-item-' + g.id, 'data-id': g.id, onclick: () => openGear(g.id) },
+    pic,
     h('span', { class: 'bl-card-top' },
       h('span', { class: 'bl-card-name' }, h('strong', null, itemName(g)), n > 1 && h('span', { class: 'bl-qty' }, ' ×' + n)),
       next.length > 0 && h('span', { class: 'pill st-confirmed' }, `${next.length} booked`)),
@@ -272,6 +274,7 @@ function openGearNow(id) {
   sheetTutorial(title, ITEM_SHEET_STEPS);
   const body = h('div', { class: 'stack bl-sheet' });
   let handle = null, queued = false, unsub = () => {};
+  const photos = photoFold(id); // the thirty, 27
   const close = () => handle && handle.close();
   const draw = () => {
     queued = false;
@@ -305,7 +308,9 @@ function openGearNow(id) {
         // The item's own More: a plain list, one row a tool.
         moreButton([
           { ico: '🔧', label: 'Log care', sub: 'New strings, a service or a repair', id: 'bl-log-care', onclick: () => logCare({ gearId: id }) },
+          { ico: '🚨', label: 'Theft report', sub: 'Photos and serial, for the police', id: 'bl-theft', onclick: () => openTheftReport(id) },
         ], { name: 'More tools for this item', fk: 'bl-sheet-more' })),
+      photos(),
       packs.length > 0 && h('p', { class: 'small bl-in-packs' }, h('span', { class: 'muted' }, 'In stage packs: '), packs.map(k => (k.name || 'Untitled pack') + (packCount(k, g) > 1 ? ` ×${packCount(k, g)}` : '')).join(', ')),
       h('section', { class: 'bl-bookings' },
         h('h3', null, `Coming up (${next.length})`),
@@ -391,6 +396,7 @@ function editGearNow(g = {}, onSaved) {
       toast(!cur.id ? `${name} added` : short ? `Saved, but ${plural(short, 'booking')} coming up ${short === 1 ? 'needs' : 'need'} more than you own now.` : 'Saved');
       onSaved && onSaved(stored);
     },
+    confirmDelete: cur.id && photosOf(cur.id).length ? 'Delete this item and its photos? This can’t be undone.' : undefined,
     onDelete: cur.id ? () => { remove('gear', cur.id); toast(`${itemName(cur)} deleted`); } : null,
   });
 }
@@ -471,7 +477,7 @@ const cell = (tag, v, cls) => h(tag, cls ? { class: cls } : null, v == null || v
 
 // The inventory as a document: one numbered table by category, with make, model, serial, quantity, value and owner,
 // and the totals. Insurers ask for it; so do customs for a carnet when the band tours abroad.
-function inventoryDoc(who = '') {
+function inventoryDoc(who = '', pics = null) { // pics: its photos (js/gear-photos.js loadPhotos), when they are wanted
   const items = scopeItems(who), p = db.profile, today = todayISO();
   const units = items.reduce((s, g) => s + qtyOf(g), 0), total = items.reduce((s, g) => s + totalValue(g), 0), missing = items.filter(g => !hasValue(g)).length;
   const scope = scopeName(who);
@@ -496,10 +502,11 @@ function inventoryDoc(who = '') {
       h('div', { class: 'cs-kv' }, h('span', null, 'Items'), h('b', null, String(units))),
       h('div', { class: 'cs-kv total' }, h('span', null, 'Total value'), h('b', { class: 'bl-inv-total' }, fmtMoney(total)))),
     missing > 0 && h('p', { class: 'cs-pre' }, `${plural(missing, 'item has', 'items have')} no value recorded.`),
+    pics && inventoryPhotos(items, pics),
     h('div', { class: 'cs-foot' }, `Replacement values as recorded by the owner. Made with Tourbook on ${fmtLong(today)}.`));
 }
 
-const PRINT_CSS = '#print-root .bl-inv tr.bl-cat td{font-weight:700;background:#f1f1f1;-webkit-print-color-adjust:exact;print-color-adjust:exact}#print-root .bl-inv td.bl-no{color:#777}#print-root .bl-inv td.bl-tick{font-size:16px;line-height:1}';
+const PRINT_CSS = '#print-root .bl-inv tr.bl-cat td{font-weight:700;background:#f1f1f1;-webkit-print-color-adjust:exact;print-color-adjust:exact}#print-root .bl-inv td.bl-no{color:#777}#print-root .bl-inv td.bl-tick{font-size:16px;line-height:1}' + PHOTO_CSS;
 const PAGE_CSS = PRINT_CSS.replace(/#print-root /g, '');
 
 function inventoryCsv(who = '') {
@@ -522,23 +529,34 @@ async function saveCsv(who) {
 // The inventory sheet: whose gear, a preview, and Print, CSV and Save as a web page.
 export function openInventory() {
   let who = S.owner && (S.owner === 'band' || byId('people', S.owner)) ? S.owner : '';
+  let withPhotos = false, busy = false, run = 0;
+  const pics = new Map(), wanted = () => (withPhotos && !busy ? pics : null);
+  // The photos of the gear in view are read before they are drawn; Print and Web page wait for them.
+  const turn = async () => {
+    const mine = ++run; busy = withPhotos; again();
+    if (!busy) return;
+    await loadPhotos(scopeItems(who), undefined, pics);
+    if (mine === run) { busy = false; again(); }
+  };
+  const again = () => { const id = document.activeElement?.id; draw(); if (id && body.querySelector('#' + id)) document.getElementById(id).focus({ preventScroll: true }); };
   const body = h('div', { class: 'stack bl-inv-sheet' });
   const draw = () => {
     const owners = [...new Set(db.gear.map(ownerOf).filter(Boolean))].sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
-    const select = h('select', { id: 'bl-inv-who', onchange: e => { who = e.target.value; draw(); document.getElementById('bl-inv-who')?.focus(); } },
+    const select = h('select', { id: 'bl-inv-who', onchange: e => { who = e.target.value; turn(); } },
       [['', 'Everything'], ['band', 'Band-owned'], ...owners.map(p => [p.id, p.name || 'Unnamed'])].map(([v, l]) => h('option', { value: v, selected: v === who }, l)));
     const scope = scopeName(who);
     body.replaceChildren(...nodes(
       h('div', { class: 'field' }, h('label', { for: 'bl-inv-who' }, 'Whose gear'), select),
+      scopeItems(who).some(g => photosOf(g.id).length) && h('label', { class: 'check' }, h('input', { type: 'checkbox', id: 'bl-inv-photos', checked: withPhotos, onchange: e => { withPhotos = e.target.checked; turn(); } }), h('span', { role: 'status' }, busy ? 'Adding the photos…' : 'With photos')),
       h('div', { class: 'actions bl-inv-actions' },
-        h('button', { type: 'button', class: 'btn primary', id: 'bl-inv-print', onclick: () => printElement(inventoryDoc(who), PRINT_CSS) }, '🖨 Print'),
+        h('button', { type: 'button', class: 'btn primary', id: 'bl-inv-print', disabled: busy, onclick: () => printWithPhotos(inventoryDoc(who, wanted()), PRINT_CSS) }, '🖨 Print'),
         h('button', { type: 'button', class: 'btn ghost', id: 'bl-inv-csv', onclick: () => saveCsv(who) }, '⤓ CSV'),
-        h('button', { type: 'button', class: 'btn ghost', id: 'bl-inv-html', onclick: async () => {
+        h('button', { type: 'button', class: 'btn ghost', id: 'bl-inv-html', disabled: busy, onclick: async () => {
           const title = `Backline inventory${scope ? ' ' + scope : ''} ${todayISO()}`;
-          if (await saveFile(docPage(title, inventoryDoc(who), PAGE_CSS), fileName(title, 'html'), 'text/html')) toast('Inventory saved');
+          if (await saveFile(docPage(title, inventoryDoc(who, wanted()), PAGE_CSS), fileName(title, 'html'), 'text/html')) toast('Inventory saved');
         } }, '⤓ Web page')),
       h('p', { class: 'muted small' }, 'For your insurer, and for customs or a carnet when you tour abroad. Print it, or save a copy to email.'),
-      h('div', { class: 'cs-paper bl-inv-paper', role: 'region', 'aria-label': 'Inventory preview', tabindex: '0' }, inventoryDoc(who))));
+      h('div', { class: 'cs-paper bl-inv-paper', role: 'region', 'aria-label': 'Inventory preview', tabindex: '0' }, inventoryDoc(who, wanted()))));
   };
   sheet('Backline inventory', body);
   draw();
@@ -598,7 +616,8 @@ const PACK_STEPS = [
 ];
 const ITEM_SHEET_STEPS = [
   { title: 'The details', text: 'Make, model, serial, value and whose it is. Tap the owner to open their card.', target: ['.bl-kv'] },
-  { title: 'Edit or move it', text: 'Edit changes anything, or deletes the item. Move says where it is right now: the van, the rehearsal room, the repair shop. Under More: log new strings, a service or a repair.', target: ['.bl-sheet-actions'] },
+  { title: 'Edit or move it', text: 'Edit changes anything, or deletes the item. Move says where it is right now: the van, the rehearsal room, the repair shop. Under More: log new strings, a service or a repair, or make a theft report.', target: ['.bl-sheet-actions'] },
+  { title: 'Photos', text: 'Its serial number and any marks, for insurance or if it’s stolen. The first one shows on its card.', target: ['.gp-fold'] },
   { title: 'Where it is booked', text: 'The shows, sessions and rehearsals it is on: tap one to open it. A warning flags a same-day clash, or a booking that needs more than you own.', target: ['.bl-bookings'] },
 ];
 const FORM_STEPS = [
@@ -614,7 +633,7 @@ const PACK_FORM_STEPS = [
 ];
 const INVENTORY_STEPS = [
   { title: 'Whose gear', text: 'Everything, what the band owns together, or one person’s gear (for their own insurance).', target: ['#bl-inv-who'] },
-  { title: 'Print or save', text: 'Print it, save a spreadsheet (CSV), or save a web page to email.', target: ['.bl-inv-actions'] },
+  { title: 'Print or save', text: 'Print it, save a spreadsheet (CSV), or save a web page to email. With photos (once an item has any) adds them after the list.', target: ['.bl-inv-actions'] },
   { title: 'The list', text: 'Numbered by category with make, model, serial, quantity, value and owner, and the total at the bottom.', target: ['.bl-inv-paper'] },
 ];
 sheetTutorial('Add item', FORM_STEPS);
