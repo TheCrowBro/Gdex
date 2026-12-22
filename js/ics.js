@@ -74,7 +74,7 @@ export function eventWhen(b) {
 
 const STATUS = s => (s === 'cancelled' ? 'CANCELLED' : s === 'hold' || s === 'offer' ? 'TENTATIVE' : 'CONFIRMED');
 
-function summaryOf(b) {
+export function summaryOf(b) {
   const t = bookingTitle(b);
   if (b.title || b.kind === 'show' || b.kind === 'other') return t;
   return `${b.kind === 'session' ? 'Studio' : 'Rehearsal'}: ${t}`;

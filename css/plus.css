@@ -65,6 +65,20 @@
 /* end 09 */
 
 /* 10 calendar import */
+.ci { display: grid; gap: 12px; }
+.ci p { margin: 0; }
+.ci-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; } .ci-answer { flex: 1 1 11rem; font-weight: 700; font-size: 1.05rem; } .ci-answer:focus { outline: none; }
+.ci-how { display: grid; gap: 8px; margin-top: 8px; } .ci-how h3, .ci-how .twirl, .ci > .twirl { margin: 0; }
+.ci-toggle { justify-self: end; } .ci-all { justify-self: center; }
+.ci-list { list-style: none; margin: 0; padding: 0; min-width: 0; }
+.ci-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.ci-label { flex: 1 1 11rem; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; min-height: var(--hit); cursor: pointer; }
+.ci-tick { width: 22px; height: 22px; min-height: 0; padding: 0; accent-color: var(--accent); }
+.ci-text { display: grid; gap: 1px; overflow-wrap: anywhere; }
+.ci-kind { width: auto; max-width: 100%; flex: none; }
+.ci-bar { --under: calc(20px + env(safe-area-inset-bottom)); position: sticky; bottom: calc(-1 * var(--under)); display: grid; gap: 6px; margin-bottom: calc(-1 * var(--under)); padding: 10px 0 var(--under); background: var(--bg); } /* over the sheet's own space below, so no row shows under it */
+.sheet-body:has(.ci-bar) { scroll-padding-bottom: calc(var(--hit) + 30px); }
+.ci-toast { display: flex; align-items: center; gap: 6px 14px; } .ci-toast .btn { pointer-events: auto; flex: none; color: inherit; background: none; border-color: currentColor; }
 
 /* end 10 */
 
