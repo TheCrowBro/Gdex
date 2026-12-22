@@ -1823,6 +1823,15 @@ PDFs with a record (`db.files`, whose bytes travel as the tickets' do). `tests/s
 
 <!-- 01 tours -->
 
+**Tours** (`js/tours.js`; under More on Bookings). A tour is `{ id, name, actId, notes }` in `db.tours`, and a show joins with
+`booking.tourId`; nothing else is stored, so its dates and sums always follow its shows. `openTours()` is the list (the next first,
+past ones folded), `openTour(id)` one tour. `tourShows(id)` gives its shows first to last (undated last, cancelled ones included);
+`tourTotals(tour)` gives `{ shows, days, off, from, to, agreed, open, openShows }` without the cancelled ones: `agreed` (confirmed,
+advanced, done, settled) and `open` (holds and offers) are lists with one sum per currency. `tourLine(b)` is the line on a show's
+header, drawn only on a tour and only for the roles that have Tours. Between two shows `between(a, b)` draws the days off and
+`legLine(a, b)` (`js/legs.js`: a node, a string or null). Day sheets under the tour's More prints them as one document and marks
+each as sent. `tests/specs/x01-tours.cjs`.
+
 <!-- end 01 -->
 
 <!-- 02 legs (drive time) -->

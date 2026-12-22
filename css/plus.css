@@ -3,6 +3,18 @@
 .fl-actions { margin-top: 8px; }
 
 /* 01 tours */
+.tr-top, .tr-tools { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.tr-sheet, .tr-pick { font-size: 1rem; }
+.tr-name { margin: 0; font-size: 1.25rem; text-transform: none; letter-spacing: 0; color: var(--text); overflow-wrap: anywhere; } .tr-dates { margin: 2px 0 10px; }
+.tr-sheet .stats { grid-template-columns: repeat(auto-fit, minmax(min(6.2rem, 100%), 1fr)); } .tr-sheet .stat { align-content: start; } /* an amount is never cut in two */
+.tr-tour .mn-amt { margin-left: auto; }
+.tr-open { margin: 0 0 10px; } .tr-notes { white-space: pre-wrap; overflow-wrap: anywhere; }
+.card.tr-tour, .card.tr-show { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.tr-main { display: grid; gap: 2px; flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; }
+.tr-gap { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin: -4px 0 6px 14px; padding-left: 12px; border-left: 2px dashed var(--line); min-height: 26px; }
+.tr-fold > summary { grid-template-columns: minmax(0, 1fr) auto; }
+.tr-pick strong { white-space: nowrap; margin-right: 4px; } .tr-on { margin-top: 10px; }
+.tr-line { display: inline-flex; align-items: center; gap: 8px; justify-self: start; max-width: 100%; min-height: var(--hit); margin: -8px 0; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 1rem; font-weight: 600; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
 
 /* end 01 */
 
