@@ -116,10 +116,10 @@ function eventLines(b, stamp) {
   ].filter(Boolean);
 }
 
-function calendar(list, name) {
+function calendar(list, name, linesOf = eventLines) {
   const stamp = utcStamp();
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:' + PRODID, 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:' + icsEscape(name),
-    ...list.flatMap(b => eventLines(b, stamp)), 'END:VCALENDAR'];
+    ...list.flatMap(b => linesOf(b, stamp)), 'END:VCALENDAR'];
   return lines.map(foldLine).join(CRLF) + CRLF;
 }
 
@@ -127,3 +127,6 @@ function calendar(list, name) {
 export const bookingIcs = b => calendar([b], b ? bookingTitle(b) : 'Tourbook');
 // Many bookings (Export calendar: the upcoming ones) as one file.
 export const allIcs = (bookings = db.bookings, name = 'Tourbook bookings') => calendar((bookings || []).filter(Boolean), name);
+// All-day reminders ({ id, date, title, note }) as one file: a release's jobs (js/releases.js).
+export const daysIcs = (list, name) => calendar((list || []).filter(x => x && okDate(x.date)), name, (x, stamp) => ['BEGIN:VEVENT', `UID:${x.id}@tourbook.crowmade.app`, 'DTSTAMP:' + stamp,
+  'DTSTART;VALUE=DATE:' + dateVal(x.date), 'DTEND;VALUE=DATE:' + dateVal(nextDay(x.date)), 'SUMMARY:' + icsEscape(x.title), 'DESCRIPTION:' + icsEscape([x.note, 'From Tourbook'].filter(Boolean).join('\n')), 'TRANSP:TRANSPARENT', 'END:VEVENT']);

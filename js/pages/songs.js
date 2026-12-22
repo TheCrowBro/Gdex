@@ -1,7 +1,8 @@
 // Songs: the library (in folds by act and album, search), each song's sheet (key, tempo, length, album, the split sheet,
 // the setlists it is in), the song form, the printed split sheet; and the Setlists view (filter chips by act), whose
 // cards open the editor in js/setlist.js.
-import { withMore, plusSteps } from '../plus.js';
+import { withMore, plusSteps, plusItems, dueLine, runPlus } from '../plus.js';
+import { releaseJobsDue } from '../bookings-kit.js';
 import { h, toast, empty, safeUrl, fmtShort, fmtLong, todayISO, uid, sheet } from '../util.js';
 import { db, byId, upsert, remove, update } from '../store.js';
 import { SONG_STATUS, songStatusLabel, KEYS, SPLIT_ROLES, fmtDur, parseDur, actName, setlistLength, venueOf, bookingTitle, kindIcon, byDayPlay } from '../model.js';
@@ -119,6 +120,7 @@ function view(draw) {
       withMore('songs', 'More song tools', 'sg-more', isSongs
         ? h('button', { class: 'btn primary', type: 'button', id: 'sg-new-song', 'data-fk': 'pg-new', onclick: () => editSong({}) }, '+ Song')
         : h('button', { class: 'btn primary', type: 'button', id: 'sg-new-setlist', 'data-fk': 'pg-new', onclick: () => newSetlistForm() }, '+ New setlist'))),
+    releaseLine(),
     h('div', { class: 'seg sg-views', role: 'group', 'aria-label': 'Show songs or setlists' },
       [['songs', 'Songs', db.songs.length], ['setlists', 'Setlists', db.setlists.length]].map(([v, l, n]) => h('button', {
         type: 'button', id: 'sg-view-' + v, class: S.view === v || (v === 'songs' && isSongs) ? 'on' : '', 'aria-pressed': String(S.view === v || (v === 'songs' && isSongs)),
@@ -130,6 +132,15 @@ function view(draw) {
     !isSongs && chipList.length > 1 && h('div', { class: 'chips sg-acts', role: 'group', 'aria-label': 'Filter by act' }, chip('', 'All'), chipList.map(([k, n]) => chip(k, n))),
     ...(isSongs ? songsList(draw) : setlistsList()),
   ];
+}
+
+// One line under the head while a release's job is late or due within three days, for a role that has Releases under More.
+function releaseLine() {
+  const due = releaseJobsDue(), late = due.filter(x => x.late).length;
+  if (!due.length || !plusItems('songs').some(x => x.id === 'px-releases')) return null;
+  const line = dueLine(late ? `${plural(late, 'release job')} late` : `${plural(due.length, 'release job')} due by ${fmtShort(due[due.length - 1].job.due)}`, () => runPlus('px-releases'), 'sg-releases');
+  line.dataset.fk = 'sg-releases';
+  return line;
 }
 
 function songsList(draw) {

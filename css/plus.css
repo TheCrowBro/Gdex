@@ -147,6 +147,16 @@ body:has(.sheet-back) .rp-toast { display: none; } /* never over a sheet's butto
 /* end 21 */
 
 /* 22 releases */
+.rl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.rl h3 { margin: 4px 0 8px; } .rl p { margin: 0; overflow-wrap: anywhere; } .rl h2 { margin: 0 0 4px; overflow-wrap: anywhere; }
+.rl-top, .rl-end { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .rl-top { justify-content: space-between; }
+.rl-sum, .rl-open { display: grid; gap: 2px; }
+.rl-row, .rl-job { padding: 0; gap: 0; }
+.rl-open { flex: 1 1 auto; min-width: 0; min-height: var(--hit); align-content: center; padding: 10px 14px; border: 0; border-radius: var(--radius); background: none; color: inherit; font: inherit; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+.rl-job { justify-content: flex-start; } .rl-job > .check { flex: none; justify-content: center; min-width: 50px; padding: 6px 0 6px 6px; } .rl-job > .rl-open { padding-left: 6px; }
+.rl-late { color: var(--danger); font-weight: 600; }
+.rl-job.done strong { color: var(--muted); font-weight: 400; text-decoration: line-through; }
+.rl .btn { width: auto; }
 
 /* end 22 */
 

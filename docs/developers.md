@@ -1996,6 +1996,16 @@ the network (the rate form's map location is the `place` field of `js/form.js`, 
 
 <!-- 22 releases -->
 
+#### Releases (`js/releases.js`)
+
+`openReleases()`: jobs that are late or due within three days (**Do next**), then the releases to come, next first, then **Out
+already**, folded. A record is `{ id, title, type, actId, date, songIds, tasks: [{ id, t, due, done }], notes }`. A new release
+gets the jobs in `JOBS`, each dated back from its day and never before today; one already out gets none. A change of date moves
+the jobs still open by as many days, never into the past. `releaseJobs(r)` and `releaseJobsDue()` are in `js/bookings-kit.js`: they
+read whatever is stored, decide what is due in one place, and let Songs show its one `dueLine` (`#sg-releases`, for a role
+that has the tool) without fetching this file. A release out for over 30 days stops asking. The sheet's More saves the jobs
+still to come and the release days as all-day events (`daysIcs` in `js/ics.js`). Spec `x22`.
+
 <!-- end 22 -->
 
 <!-- 23 royalties -->
