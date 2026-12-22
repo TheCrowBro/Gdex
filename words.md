@@ -32,3 +32,7 @@ OWNER to read before launch: the contract's cancellation wording.
 OWNER to know: Profit by show takes a show's Fuel costs off its mileage, as a mileage rate already covers fuel.
 02 README: In a tour, Tourbook shows about how far and how long the drive is between shows, and warns you on a show's page only when it leaves too little time or under 8 hours' rest.
 02 NOTE: See about how long the drive is between the shows of a tour, with a warning when it is too tight.
+10 README: **Import a calendar** (Bookings → More) brings in the dates from a Google, Apple or Outlook calendar file: tick the ones you want, and Undo if you change your mind; the file never leaves your device.
+10 NOTE: Import your calendar: bring in dates from Google, Apple or Outlook, and choose which to add.
+18 README: After a show, tick Paid on each person's share in the Settlement box (cash, bank or app, and the day); Tourbook says how many have been paid, what is left if a share changes, and on the Money page who you still have to pay.
+18 NOTE: Tick who's been paid after a show, and see on the Money page who you still owe.
