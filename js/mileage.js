@@ -162,7 +162,7 @@ function openRate() {
       const m = { rate: num(v.rate) || '', unit: unitOf(v), start: v.address, geo: v.geo };
       let filled = 0;
       const done = store.update(d => {
-        d.billing = { ...(d.billing && typeof d.billing === 'object' ? d.billing : {}), mileage: m, updatedAt: Date.now() };
+        d.billing = { ...(d.billing && typeof d.billing === 'object' ? d.billing : {}), mileage: { ...m, at: Date.now() } }; // its own time: the bank details' time stays theirs (mergeDb)
         // Trips added before there was a rate take the first one, in their own unit.
         if (m.rate) d.trips = d.trips.map(t => { if (num(t.rate) || curKey(docCur(t)) !== curKey(mine())) return t; filled++; return { ...t, rate: Math.round((unitOf(t) === m.unit ? m.rate : m.unit === 'mi' ? m.rate / KM : m.rate * KM) * 1e4) / 1e4, updatedAt: Date.now() }; });
       });

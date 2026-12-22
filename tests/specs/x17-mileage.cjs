@@ -133,6 +133,12 @@ const shot = (page, n) => (process.env.SHOTS ? page.screenshot({ path: `${proces
     await page.click('#ml-add'); await sleep(250); await F('from').fill('A'); await F('to').fill('B'); await F('distance').fill('3'); await topSheet(page).locator('.form-actions .btn.primary').click(); await sleep(250);
     ok('read-only: the trip is refused and the form keeps what was typed', (await trips(page)).length === before && (await page.locator('.sheet[aria-label="New trip"]').count()) === 1);
   }
+  const joined = await page.evaluate(() => import('./js/store.js').then(s => {
+    const old = { billing: { updatedAt: 5, bank: 'IBAN 1', nextInvoice: 12, mileage: { rate: 0.4, unit: 'km', at: 5 } } }, fresh = { billing: { updatedAt: 0, mileage: { rate: 0.7, unit: 'mi', at: 9 } } };
+    return [s.mergeDb(old, fresh).billing, s.mergeDb(fresh, old).billing, s.mergeDb(old, { billing: { updatedAt: 9, bank: 'IBAN 2' } }).billing];
+  }));
+  ok('two devices joined: the newer rate, and the bank details and numbering of the device that has them', joined.slice(0, 2).every(b => b.bank === 'IBAN 1' && b.nextInvoice === 12 && b.mileage.rate === 0.7 && b.updatedAt === 5), JSON.stringify(joined));
+  ok('…and newer bank details keep the rate set before them', joined[2].bank === 'IBAN 2' && joined[2].mileage.rate === 0.4, JSON.stringify(joined[2]));
   ok('no errors in the console', !errors.length, errors.join(' | '));
   await browser.close();
 })();
