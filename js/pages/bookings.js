@@ -4,7 +4,7 @@
 // and sheets that make, copy and delete a booking.
 // Adapted from Vdex's bookings page: press and hold to delete, duplicate.
 import { h, nodes, uid, todayISO, fmtLong, fmtShort, toast, announce, sheet, backBtn, hold, telUrl, safeUrl } from '../util.js';
-import { db, byId, update, upsert, remove, upcoming, covers, lastDay, canChange } from '../store.js';
+import { db, byId, update, upsert, remove, upcoming, covers, lastDay, canChange, subscribe } from '../store.js';
 import * as model from '../model.js';
 import { openForm } from '../form.js';
 import { wireAway } from '../away.js'; // someone away on the booking's days: a line in the form
@@ -22,6 +22,7 @@ import { calendarView, calendarSteps } from '../bookings-cal.js';
 import { rulesFull, venueChip } from '../venues-rules.js';
 import { plusItems, plusSteps } from '../plus.js';
 import { moreButton } from '../more-menu.js'; // ⋯ More beside ✎ Edit: the page's less-used tools
+import { holdLabel, holdLine, holdFields, holdsOrder } from '../holds.js'; // 1st, 2nd or 3rd hold, and the date to decide by
 import { ticketsOf } from '../tickets.js'; // the delete sheet names a gig's tickets
 import { filesOf } from '../files.js'; // …and its files
 import { formerlyLine } from '../bookings-kit.js'; // "formerly The Night Owls" under the name of a booking from before its act changed its name
@@ -463,6 +464,7 @@ const settledNow = x => !!(x && (x.status === 'settled' || (x.settlement && x.se
 // "Settled on the night" tick). A role without money never touches the settlement: the status changes, nothing else.
 function withStatus(x, s, wasSettled) {
   x.status = s;
+  delete x.hold; // the hold order goes with the old status (js/holds.js)
   if (x.kind !== 'show') return x;
   if (s === 'advanced') x.checks = { ...(x.checks || {}), 'show-advance': true };
   if (!moneyShown()) return x;
@@ -478,21 +480,42 @@ function withStatus(x, s, wasSettled) {
 }
 function setStatus(b, s) {
   const cur = byId('bookings', b.id);
-  if (!cur || cur.status === s) return;
+  if (!cur || cur.status === s) return true;
   const was = settledNow(cur);
-  update(d => { const x = d.bookings.find(r => r.id === b.id); if (!x) return; withStatus(x, s, was); x.updatedAt = Date.now(); });
+  const done = update(d => { const x = d.bookings.find(r => r.id === b.id); if (!x) return; withStatus(x, s, was); x.updatedAt = Date.now(); });
+  if (done === false) return false; // refused by the licence: its sheet says so
   setTimeout(() => { const btn = ROOT && ROOT.querySelector('.bk-status'); if (btn && document.activeElement !== btn && !document.querySelector('.sheet')) btn.focus({ preventScroll: true }); }, 30); // after the redraw (app.js also restores it by id)
   haptic();
   toast(`Status: ${model.statusLabel(s)}`);
+  return true;
 }
 
 function statusPicker(b) {
   if (workLocked(b)) return gateWork(() => statusPicker(byId('bookings', b.id) || b), b.kind);
-  const { close } = sheet('Booking status', h('div', { class: 'bk-status-list', role: 'radiogroup', 'aria-label': 'Status' },
-    statusChoices(b.kind, b.status).map(([id, label, t]) => h('button', {
-      type: 'button', role: 'radio', 'aria-checked': String(b.status === id), class: 'bk-status-opt' + (b.status === id ? ' on' : ''), 'data-status': id,
-      onclick: () => { close(); setStatus(b, id); },
-    }, h('span', { class: 'pill st-' + t }, label), h('span', { class: 'muted small' }, statusHelp(id)), b.status === id && h('span', { class: 'bk-tick', 'aria-hidden': 'true' }, '✓')))));
+  const list = h('div', { class: 'bk-status-list', role: 'radiogroup', 'aria-label': 'Status' });
+  let fields = null, cur = b, drawn = ''; // drawn: the status drawn (a change writes into the record itself, so cur cannot tell)
+  // Hold on a show keeps the sheet open, with the hold order and its decide-by date under it (js/holds.js); every other
+  // choice sets the status and closes.
+  const pick = id => {
+    if (id !== 'hold' || cur.status === 'hold' || !holdsOrder(cur)) { close(); setStatus(cur, id); return; }
+    if (setStatus(cur, id)) list.querySelector('[data-status="hold"]').focus({ preventScroll: true });
+  };
+  const draw = () => {
+    drawn = cur.status;
+    fields = cur.status === 'hold' && holdsOrder(cur) ? holdFields(cur.id) : null;
+    list.replaceChildren(...statusChoices(cur.kind, cur.status).flatMap(([id, label, t]) => [h('button', {
+      type: 'button', role: 'radio', 'aria-checked': String(cur.status === id), class: 'bk-status-opt' + (cur.status === id ? ' on' : ''), 'data-status': id, onclick: () => pick(id),
+    }, h('span', { class: 'pill st-' + t }, label), h('span', { class: 'muted small' }, statusHelp(id)), cur.status === id && h('span', { class: 'bk-tick', 'aria-hidden': 'true' }, '✓')),
+    id === 'hold' && fields && fields.node].filter(Boolean)));
+  };
+  draw();
+  const off = subscribe(() => {
+    const now = byId('bookings', b.id);
+    if (!now) return close();
+    cur = now;
+    if (cur.status !== drawn) draw(); else if (fields) fields.sync();
+  });
+  const { close } = sheet('Booking status', list, { onClose: () => off() });
 }
 
 // A copy for another date: same act, venue, times, people and gear, but none of the money or the night (no
@@ -607,6 +630,7 @@ const CTX = {
   showBooking,       // showBooking(b, day?): the booking's page; day = the day it was tapped on, so Back returns there
   newBooking,        // newBooking({ date, kind? })
   holdToDelete,      // holdToDelete(el, b) → el: press and hold for three seconds offers to delete
+  setStatus,         // setStatus(b, status) → false when the licence refused it (the holds to decide)
   exportCalendar,    // () → saves the upcoming bookings (with the filters) as .ics
   passes,            // passes(b) → boolean: the filter chips
   filtersOn,         // () → boolean
@@ -805,10 +829,11 @@ function hero(b) {
   const el = h('section', { class: 'card hero bk-hero', style: actStyle(b), 'aria-label': 'Booking', title: 'Press and hold to delete this booking' },
     h('div', { class: 'bk-hero-top' },
       h('h2', { class: 'bk-title', tabindex: '-1', 'data-view-head': '' }, h('span', { class: 'bk-title-ico', 'aria-hidden': 'true' }, model.kindIcon(b.kind)), ' ', model.bookingTitle(b)),
-      h('button', { type: 'button', id: 'bk-status', class: 'bk-status', 'aria-label': `Status: ${model.statusLabel(b.status)}. Change it`, 'aria-haspopup': 'dialog', onclick: () => statusPicker(b) },
-        h('span', { class: 'pill ' + tone(b.status) }, model.statusLabel(b.status), h('span', { 'aria-hidden': 'true' }, ' ▾')))),
+      h('button', { type: 'button', id: 'bk-status', 'data-fk': 'bk-status', class: 'bk-status', 'aria-label': `Status: ${holdLabel(b) || model.statusLabel(b.status)}. Change it`, 'aria-haspopup': 'dialog', onclick: () => statusPicker(b) },
+        h('span', { class: 'pill ' + tone(b.status) }, holdLabel(b) || model.statusLabel(b.status), h('span', { 'aria-hidden': 'true' }, ' ▾')))),
     formerlyLine(b),
     h('div', { class: 'muted bk-when' }, `${kindWord(b.kind)} · ${dateRange(b, fmtLong)}` + (multi(b) ? ` · ${daysBetween(b.date, lastDay(b)) + 1} days` : '')),
+    holdLine(b),
     timesStrip(b),
     (where.name || where.address) ? h('div', { class: 'bk-venue' },
       h('div', { class: 'bk-venue-line' },
@@ -938,7 +963,8 @@ const formSteps = kind => () => [
 for (const [kind] of model.KINDS) { sheetTutorial(`New ${NOUN[kind]}`, formSteps(kind)); sheetTutorial(`Edit ${NOUN[kind]}`, formSteps(kind)); }
 sheetTutorial('New gig', formSteps('show')); sheetTutorial('Edit gig', formSteps('show')); // the Audiophile's word for a show (showWord)
 sheetTutorial('What are you booking?', () => [{ title: 'Pick a kind', text: moneyShown() ? 'Each kind has its own form and boxes: a show has a deal and a guest list, a session a rate and takes.' : 'Each kind has its own form and boxes. The one you add most is first.', target: ['.bk-kinds'] }]);
-sheetTutorial('Booking status', () => [{ title: 'Status', text: moneyShown() ? 'Tap one to set it. Hold and offer show hollow on the calendar; a cancelled one stays in your records, out of clashes and money.' : 'Tap one to set it. Hold and offer show hollow on the calendar; a cancelled one stays in your records, out of clashes.', target: ['.bk-status-list'] }]);
+sheetTutorial('Booking status', () => [{ title: 'Status', text: moneyShown() ? 'Tap one to set it. Hold and offer show hollow on the calendar; a cancelled one stays in your records, out of clashes and money.' : 'Tap one to set it. Hold and offer show hollow on the calendar; a cancelled one stays in your records, out of clashes.', target: ['.bk-status-list'] },
+  { title: 'Hold order', text: 'Say if you are the 1st, 2nd or 3rd hold, and when to decide by. The Bookings page tells you when that date is close.', target: ['.hd-fields'] }]);
 sheetTutorial('Duplicate booking', () => [{ title: 'New date', text: moneyShown() ? 'The copy goes on this date, on hold, with the same act, venue, times, people and gear.' : 'The copy goes on this date, confirmed, with the same act, venue, times and notes.', target: ['#bk-dup-date'] }]);
 sheetTutorial(ADD_TITLE, () => [{ title: 'Add to your lists', text: `Added, a name goes on its list, ready to pick next time you type it. A name you don’t add stays on the ${addNoun} as typed. Back to the form, or ✕, saves nothing.`, target: ['.bk-add-answers'] }]);
 sheetTutorial('Delete this booking?', [{ title: 'Delete', text: 'Deleting cannot be undone. Keep it closes this without changing anything.', target: ['.btn.danger'] }]);

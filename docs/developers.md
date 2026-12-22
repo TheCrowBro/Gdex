@@ -1867,6 +1867,22 @@ The reason is shown only in this sheet, never on a booking. Spec: `x04-away`.
 
 <!-- 05 holds -->
 
+### Hold order (`js/holds.js`)
+
+A show on hold can say which hold it is and when to decide by: `booking.hold { rank: 1|2|3, by: 'YYYY-MM-DD' }`, both
+optional, the whole key absent when neither is said. Read it only through `holdOf(b)` (`{ rank: 0, by: '' }` for any other
+kind or status, or hand-edited junk).
+
+* **Set** in the Booking status sheet: `holdFields(id)` sits under Hold while a show is on hold, for roles with money
+  (`holdsOrder`). Picking Hold on a show keeps the sheet open on them; every other choice closes it, as before. Each is
+  saved as it is picked. `withStatus` (`js/pages/bookings.js`) removes the hold on every change of status, and a copy
+  never carries it.
+* **Shown** on the booking's header: the pill says `holdLabel(b)` ("2nd hold") and `holdLine(b)` adds "Decide by …".
+  Lists and the calendar keep "Hold".
+* **Due**: `holdsDue({ setStatus, showBooking })` is the calendar page's one line (`#bk-holds-due`), only when a decide-by date
+  is within 7 days or past and the show's own day has not gone by. It opens "Holds to decide": Confirm, or Release… (asks, then
+  Cancelled), through the page's `setStatus`, which returns false when the licence refused. `x05-holds` checks it all.
+
 <!-- end 05 -->
 
 <!-- 06 repeat -->
