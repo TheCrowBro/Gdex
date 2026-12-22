@@ -13,6 +13,7 @@ import { saveFile, fileName } from '../print.js';
 import { sheetTutorial } from '../tour.js';
 import { plusItems, plusSteps } from '../plus.js';
 import { moreButton } from '../more-menu.js';
+import { awayLine, awayText } from '../away.js'; // "Away 3–10 Jan", now or in the next 60 days
 import { playField, playLabel, playTime } from '../model.js'; // the time a show is sorted by, printed on its row
 import { sectionName, pageOpt, actWord, moneyShown } from '../roles.js';
 import { gateWork } from '../licence-state.js'; // the working boxes and paid records a free role reaches (the build spec [S-3])
@@ -213,7 +214,8 @@ function personView(p, close) {
       h('div', { class: 'pp-hero-text' },
         h('span', { class: 'pill pp-group' }, group ? ONE[group] : 'Not sorted yet'),
         sub && h('div', { class: 'pp-hero-sub' }, sub),
-        p.company && h('div', { class: 'muted small' }, p.company)),
+        p.company && h('div', { class: 'muted small' }, p.company),
+        awayLine(p)),
       h('button', { class: 'btn ghost small pp-edit', type: 'button', id: 'pp-edit', 'aria-label': `Edit ${nameOf(p)}`, onclick: () => edit(byId('people', id) || p) }, '✎ Edit')),
     quick(p, 'pp-quick'),
     h('div', { class: 'actions pp-tools' },
@@ -329,9 +331,9 @@ function askFree(id) {
     const b = byId('bookings', cur.id) || cur, on = isOn(b);
     add.textContent = on ? `✓ On the line-up` : `+ Add ${firstName(p)} to the line-up`;
     add.disabled = on;
-    const others = personClash(b, id);
-    clash.hidden = !others.length;
-    clash.textContent = others.length ? `⚠ ${firstName(p)} is already on ${others.map(bookingTitle).join(', ')} that day.` : '';
+    const others = personClash(b, id), away = awayText(b, p);
+    clash.hidden = !others.length && !away;
+    clash.textContent = [away && `⚠ ${away}.`, others.length && `⚠ ${firstName(p)} is already on ${others.map(bookingTitle).join(', ')} that day.`].filter(Boolean).join(' ');
   };
   const label = b => `${dateText(b)} · ${kindIcon(b.kind)} ${bookingTitle(b)}${isOn(b) ? ' (on it)' : ''}`;
   const sel = h('select', { id: 'pp-ask-booking', onchange: () => { cur = byId('bookings', sel.value) || cur; text.value = askText(p, cur); sync(); } },
@@ -409,6 +411,7 @@ function card(p) {
         h('span', { class: 'pp-text' },
           h('span', { class: 'pp-name' }, nameOf(p)),
           sub && h('span', { class: 'pp-sub' }, sub),
+          awayLine(p),
           acts.length > 0 && h('span', { class: 'pp-acts' }, acts.map(a => h('span', { class: 'pp-act' }, dot(a), h('span', { class: 'pp-act-name' }, a.name)))),
           next && h('span', { class: 'pp-next' }, `Next: ${dateText(next)} · ${kindIcon(next.kind)} ${bookingTitle(next)}`))),
       h('button', { class: 'icon-btn', type: 'button', 'aria-label': `Edit ${nameOf(p)}`, onclick: () => edit(p) }, '✎')),

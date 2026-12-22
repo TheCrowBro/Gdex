@@ -7,6 +7,7 @@ import { db, byId, update, patch, personClash, gearClash, gearShort, qtyOf, used
 import * as model from '../model.js';
 import { openForm } from '../form.js';
 import { sheetTutorial } from '../tour.js';
+import { awayOn, awayText, awaySummary } from '../away.js';
 import { editPerson, openPerson } from '../pages/people.js';
 import { editGear, editKit } from '../pages/backline.js';
 
@@ -51,7 +52,7 @@ function pickPeople(b) {
     values: { people: (b.people || []).filter(id => byId('people', id)) },
     fields: [{
       key: 'people', label: 'People', type: 'checks', empty: 'No people yet. Add band members, session players and crew on the People page.',
-      options: people.map(p => ({ value: p.id, label: p.name || 'Unnamed', group: groupLabel(p.group) || 'Other', hint: [p.role || p.instrument, peopleClash(b, p.id).length && 'booked elsewhere then'].filter(Boolean).join(' · ') })),
+      options: people.map(p => ({ value: p.id, label: p.name || 'Unnamed', group: groupLabel(p.group) || 'Other', hint: [p.role || p.instrument, peopleClash(b, p.id).length && 'booked elsewhere then', model.isLive(b) && awayOn(p.id, b.date, lastDay(b)).length && 'away then'].filter(Boolean).join(' · ') })),
     }],
     onSave: v => { setPeople(b, v.people || []); toast(`${plural((v.people || []).length, 'person', 'people')} on this booking`); },
   });
@@ -128,14 +129,15 @@ function emailAll(b, people) {
 }
 
 function personRow(b, p) {
-  const clash = personClashText(b, p);
+  const clash = personClashText(b, p), away = awayText(b, p);
   const digits = p.phone ? telUrl(p.phone).slice(4) : '';
   const hello = `Hi ${firstName(p.name)}, about ${model.bookingTitle(b)}${b.date ? ' on ' + fmtShort(b.date) : ''}: `;
-  return h('div', { class: 'bk-person' + (clash ? ' clash' : ''), 'data-person': p.id },
+  return h('div', { class: 'bk-person' + (clash || away ? ' clash' : ''), 'data-person': p.id },
     h('span', { class: 'avatar bk-av', 'aria-hidden': 'true' }, initials(p.name)),
     h('div', { class: 'bk-row-main' },
       h('button', { type: 'button', class: 'bk-link', onclick: () => openPerson(p.id), 'aria-label': `${p.name || 'Unnamed'}: open their card` }, p.name || 'Unnamed'),
       h('div', { class: 'muted small' }, [p.role || p.instrument, groupLabel(p.group)].filter(Boolean).join(' · ')),
+      away && h('div', { class: 'bk-clash small' }, '⚠ Away ' + away.split(' is away ').pop()),
       clash && h('div', { class: 'bk-clash small' }, '⚠ ' + clash)),
     digits && h('a', { class: 'icon-btn bk-quick', href: 'tel:' + digits, 'aria-label': `Call ${p.name}` }, '📞'),
     digits && h('a', { class: 'icon-btn bk-quick', href: 'sms:' + digits + '?&body=' + encodeURIComponent(hello), 'aria-label': `Text ${p.name}` }, '💬'),
@@ -163,18 +165,19 @@ export default {
     const n = peopleOf(b).length, u = units(b);
     const clashes = peopleOf(b).filter(p => peopleClash(b, p.id).length).length + gearOf(b).filter(g => itemClash(b, g.id).length || itemShort(b, g.id)).length;
     if (!n && !u) return '';
-    return `${plural(n, 'person', 'people')} · ${plural(u, 'item')}` + (clashes ? ` · ⚠ ${plural(clashes, 'clash', 'clashes')}` : '');
+    const away = awaySummary(b); // first, so a narrow screen never cuts it off
+    return (away ? `⚠ ${away} · ` : '') + `${plural(n, 'person', 'people')} · ${plural(u, 'item')}` + (clashes ? ` · ⚠ ${plural(clashes, 'clash', 'clashes')}` : '');
   },
   render(b) {
     const people = peopleOf(b).sort((x, y) => groupIndex(x.group) - groupIndex(y.group));
     const gear = gearOf(b);
     const act = b.actId && byId('acts', b.actId);
     const missing = act ? (act.members || []).filter(id => byId('people', id) && !(b.people || []).includes(id)) : [];
-    const pc = people.map(p => personClashText(b, p)).filter(Boolean), gc = gear.map(g => gearClashText(b, g) && `${g.name}: ${gearClashText(b, g)}`).filter(Boolean);
+    const pc = people.flatMap(p => [awayText(b, p), personClashText(b, p)]).filter(Boolean), out = people.filter(p => awayText(b, p) || personClashText(b, p)).length, gc = gear.map(g => gearClashText(b, g) && `${g.name}: ${gearClashText(b, g)}`).filter(Boolean);
     const clashes = [...pc, ...gc];
     // A few clashes are listed; many are summed up (each row below names its own).
     const many = clashes.length > 3 && [h('strong', null, `⚠ ${plural(clashes.length, 'thing', 'things')} to sort out`),
-      h('div', null, `${[pc.length && plural(pc.length, 'person', 'people'), gc.length && plural(gc.length, 'item')].filter(Boolean).join(' and ')} are also needed elsewhere at the same time. Each is marked below.`)];
+      h('div', null, `${[out && plural(out, 'person', 'people'), gc.length && plural(gc.length, 'item')].filter(Boolean).join(' and ')} ${awaySummary(b) ? 'are away or needed elsewhere' : 'are also needed elsewhere'} at the same time. Each is marked below.`)];
     const cats = new Map();
     [...gear].sort((x, y) => catIndex(x.category) - catIndex(y.category) || byName(x, y)).forEach(g => { const c = g.category || 'Other'; if (!cats.has(c)) cats.set(c, []); cats.get(c).push(g); });
     return h('div', { class: 'bk-lineup' },
@@ -198,12 +201,12 @@ export default {
           h('button', { type: 'button', class: 'btn ghost small', onclick: () => editGear({}, g => { const cur = byId('bookings', b.id); if (g && g.id && cur) patch('bookings', b.id, { gear: [...new Set([...(cur.gear || []), g.id])] }); }) }, '+ New item'))));
   },
   tutorial: [
-    { title: 'People', text: 'Who is playing or working. 📞 and 💬 call or text them. Anyone booked somewhere else on the same day is flagged.', target: ['#blk-lineup .bk-people'] },
+    { title: 'People', text: 'Who is playing or working. 📞 and 💬 call or text them. Anyone away, or booked somewhere else on the same day, is flagged.', target: ['#blk-lineup .bk-people'] },
     { title: 'Gear', text: 'What goes to the booking, with how many. Add a whole stage pack in one go. Gear needed in two places at once is flagged when you do not own enough.', target: ['#blk-lineup .bk-gear'] },
   ],
 };
 
-sheetTutorial('Who is on this booking', [{ title: 'People', text: 'Tick everyone on this booking. Anyone already booked elsewhere that day says so.', target: ['.checks'] }]);
+sheetTutorial('Who is on this booking', [{ title: 'People', text: 'Tick everyone on this booking. Anyone away or booked elsewhere that day says so.', target: ['.checks'] }]);
 sheetTutorial('Backline for this booking', [
   { title: 'Stage packs', text: 'Ticking a pack ticks all its gear.', target: ['.checks'] },
   { title: 'How many', text: 'For things you own more than one of, − and + set how many go.', target: ['.stepper', '.checks'] },

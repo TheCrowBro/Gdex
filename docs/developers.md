@@ -1835,6 +1835,22 @@ PDFs with a record (`db.files`, whose bytes travel as the tickets' do). `tests/s
 
 <!-- 04 away -->
 
+**Who's away** (`js/away.js`). `db.away` holds `{ id, personId, from, to, reason }`, both days counted in; `to` missing or before
+`from` reads as one day, and a record with no such person or no real first day is left out everywhere. Deleting a person
+drops theirs (`store.remove`). `openAway()` is the sheet under People's More: the answer in a sentence, **+ Time away**
+(`#aw-add`), then the next five (`Show all (n)`), by person only when there are more than five and someone is there twice; past ones folded.
+
+| Export | What it gives |
+| --- | --- |
+| `awayOn(personId, from, to)` | That person's times away touching those days, soonest first |
+| `awayFor(booking)` | `[{ person, away }]` for its line-up; none when it is cancelled, undated or over |
+| `awayText(booking, person)`, `awaySummary(booking)` | "Jonah is away 3–10 Jan"; the closed line-up's "Jonah is away" / "2 people are away" ('' for none) |
+| `awayLine(person)` | `span.pp-away` for a card and a sheet: now or in the next 60 days, else null |
+| `wireAway(form, booking, { members })` | The booking form's one line (`.aw-form`): the line-up, and the picked act's members when they would join it. It never stops a save |
+| `fmtSpan(from, to)` | "3–10 Jan", as the browser's language writes it |
+
+The reason is shown only in this sheet, never on a booking. Spec: `x04-away`.
+
 <!-- end 04 -->
 
 <!-- 05 holds -->

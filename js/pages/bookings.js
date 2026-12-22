@@ -7,6 +7,7 @@ import { h, nodes, todayISO, fmtLong, fmtShort, toast, announce, sheet, backBtn,
 import { db, byId, update, upsert, remove, upcoming, covers, lastDay, canChange } from '../store.js';
 import * as model from '../model.js';
 import { openForm } from '../form.js';
+import { wireAway } from '../away.js'; // someone away on the booking's days: a line in the form
 import { directionsUrl, googleUrl, appleUrl, hasGeo } from '../map.js';
 import { saveFile, fileName } from '../print.js';
 import { sheetTutorial } from '../tour.js';
@@ -328,6 +329,7 @@ function editBookingNow(b, { focus = '', onSaved = null } = {}) {
     onDelete: isNew ? null : () => { if (remove('bookings', b.id) !== false) { toast('Booking deleted'); haptic(30); } },
   });
   wireForm(kind);
+  { const forms = document.querySelectorAll('.sheet form.form'); wireAway(forms[forms.length - 1], b, { members: blockShown('lineup') }); }
   if (focus) { const forms = document.querySelectorAll('.sheet form.form'), f = forms[forms.length - 1]; const el = f && f.querySelector(`[data-key="${focus}"], select[id$="-${focus}"]`); if (el) el.focus(); }
 }
 
