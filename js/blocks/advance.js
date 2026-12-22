@@ -9,6 +9,7 @@ import { openForm } from '../form.js';
 import { sheetTutorial } from '../tour.js';
 import { setDepositPaid } from './deal.js';
 import { moneyShown } from '../roles.js';
+import { lastTimeLine } from './report.js'; // what the last show at this venue left to fix
 
 const PLURAL = { show: 'show', session: 'studio session', rehearsal: 'rehearsal', other: 'booking' };
 const PREVIEW = new Set(); // bookings whose email preview is open (survives redraws)
@@ -172,6 +173,7 @@ export default {
     const add = () => { if (addLine(kind, input.value)) { toast('Line added to every ' + PLURAL[kind]); } else input.focus(); };
     input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
     return h('div', { class: 'bk-advance' },
+      lastTimeLine(b),
       h('div', { class: 'bk-progress' },
         h('div', { class: 'card-row' }, h('strong', { class: 'bk-progress-text' }, `${done} of ${lines.length}`), lines.length > 0 && done === lines.length && h('span', { class: 'pill st-confirmed' }, 'All done')),
         h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(lines.length), 'aria-valuenow': String(done), 'aria-label': 'Checklist done' }, h('i', { style: `width:${pct}%` }))),

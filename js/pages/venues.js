@@ -12,6 +12,7 @@ import { sheetTutorial } from '../tour.js';
 import { sectionName, moneyShown, pageOpt } from '../roles.js';
 import { workMark } from '../licence-state.js';
 import { venueChip, rulesFull, rulesEditor } from '../venues-rules.js';
+import { lastTimeHere } from '../blocks/report.js';
 import { formerlyNote } from '../model.js'; // "formerly The Night Owls": a booking from before its act changed its name
 
 // What the page is showing. Kept here so it survives the redraw after every change.
@@ -37,7 +38,7 @@ const isAhead = (b, today = todayISO()) => !b.date || lastDay(b) >= today;
 const byDate = (a, b) => String(a.date || '9999').localeCompare(String(b.date || '9999')) || byPlay(a, b);
 const bookingsAt = id => db.bookings.filter(b => b.venueId === id);
 const nextAt = id => { const t = todayISO(); return bookingsAt(id).filter(b => b.status !== 'cancelled' && b.date && isAhead(b, t)).sort(byDate)[0] || null; };
-const goBooking = id => import('./bookings.js').then(m => m.openBooking(id)).catch(e => { console.error(e); toast('That booking could not be opened.'); });
+const goBooking = (id, at) => import('./bookings.js').then(m => m.openBooking(id, at)).catch(e => { console.error(e); toast('That booking could not be opened.'); });
 // The words a search looks through. The written house rules are read through rulesOf, so a stored note that is not text is not searched.
 export const venueText = v => [v.name, v.address, v.contact, v.stage, v.pa, v.backline, v.notes, rulesOf(v).note, venueKindLabel(kindOf(v))].map(x => String(x || '')).join(' ').toLowerCase();
 // A venue's ticked house rules in the words a person searches by: a permission as "no phones" and "phones not allowed",
@@ -228,6 +229,7 @@ export function openVenue(id) {
       h('div', { class: 'actions vn-sheet-actions' },
         h('button', { type: 'button', class: 'btn primary', id: 'vn-book', onclick: () => { close(); bookHere(v); } }, bookWords(v).btn),
         h('button', { type: 'button', class: 'btn ghost', id: 'vn-edit', onclick: () => editVenue(v) }, '✎ Edit')),
+      lastTimeHere(v.id, { open: !!body.querySelector('.rp-older[open]'), go: x => { close(); goBooking(x, { box: 'report' }); } }),
       h('div', { class: 'vn-map' }, map, buttons || h('p', { class: 'muted small' }, 'Add an address or a map location to get directions.')),
       (v.contact || v.phone || v.email || site) && h('section', { class: 'vn-contact' }, h('h3', null, 'Contact'),
         v.contact && h('p', { class: 'vn-contact-name' }, v.contact),
@@ -339,6 +341,7 @@ const PAGE_STEPS = () => [
 const SHEET_STEPS = () => [
   moneyShown() ? { title: 'Book here', text: 'Starts a booking at this place: a show at a venue or festival, a session at a studio, a rehearsal at a room. Edit changes the details or deletes it.', target: ['.vn-sheet-actions'] }
     : { title: 'Add one here', text: 'Puts a date at this place on your calendar: a show at a venue or festival, a studio session at a studio, a rehearsal at a room. Edit changes the details or deletes it.', target: ['.vn-sheet-actions'] },
+  { title: 'Last time here', text: 'Your last show report from this place: stars, how many came and what to fix. Older ones are folded under it.', target: ['.rp-last'] },
   { title: 'Getting there', text: 'The map, and directions in your maps app.', target: ['.vn-map'] },
   { title: 'What to know', text: 'Capacity, stage, PA, backline provided, load-in, parking, curfew and noise limit: the things to check before the day.', target: ['.vn-details'] },
   { title: 'House rules', text: 'What this place allows and doesn’t: cameras, the age limit, bags and anything unusual. They appear on every show here.', target: ['.vn-rules-sec'] },

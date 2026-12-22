@@ -1998,6 +1998,18 @@ scrolls. Moving: the two halves, arrows, Space, Enter, Page Up / Down, Backspace
 <!-- end 14 -->
 
 <!-- 15 show report -->
+### Show report (`js/blocks/report.js`, `x15-report`)
+
+* `booking.report` `{ attendance, rating: 1–5, good, fix, at }` (`at`: when it was first written, ms). A blank field is left out,
+  and a report with nothing in it is `undefined`: read it with care, a backup may hold anything.
+* The box shows only on a show that is over (`when(b)`: `model.showOver`, not cancelled, a hold or an offer) and only for a role that
+  uses it: a Scout and an Audiophile do not have it under More boxes either.
+* How many came is `report.attendance`, else the settlement's `tickets`, shown but never copied, so it follows a recount.
+* Each field saves when it is left (stars at once). What is typed is held in `DRAFT` through a redraw, and after a change the
+  licence refused.
+* `reportsAt(venueId)`: the written reports at a saved venue, newest show first. `lastTimeHere(venueId, { go, open })` is the
+  venue sheet's section (the newest, older ones folded); `lastTimeLine(b)` the first line in the Advance checklist box of a show
+  to come: the first line of what the newest report there says to fix, nothing when it says nothing.
 
 <!-- end 15 -->
 
