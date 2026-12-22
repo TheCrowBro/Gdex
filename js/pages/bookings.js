@@ -504,6 +504,7 @@ export function copyOf(b, date) {
   for (const k of ['id', 'createdAt', 'updatedAt', 'sample', 'settlement', 'quote', 'invoice', 'daySheet', 'went', 'tickets', 'contract', 'report', 'loadout', 'hold', 'travel', 'stay', 'importUid', 'repeatId']) delete c[k]; // tickets: the copy never shares the original's (js/tickets.js)
   if (Array.isArray(c.budget)) c.budget = c.budget.map(x => (x && typeof x === 'object' ? { ...x, id: uid() } : x)); // its costs are its own: a receipt is kept by its cost's id
   c.status = moneyShown() ? 'hold' : 'confirmed'; c.checks = {}; c.date = date;
+  if (Array.isArray(c.budget)) c.budget = c.budget.map(x => (x && x.id ? { ...x, id: uid() } : x)); // a receipt is kept by its cost's id: the copy's costs are its own
   if (c.endDate) c.endDate = addDays(c.endDate, off);
   if (Array.isArray(c.guestList)) c.guestList = c.guestList.map(g => ({ ...g, in: false }));
   if (c.deal && typeof c.deal === 'object') { c.deal.depositPaid = false; if (isoOk(c.deal.depositDue)) c.deal.depositDue = addDays(c.deal.depositDue, off); }
