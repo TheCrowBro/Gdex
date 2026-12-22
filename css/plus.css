@@ -151,6 +151,10 @@ body:has(.sheet-back) .rp-toast { display: none; } /* never over a sheet's butto
 /* end 18 */
 
 /* 19 profit */
+.pf .twirl > summary { grid-template-columns: minmax(0, 1fr) auto auto; } .pf summary > b { text-align: end; }
+.pf summary .twirl-name { overflow-wrap: anywhere; } .pf .mn-cur-line { display: block; }
+.pf .sh-line > b { text-align: end; } .pf .seg { margin: 0; } .pf-seg { justify-self: start; }
+.pf-head { display: grid; gap: 6px; } .pf .twirl-body .btn, .pf .more-btn { width: auto; }
 
 /* end 19 */
 

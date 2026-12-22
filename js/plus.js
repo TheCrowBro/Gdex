@@ -23,7 +23,7 @@ export const PLUS = [
   { n: 26, place: 'backline', id: 'px-care', ico: '🔧', label: 'Gear care', sub: 'Strings, repairs and what’s due', roles: null, when: () => db.gear.length > 0, file: './gear-care.js', fn: 'openGearCare', ready: false },
   { n: 16, place: 'money', id: 'px-costs', ico: '🧾', label: 'Costs & receipts', sub: 'Every cost this year, with its receipt', roles: WORK, file: './costs.js', fn: 'openCosts', ready: true },
   { n: 17, place: 'money', id: 'px-mileage', ico: '🚗', label: 'Mileage', sub: 'Trips at your rate, for the accountant', roles: WORK, file: './mileage.js', fn: 'openMileage', ready: true },
-  { n: 19, place: 'money', id: 'px-profit', ico: '📈', label: 'Profit by show', sub: 'What you kept after costs', roles: WORK, file: './profit.js', fn: 'openProfit', ready: false },
+  { n: 19, place: 'money', id: 'px-profit', ico: '📈', label: 'Profit by show', sub: 'What you kept after costs', roles: WORK, file: './profit.js', fn: 'openProfit', ready: true },
   { n: 20, place: 'merch', id: 'px-merch-report', ico: '📊', label: 'Merch report', sub: 'Best sellers and what to reorder', roles: null, when: () => merchOn() && db.merch.length > 0, file: './merch-report.js', fn: 'openMerchReport', ready: false },
   { n: 30, place: 'acts', id: 'px-wishes', ico: '⭐', label: 'Wish list', sub: 'Bands you want to see', roles: FANS, file: './wishes.js', fn: 'openWishes', ready: false },
   { n: 29, place: 'acts', id: 'px-year', ico: '🎆', label: 'Your year in gigs', sub: 'Bands, venues and top scores, to share', roles: FANS, file: './year.js', fn: 'openYear', ready: false },
