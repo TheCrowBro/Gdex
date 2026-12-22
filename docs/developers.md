@@ -2030,6 +2030,21 @@ the network (the rate form's map location is the `place` field of `js/form.js`, 
 
 <!-- 21 chords -->
 
+**Chord transpose** (`js/chords.js`, inside a song sheet's Lyrics & chords fold: `chordFold(song, sub)`; a song with no chords
+shows only its words). What is shown moves; `song.lyrics` and `song.key` change only with Save in this key (`patch`).
+
+* `chordsIn(text)`, `transpose(text, semitones, { key })`, `moveKey(key, n)` (a stored key moved, one of `KEYS`), `keyName(key)`
+  ("Am", "A♭"). Nothing to move gives back the same text, letter for letter.
+* A chord counts on a line that holds nothing else (a label, bar lines, x2, N.C. and a note in round brackets aside) and in
+  brackets in the words: `[Am7]`, `(Am7)`. A lone `[A]` is a section's name unless the song has other chords in square brackets;
+  `(C)` counts only beside chords like `(Am7)`, or with more than two in round brackets. Tab is left alone.
+* Spelling follows the key (with none, the key its chords fit best); a slash bass is spelt from its chord (D/F#, E/G#). Signs
+  come out as the song is typed, `#` and `b` or `♯` and `♭`. Chords stay over their words: the next wide gap takes up the difference.
+* The song's key is the key it sounds in: with a capo on n the chords shown are n semitones below it.
+* `localStorage` `tourbook-chords` `{ songId: { k, c, from } }` (semitones up, capo, and the song's key and first chord then: a
+  song since saved in another key starts from there). Not in the database, so not in backups; Erase clears it.
+* `tests/specs/x21-chords.cjs`.
+
 <!-- end 21 -->
 
 <!-- 22 releases -->

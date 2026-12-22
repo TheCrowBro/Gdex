@@ -188,6 +188,12 @@ body.sv-open { overflow: hidden; }
 /* end 20 */
 
 /* 21 chords */
+.ch-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; }
+.ch-f { display: grid; gap: 4px; font-size: .85rem; color: var(--muted); }
+.ch-f select { width: auto; min-width: 5.2rem; }
+.ch-key { min-width: 3rem; padding: 0 4px; text-align: center; font-size: 1.1rem; color: var(--text); }
+.ch-bar .more-btn { width: auto; margin-left: auto; }
+.ch-note { margin: 0; }
 
 /* end 21 */
 
