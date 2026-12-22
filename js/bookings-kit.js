@@ -2,7 +2,7 @@
 // act's colour, the status pill, the calendar view kept on this device, and the extra lines a booking's card carries
 // (the overlap note, the venue's house rules, "Didn’t go"). It imports neither of those two modules.
 import { h, ymd, parseISO } from './util.js';
-import { byId, lastDay } from './store.js';
+import { db, byId, lastDay } from './store.js';
 import * as model from './model.js';
 import { rulesChip } from './venues-rules.js';
 
@@ -26,6 +26,14 @@ export const actOf = b => (b && b.actId ? byId('acts', b.actId) : null);
 export const actStyle = b => { const c = safeColor(actOf(b) && actOf(b).color); return c ? `--act:${c}` : null; };
 export const tone = s => model.statusTone(s);
 export const pill = s => h('span', { class: 'pill ' + tone(s) }, model.statusLabel(s));
+
+/* ------------------------------- pitches ------------------------------- */
+// Where a pitch to a venue is (js/pitches.js), and when it is due: still open, with its chase date today or past. Here so
+// the calendar can say "2 pitches to chase" without fetching the tool.
+export const PITCH_STAGES = [['todo', 'To send'], ['sent', 'Sent'], ['replied', 'Replied'], ['booked', 'Booked'], ['no', 'No']];
+export const pitchStage = p => (PITCH_STAGES.some(s => s[0] === (p && p.stage)) ? p.stage : 'todo');
+export const pitchDue = (p, today = ymd(new Date())) => ['todo', 'sent', 'replied'].includes(pitchStage(p)) && isoOk(p.chaseOn) && p.chaseOn <= today;
+export const pitchesDue = () => db.pitches.filter(p => pitchDue(p)).length;
 
 /* ------------------------------- the calendar's view, kept on this device ------------------------------- */
 // tourbook-cal-view: 'month' | 'two' (two weeks) | 'week' | 'three' (three days) | 'day'. A display preference like the

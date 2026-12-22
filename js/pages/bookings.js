@@ -186,7 +186,7 @@ export function openBooking(id, { box = '' } = {}) {
 // The calendar in its saved view, on the day in view (js/start.js, as the Audiophile's start ends).
 export const showCalendar = () => { if (S.view !== 'cal') go({ view: 'cal' }); };
 
-// Open the new-booking form, prefilled ({ kind, actId, venueId, date, setlistId }). Without a kind, asks for one first.
+// Open the new-booking form, prefilled ({ kind, actId, venueId, date, setlistId }; client, venueName and contact as typed). Without a kind, asks for one first.
 // A free Audiophile without the working roles adds a show, whatever was asked for (+ New, a day's + New, a venue, a link).
 // opts.onSaved(record) after the booking is stored; preset.blankAct leaves the act box empty even with one act saved.
 export function newBooking(preset = {}, opts = {}) {
@@ -210,8 +210,8 @@ function blank(kind, p = {}) {
     kind, status: firstStatus(kind), title: '',
     actId: p.actId && byId('acts', p.actId) ? p.actId : !p.blankAct && db.acts.length === 1 && kind !== 'other' ? db.acts[0].id : '',
     date: isoOk(p.date) ? p.date : todayISO(), endDate: '',
-    venueId: v ? v.id : '', venueName: '', address: '',
-    contact: v ? { name: v.contact || '', role: '', phone: v.phone || '', email: v.email || '' } : {},
+    venueId: v ? v.id : '', venueName: v ? '' : String(p.venueName || ''), address: '', ...(p.client ? { client: String(p.client) } : {}),
+    contact: p.contact ? { ...p.contact } : v ? { name: v.contact || '', role: '', phone: v.phone || '', email: v.email || '' } : {},
     setlistId: p.setlistId && byId('setlists', p.setlistId) ? p.setlistId : '',
     people: [], gear: [], gearQty: {}, kits: [], checks: {},
     ...(kind === 'session' ? { rateUnit: 'hour' } : {}),
