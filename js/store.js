@@ -178,6 +178,7 @@ export function remove(list, id) {
     if (list === 'tours') { unlink('bookings', 'tourId'); unlink('trips', 'tourId'); }
     if (list === 'acts') for (const c of ['tours', 'pitches', 'releases', 'trips']) unlink(c, 'actId');
     if (list === 'venues') unlink('pitches', 'venueId');
+    if (list === 'songs') unlink('recalls', 'songId');
     if (list === 'songs') d.releases.forEach(r => { if ((r.songIds || []).includes(id)) { r.songIds = without(r.songIds, id); touch(r); } });
     if (list === 'bookings') {
       drop('recalls', r => r.bookingId === id); drop('mixnotes', r => r.bookingId === id); unlink('trips', 'bookingId'); unlink('pitches', 'bookingId');
