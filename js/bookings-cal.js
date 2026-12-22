@@ -2,7 +2,7 @@
 // its row of view buttons, the filter chips under it, and "Coming up") around five views of the same bookings: the
 // month, two weeks and the week as day squares, three days and one day as a time grid.
 // Everything it needs from the page (js/pages/bookings.js) arrives in ctx; it never imports the page.
-//   ctx = { S, go, showBooking, newBooking, holdToDelete, exportCalendar, passes, filtersOn, root }
+//   ctx = { S, go, showBooking, newBooking, holdToDelete, setStatus, exportCalendar, passes, filtersOn, root }
 //   S: the page's state. Read S.mode ('month' | 'two' | 'week' | 'three' | 'day'), S.day (the one anchor day, always a
 //      date: every view is drawn around it), S.kind and S.act (the filter chips), S.all (Coming up in full).
 //      Change it only through go(patch, { top }).
@@ -16,6 +16,7 @@ import { moneyShown, sectionName, actWord } from './roles.js';
 import { runOfDay } from './ics.js';
 import { plusItems, plusSteps } from './plus.js';
 import { moreButton } from './more-menu.js';
+import { holdsDue } from './holds.js';
 import { isoOk, monthStart, addDays, safeColor, actStyle, tone, pill, multi, dateRange, sortByName, capital, KIND_CHIP, cardExtras, CAL_MODES, saveCalMode } from './bookings-kit.js';
 import { formerlyLine } from './bookings-kit.js'; // "formerly The Night Owls" under the name of a booking from before its act changed its name
 
@@ -149,6 +150,7 @@ export function calendarView(ctx) {
       h('div', { class: 'bk-head-actions' },
         moreButton([{ ico: '📆', label: 'Export calendar', sub: 'Your upcoming bookings as a calendar file (.ics)', id: 'bk-export', onclick: X.exportCalendar }, ...plusItems('calendar')], { name: 'More calendar tools', fk: 'bk-cal-more' }),
         h('button', { type: 'button', class: 'btn primary bk-new', onclick: () => X.newBooking({ date: newDate }) }, '+ New'))),
+    holdsDue(X), // one line, only when a hold's decide-by date is close or past
     h('section', { class: 'cal-panel box-dark bk-cal-panel', 'aria-label': 'Calendar' },
       views,
       h('div', { class: 'cal-nav' },
@@ -521,6 +523,7 @@ export function calendarSteps(ctx) {
   const mode = modeOf(X.S);
   return [
     { title: 'New booking', text: 'Add a show, a studio session, a rehearsal or anything else in the diary.', target: ['.bk-new'] },
+    { title: 'Holds to decide', text: 'Shows on hold whose decide-by date is close or past. Tap to confirm or release them.', target: ['#bk-holds-due'] },
     ...plusSteps('calendar', '.page-head .more-btn'),
     { title: 'Export calendar', text: moneyShown() ? 'Under More: saves your upcoming bookings as a calendar file for Apple, Google or Outlook Calendar, or to send to the band. No fees or deals go in it.' : 'Under More: saves your upcoming bookings as a calendar file for Apple, Google or Outlook Calendar.', target: ['.page-head .more-btn'] },
     { title: 'Views', text: 'Month, 2 weeks, Week, 3 days or Day. Tourbook opens on the one you picked here last.', target: ['.bk-views'] },

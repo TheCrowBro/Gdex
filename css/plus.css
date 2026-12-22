@@ -19,6 +19,10 @@
 /* end 04 */
 
 /* 05 holds */
+.hd-fields { display: grid; gap: 10px; padding: 2px 4px 10px; }
+.hd-fields .field input { width: 100%; min-width: 0; }
+.hd-open { display: grid; gap: 2px; width: 100%; min-height: var(--hit); padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+.hd-open:hover strong { text-decoration: underline; }
 
 /* end 05 */
 
