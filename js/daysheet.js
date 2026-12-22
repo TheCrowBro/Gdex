@@ -1,6 +1,6 @@
 // The day sheet: everything the band and crew need on the day of a show, session or rehearsal, built from the booking:
 // the times in the order the day runs, the venue and how to get in, the running order, who is playing, contacts, the
-// setlist, backline, hospitality, accommodation, how many are on the guest list, and notes. Never anything about money.
+// setlist, backline, hospitality, travel and hotels, how many are on the guest list, and notes. Never anything about money.
 // One data object (daySheetData) feeds the preview, the printout, the saved web page, the text for a band chat and the
 // link the band opens (daysheet.html), so they always agree. The document itself is drawn by js/daysheet-doc.js.
 //
@@ -13,6 +13,7 @@ import { bookingTitle, actName, venueOf, addMinutes, fmtMin, fmtDur, setlistLeng
 import { printElement, docPage, saveFile, fileName } from './print.js';
 import { pack } from './link-pack.js';
 import { shareBase } from './version.js';
+import { travelOf, staysOf } from './blocks/travel.js';
 import { sheetTutorial } from './tour.js';
 import { cleanDaySheet, toLink, nightOrder, renderDaySheet, daySheetTextFrom, dsDocCss, EMAIL, TIME_LABELS } from './daysheet-doc.js';
 
@@ -26,18 +27,20 @@ const GROUP = { band: 'Band', session: 'Session player', crew: 'Crew', contact: 
 const ids = v => (Array.isArray(v) ? v : []);
 
 /* ------------------------------- what goes on it ------------------------------- */
-// The two things a person may want to leave off. Remembered on this device; where it cannot store them (a private
+// The things a person may want to leave off. Remembered on this device; where it cannot store them (a private
 // window), the choice still holds until the app is closed, so nothing that was taken off goes back on.
 export const PARTS = [
   ['guestNames', 'Guest list names and +1s', false, 'The guest count is always on it'],
   ['notes', 'Booking notes', true, 'Check they say nothing private first'],
+  ['travelRefs', 'Travel & hotel references', false, 'Anyone with one may be able to change the booking'], // offered only when there is one
 ];
 const KEY = 'tourbook-daysheet';
 let unsaved = null;
 export const choices = () => { let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* defaults */ } if (unsaved) saved = unsaved; return Object.fromEntries(PARTS.map(([k, , on]) => [k, typeof saved[k] === 'boolean' ? saved[k] : on])); };
 const remember = inc => { try { localStorage.setItem(KEY, JSON.stringify(inc)); unsaved = null; } catch { unsaved = { ...inc }; } };
 export const sameChoices = (a, c) => PARTS.every(([k]) => !!(a && a[k]) === !!(c && c[k]));
-const ALL = { guestNames: true, notes: true };
+const ALL = { guestNames: true, notes: true, travelRefs: true };
+const hasRefs = b => [...travelOf(b), ...staysOf(b)].some(x => x.ref);
 
 /* ------------------------------- the data ------------------------------- */
 // The booking's times in the order the day runs, after-midnight ones last: [{ k, t, n }]. Shows: load-in, soundcheck,
@@ -114,6 +117,9 @@ export function daySheetData(b, inc = choices()) {
     hospitality: str(b.hospitality), accommodation: str(b.accommodation),
     guests: count || cap ? { count, cap, names: inc.guestNames ? gl.filter(g => str(g.name)).map(g => ({ name: str(g.name), plus: plus(g) })) : [] } : null,
     notes: inc.notes ? str(b.notes) : '',
+    // Never their notes, which may name a price; references only when ticked.
+    travel: travelOf(b).map(({ notes, ref, ...t }) => ({ ...t, ref: inc.travelRefs ? ref : '' })),
+    stays: staysOf(b).map(({ notes, ref, ...t }) => ({ ...t, ref: inc.travelRefs ? ref : '' })),
   });
 }
 
@@ -291,13 +297,14 @@ export function openDaySheet(bookingId, opts) {
     linkP.then(u => { if (n !== seq || !u) return; url = u; linkArea.value = u; openLink.href = u; email.fill(u); drawQr(); }).catch(e => { if (n === seq) toast('Could not make the link: ' + (e.message || e)); });
   };
 
+  const refs = hasRefs(get());
   const partsSub = h('span', { class: 'twirl-sub' });
-  const drawPartsSub = () => { partsSub.textContent = `Guest names ${inc.guestNames ? 'on' : 'off'} · notes ${inc.notes ? 'on' : 'off'}`; };
+  const drawPartsSub = () => { partsSub.textContent = `Guest names ${inc.guestNames ? 'on' : 'off'} · notes ${inc.notes ? 'on' : 'off'}${refs ? ` · references ${inc.travelRefs ? 'on' : 'off'}` : ''}`; };
   const parts = h('details', { class: 'twirl ds-parts' },
     h('summary', null, h('span', { class: 'twirl-ico', 'aria-hidden': 'true' }, '☑'), h('span', null, h('span', { class: 'twirl-name' }, 'What goes on it'), partsSub)),
     h('div', { class: 'twirl-body' },
-      PARTS.map(([k, label, , hint]) => h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: inc[k], 'aria-label': label, onchange: e => { inc[k] = e.target.checked; remember(inc); drawPartsSub(); refresh(true); redraw(); } }), h('span', null, label, h('em', null, ' · ' + hint)))),
-      h('p', { class: 'small muted' }, 'Always on it: times, where and how to get in, running order, line-up and contacts, setlist, backline, hospitality and the guest count.'),
+      PARTS.filter(([k]) => k !== 'travelRefs' || refs).map(([k, label, , hint]) => h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: inc[k], 'aria-label': label, onchange: e => { inc[k] = e.target.checked; remember(inc); drawPartsSub(); refresh(true); redraw(); } }), h('span', null, label, h('em', null, ' · ' + hint)))),
+      h('p', { class: 'small muted' }, 'Always on it: times, where and how to get in, running order, line-up and contacts, setlist, backline, hospitality, travel and hotels, and the guest count.'),
       h('p', { class: 'small muted' }, 'Never on it: the deal, fees, ticket price, settlement, budget, rates or invoices.')));
   drawPartsSub();
 

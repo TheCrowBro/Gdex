@@ -1831,6 +1831,18 @@ PDFs with a record (`db.files`, whose bytes travel as the tickets' do). `tests/s
 
 <!-- 03 travel & hotels -->
 
+#### Travel & hotels (`js/blocks/travel.js`)
+
+A box on every booking (`travel`, order 18, The day): `booking.travel` and `booking.stay`, each row opening its form (five
+fields in view, the rest under More details). The closed line gives the next journey and the number of hotels; the older
+`booking.accommodation` text shows as a line. `travelOf(b)` and `staysOf(b)` read whatever is stored as text, in the order it
+happens, and are what the day sheet uses. A copy (`copyOf`) leaves both behind.
+
+The day sheet (`js/daysheet-doc.js`) has `travel` and `stays` **only when there are any**: the keys are absent otherwise, so
+the fingerprint of a sheet sent before they existed is the same and it still reads as sent. References go on it only with
+`travelRefs` ticked under What goes on it (off by default, offered only when there is one); the entries' notes never do,
+because they may name a price. `tests/specs/x03-travel.cjs`.
+
 <!-- end 03 -->
 
 <!-- 04 away -->
