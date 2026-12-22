@@ -6,6 +6,7 @@ import { h, toast, fmtShort, todayISO, ymd } from '../util.js';
 import { moreButton } from '../more-menu.js';
 import { byId } from '../store.js';
 import { sheetTutorial } from '../tour.js';
+import { paidLine, paidTick, paidAllItem } from '../payouts.js';
 import { settle, currency, markCheck, dealSummary, bookingTitle } from '../model.js';
 import { num, saveBooking, rowsSheet, copyText, plural, docHead, docFoot, printDoc, saveDoc, textDate, refocus, money } from '../show-common.js';
 
@@ -136,8 +137,9 @@ export default {
   id: 'settlement', title: 'Settlement', icon: '🧾', order: 60,
   kinds: ['show'],
   summary(b) {
-    if (!hasFigures(b)) return isSettled(b) ? 'Settled' : 'Not settled yet';
-    return `Profit ${money(settle(b).profit)}` + (isSettled(b) ? ' · settled' : '');
+    const paid = paidLine(b), more = paid ? ' · ' + paid : ''; // '2 of 4 paid', only while someone is owed
+    if (!hasFigures(b)) return isSettled(b) ? 'Settled' + more : 'Not settled yet';
+    return `Profit ${money(settle(b).profit)}` + (isSettled(b) ? ' · settled' : '') + more;
   },
   render(b, ctx = {}) {
     const sym = ctx.sym || currency(), m = n => money(n, sym);
@@ -207,12 +209,13 @@ export default {
           r.profit < 0 && h('p', { class: 'warn' }, `The night lost ${m(-r.profit)}. The amounts below are each person’s share of the loss.`),
           zero && h('p', { class: 'warn' }, 'Every share is 0, so no one is paid.'),
           h('div', { class: 'sh-pay' }, ppl.map(p => {
-            const out = r.payouts.find(x => x.personId === p.id) || { amount: 0 }, id = 'sh-w-' + p.id;
+            const out = r.payouts.find(x => x.personId === p.id) || { personId: p.id, amount: 0 }, id = 'sh-w-' + p.id;
             return h('div', { class: 'sh-pay-row' },
               h('div', { class: 'sh-pay-who' }, h('strong', null, p.name || 'No name'), p.role && h('span', { class: 'small muted' }, p.role)),
               h('div', { class: 'sh-pay-share' }, h('label', { for: id, class: 'small muted' }, 'Share'),
                 h('input', { id, type: 'number', min: 0, step: 0.5, inputMode: 'decimal', value: weightOf(b, p.id), 'aria-label': `Share for ${p.name || 'this person'}`, onchange: e => setShare(b, p.id, e.target.value) })),
-              h('b', { class: 'sh-pay-amt' }, m(out.amount)));
+              h('b', { class: 'sh-pay-amt' }, m(out.amount)),
+              paidTick(b, out, sym));
           })),
         ]);
 
@@ -232,13 +235,14 @@ export default {
           { ico: '🖨', label: 'Print', sub: 'The settlement sheet for the promoter and the band', id: 'sh-st-print', onclick: () => printDoc(doc()) },
           { ico: '⬇', label: 'Save', sub: 'The sheet as a file to keep or send', id: 'sh-st-save', onclick: () => saveDoc(`Settlement – ${bookingTitle(fresh(b))}`, doc()) },
           { ico: '📋', label: 'Copy text', sub: 'To paste into a message', id: 'sh-st-copy', onclick: () => copyText(settlementText(fresh(b), sym), 'Settlement copied') },
+          paidAllItem(b, sym),
           ppl.length > 0 && !equal && { ico: '⚖', label: 'Equal shares again', sub: 'Everyone back to a share of 1', id: 'sh-st-equal', onclick: () => { if (setS(b, { shares: {} })) toast('Everyone back to an equal share'); } },
         ], { name: 'More settlement tools', fk: 'sh-st-more' })));
   },
   tutorial: [
     { title: 'The door', text: 'Type the ticket count, comps and what the promoter handed over. Tourbook works out what the deal pays, takes off the deposit and shows anything still owed.', target: ['#blk-settlement .sh-st-inputs', '#blk-settlement'] },
     { title: 'Merch and costs', text: 'Count each merch item in and out, and add the night’s costs. The show’s budget lines count too.', target: ['#sh-st-merch'] },
-    { title: 'Payouts', text: 'The profit split between everyone on the show. Make a share 2 for a double share, or 0 to leave someone out.', target: ['#blk-settlement .sh-pay', '#blk-settlement .sh-st-totals'] },
+    { title: 'Payouts', text: 'The profit split between everyone on the show. Make a share 2 for a double share, or 0 to leave someone out. After the show, tick Paid when they have it.', target: ['#blk-settlement .sh-pay', '#blk-settlement .sh-st-totals'] },
     { title: 'Settle up', text: 'Mark settled when it’s done. Under More: print, save or copy the sheet for the promoter and the band, and put everyone back to an equal share.', target: ['#blk-settlement .sh-st-actions'] },
   ],
 };
