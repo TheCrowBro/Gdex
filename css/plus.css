@@ -455,6 +455,7 @@ body.sv-open { overflow: hidden; }
 /* end b15 */
 
 /* b16 loan log */
+#ln-due > span:first-child { min-width: 0; overflow-wrap: anywhere; }
 
 /* end b16 */
 
