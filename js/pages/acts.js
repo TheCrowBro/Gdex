@@ -27,6 +27,7 @@ import { actWord } from '../roles.js';
 import { withMore, plusSteps, plusItems } from '../plus.js';
 import { wishOf } from '../model.js'; // the wish list (js/wishes.js): the ⭐ on a card, and its row under an act's More
 import { moreButton } from '../more-menu.js';
+import { seenWith } from '../buddies.js';
 // Sample work (item 15): its link on the act's form and its QR code on the act's card (a producer, a manager, Jack of Trades).
 import { sampleField, sampleFormReady, sampleSave, samplePart, sampleStep, sampleFormStep } from '../acts-sample.js';
 
@@ -322,11 +323,12 @@ function seenPanel(a, onPage = false) {
   return [
     h('div', { class: 'ac-pnl-head' }, onPage ? h('h3', { id: 'ac-h-seen' }, 'Times seen') : h('strong', null, 'Times seen'), best),
     list.length ? h('ol', { class: 'ac-seen-list', 'aria-label': `Times you saw ${a.name || 'this act'}` }, list.map(s => {
-      const r = ratingOf(s), where = seenWhere(s), was = formerlyOn(a, s.date);
+      const r = ratingOf(s), where = seenWhere(s), was = formerlyOn(a, s.date), who = seenWith(a, s);
       return h('li', { class: 'ac-seen' },
         h('div', { class: 'ac-seen-main' },
           h('span', { class: 'ac-seen-when' }, h('b', null, seenDate(s.date)), where && h('span', { class: 'muted' }, ' · ' + where)),
           was && h('span', { class: 'ac-as' }, `as ${was}`), // a night from before the act changed its name
+          who && h('span', { class: 'small muted' }, who),
           r != null ? scoreBar(r) : h('span', { class: 'small muted' }, 'No score'),
           s.notes && h('p', { class: 'small ac-seen-notes' }, s.notes)),
         h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Edit the time you saw them on ${seenDate(s.date)}`, onclick: () => logSighting(a, s) }, '✎'));

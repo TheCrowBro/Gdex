@@ -45,7 +45,7 @@ export const PLUS = [
   { n: 50, place: 'money', id: 'px-tax', ico: '🗂️', label: 'Tax pack', sub: 'The year’s records in one download', roles: WORK, file: './tax-pack.js', fn: 'openTaxPack', ready: false },
   { n: 56, place: 'card', id: 'px-tip', ico: '💸', label: 'Tip jar', sub: 'A QR code for the stage or merch table', roles: WORK, file: './tip-jar.js', fn: 'openTipJar', ready: false },
   { n: 58, place: 'acts', id: 'px-scouting', ico: '🔭', label: 'Scouting board', sub: 'Acts side by side, from watching to signed', roles: ['all', 'scout', 'producer', 'manager'], when: () => db.acts.length > 0, file: './scouting.js', fn: 'openScouting', ready: false },
-  { n: 59, place: 'acts', id: 'px-buddies', ico: '🍻', label: 'Gig buddies', sub: 'Who you went with, and who owes what', roles: FANS, file: './buddies.js', fn: 'openBuddies', ready: false },
+  { n: 59, place: 'acts', id: 'px-buddies', ico: '🍻', label: 'Gig buddies', sub: 'Who you went with, and who owes what', roles: FANS, file: './buddies.js', fn: 'openBuddies', ready: true },
 ];
 const MONEY = ['money'];
 const shown = (p, place, ctx) => p.ready && p.place === place && (!p.roles || p.roles.includes(roleId())) && (!MONEY.includes(place) || moneyShown()) && (!p.when || p.when(ctx));
