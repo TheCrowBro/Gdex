@@ -10,6 +10,7 @@ import { setlistPlan, shortKey } from './setlist.js';
 import { keepAwake, letSleep, pref } from './tools-ui.js';
 import { bookingTimer } from './tools-timer.js';
 import * as click from './stage-click.js';
+import { lyricsControl } from './lyrics-scroll.js';
 
 const KEY = 'tourbook-stage', KEEP = 20 * 60000; // where it was, for a view closed by mistake mid-set: { id, item, at }
 const plain = t => !String(t || '').trim() || /^standard$/i.test(String(t).trim());
@@ -108,7 +109,7 @@ export function openStage(setlistId, { bookingId = '' } = {}) {
   }
 
   /* ------------------------------- moving ------------------------------- */
-  const getSong = () => { const s = steps[at]; return !s || s.isBreak ? null : { id: s.it.songId || '', title: s.title, bpm: Number(s.bpm) || 0, key: s.key || '' }; };
+  const getSong = () => { const s = steps[at]; return !s || s.isBreak ? null : { id: s.it.songId || '', item: s.it.id || `n${at}`, note: String(s.it.note || ''), dur: Number(s.dur) || 0, title: s.title, bpm: Number(s.bpm) || 0, key: s.key || '' }; };
   const tell = name => { for (const n of extra.children) n.dispatchEvent(new CustomEvent(name)); };
   function to(i) {
     const j = Math.max(0, Math.min(steps.length - 1, i)); if (j === at) return;
@@ -122,11 +123,11 @@ export function openStage(setlistId, { bookingId = '' } = {}) {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); state.close(); return; }
     if (e.key === 'Tab') {
       e.preventDefault(); e.stopPropagation();
-      const all = [back, on, ...bar.querySelectorAll('button')].filter(b => !b.hidden && !b.disabled), i = all.indexOf(document.activeElement);
+      const all = [back, on, ...el.querySelectorAll('.sv-bar button, .sl-foot button')].filter(b => !b.hidden && !b.disabled), i = all.indexOf(document.activeElement);
       all[(i + (e.shiftKey ? -1 : 1) + all.length) % all.length].focus(); return;
     }
     // Space and Enter press a button at the top that was reached with Tab; everywhere else they go on.
-    if ((e.key === ' ' || e.key === 'Enter') && bar.contains(document.activeElement)) { e.stopPropagation(); return; }
+    if ((e.key === ' ' || e.key === 'Enter') && document.activeElement.closest('.sv-bar, .sl-foot')) { e.stopPropagation(); return; }
     const d = NEXT.includes(e.key) ? 1 : BACK.includes(e.key) ? -1 : 0;
     if (!d && e.key !== 'Home' && e.key !== 'End') return;
     e.preventDefault(); e.stopPropagation();
@@ -160,6 +161,7 @@ export function openStage(setlistId, { bookingId = '' } = {}) {
   // The setlist click's one control (js/stage-click.js clickControl(getSong) → an element), when there is one. It hears
   // 'stage-song' after every change of song and 'stage-close' as the view closes; getSong() is null on a break.
   if (typeof click.clickControl === 'function') { try { const c = click.clickControl(getSong); if (c) extra.append(c); } catch (e) { console.error(e); } }
+  try { extra.append(lyricsControl(getSong)); } catch (e) { console.error(e); } // the song's words (js/lyrics-scroll.js), told the same way
   document.addEventListener('keydown', keys, true); document.addEventListener('focusin', guard, true);
   document.addEventListener('visibilitychange', seen); document.addEventListener('fullscreenchange', onFs);
   try { history.pushState({ tourbookStage: true }, ''); pushed = true; } catch { /* no history here: ✕ and Escape still close it */ }
