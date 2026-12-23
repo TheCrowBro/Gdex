@@ -10,7 +10,7 @@ const LEG = process.env.TOURBOOK_LICENCE === 'on' ? 'on' : 'off', shots = proces
   const seed = (cases, weights = {}) => page.evaluate(([c, w]) => import('./js/store.js').then(s => s.update(d => { d.cases = c; d.gear.forEach(g => { delete g.weight; if (g.id in w) g.weight = w[g.id]; }); })), [cases, weights]).then(() => sleep(250));
   const read = list => page.evaluate(l => import('./js/store.js').then(s => JSON.parse(JSON.stringify(s.db[l]))), list);
   const text = async () => (await topSheet(page).innerText()).replace(/\u00a0/g, ' ');
-  const answer = () => page.locator('.cl .aw-answer').innerText();
+  const answer = () => page.locator('.cl .aw-answer').innerText().then(t => t.replace(/\u00a0/g, ' '));
   const closeAll = async () => { while (await page.locator('.sheet').count()) { await page.keyboard.press('Escape'); await sleep(150); } };
   const openIt = async () => { await closeAll(); await go(page, 'backline'); await moreTool(page, 'Case list'); await page.waitForSelector('.sheet .cl'); await sleep(200); };
   const save = async () => { await topSheet(page).locator('button[type=submit]').click(); await sleep(350); };
@@ -130,7 +130,7 @@ const LEG = process.env.TOURBOOK_LICENCE === 'on' ? 'on' : 'off', shots = proces
   await page.setViewportSize({ width: 320, height: 640 }); await page.evaluate(() => { document.documentElement.dataset.text = 'xlarge'; }); await sleep(250);
   const wide = () => page.evaluate(() => [...document.querySelectorAll('.sheet, .sheet-body, .cl')].filter(e => e.scrollWidth > e.clientWidth + 1).length + (document.documentElement.scrollWidth > innerWidth ? 1 : 0));
   await openIt(); ok('320 px, large text: the sheet does not scroll sideways', (await wide()) === 0); await shot('320');
-  await page.locator('.cl-row').first().click(); await sleep(300); ok('nor the form', (await wide()) === 0); await shot('320-form'); await page.keyboard.press('Escape');
+  await page.locator('.cl-row').first().click(); await sleep(300); ok('nor the form, where an item’s cases read in full', (await wide()) === 0 && await topSheet(page).locator('.checks').evaluate(e => e.scrollWidth <= e.clientWidth + 1)); await shot('320-form'); await page.keyboard.press('Escape');
   await moreTool(page, 'Print or copy', '.cl'); await sleep(300); ok('nor the paper’s sheet', (await wide()) === 0); await shot('320-paper');
   if (shots) {
     await page.setViewportSize({ width: 420, height: 900 });

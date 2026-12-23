@@ -57,7 +57,7 @@ const overText = kg => (overBy(kg) ? `${overBy(kg).toLocaleString()} ${weightUni
 const weightLine = c => (c.kg > 0 ? say(c.kg) : 'No weight yet') + (c.kg > 0 && (c.missing || c.bare) ? ` so far (${[c.missing && plural(c.missing, 'item'), c.bare && 'the case'].filter(Boolean).join(' and ')} not weighed)` : '');
 function answer(list) {
   const kg = list.reduce((n, c) => n + c.kg, 0), over = list.filter(c => overBy(c.kg)).length, part = list.some(c => c.missing || c.bare);
-  return [plural(list.length, 'case'), kg > 0 && say(kg) + (part ? ' so far' : ''), over && `${over} over ${limitOf(level())} ${weightUnit()}`].filter(Boolean).join(' · ');
+  return [plural(list.length, 'case'), kg > 0 && say(kg) + (part ? ' so far' : ''), over && `${over} over ${limitOf(level())} ${weightUnit()}`].filter(Boolean).map(x => x.replace(/ /g, '\u00a0')).join(' · '); // breaks between the parts only
 }
 
 /* ------------------------------- forms ------------------------------- */
@@ -74,6 +74,7 @@ function editCase(rec = {}) {
       { key: 'notes', label: 'Notes', placeholder: 'Lock code, wheels, where it goes…' },
     ],
     onReady: form => {
+      form.classList.add('cl-form');
       // The weight as it is packed, under the list.
       const boxes = [...form.querySelectorAll('.checks input[type=checkbox]')], own = form.querySelector('[data-key=empty]'), sum = h('p', { class: 'cl-sum', role: 'status' });
       const draw = () => { const c = weigh(items.filter((g, i) => boxes[i] && boxes[i].checked), own.value === '' ? '' : weightTyped(own.value)), over = overText(c.kg);
@@ -154,7 +155,7 @@ export function openCases() {
     if (!list.length) body.replaceChildren(empty('List what’s in each case, and see which are too heavy to fly.', add));
     else body.replaceChildren(...[
       h('div', { class: 'aw-head' }, h('p', { class: 'aw-answer', role: 'status' }, answer(list)),
-        h('div', { class: 'more-head' }, moreButton([{ ico: '🖨', label: PAPER, sub: 'Contents and serials, for customs or a carnet', id: 'cl-paper', onclick: openPaper }], { name: 'More case tools', fk: 'cl-more' }), add)),
+        h('div', { class: 'ml-end' }, moreButton([{ ico: '🖨', label: PAPER, sub: 'Contents and serials, for customs or a carnet', id: 'cl-paper', onclick: openPaper }], { name: 'More case tools', fk: 'cl-more' }), add)),
       h('div', { class: 'seg wide', role: 'group', 'aria-label': 'Weight limit for one case' }, LEVELS.map(v => h('button', { type: 'button', class: v === level() ? 'on' : '', 'aria-pressed': String(v === level()), 'data-fk': 'cl-l-' + v,
         onclick: () => { try { localStorage.setItem(LIMIT_KEY, v); } catch { /* not kept */ } draw(); } }, limitOf(v) ? `${limitOf(v)} ${weightUnit()}` : 'No limit'))),
       twice(list),
