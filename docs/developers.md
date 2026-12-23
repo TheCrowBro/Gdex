@@ -2394,6 +2394,20 @@ Their lines in `js/plus.js` are numbered 31 to 60. New lists: `docs` (when docum
 
 <!-- b15 case list -->
 
+**Case list** (`js/cases.js`). `db.cases` holds `{ id, name, gearIds, empty, notes }`: `empty` is the case's own weight in kg (`''`
+while it is not known, 0 for one that weighs next to nothing). `gear.weight` is one item's weight in kg. A case holds every one of
+an item that is owned (`qtyOf`), so four SM58s weigh four times; ones packed apart are two items in Backline.
+
+* `openCases()`: Backline → ⋯ More. The answer ("6 cases · 84 kg · 2 over 23 kg"), the limit, the cases over it first and then by
+  name, and gear in no case, folded. What is not weighed is always said ("so far"), and an item in two cases is named: it counts in each.
+* `weightUnit()`: `'lb'` where people weigh in pounds, else `'kg'` (Britain drives in miles, `js/legs.js` `unit()`, but weighs in kg).
+  Everything is stored in kg; `weightShown(kg)` and `weightTyped(value, was)` go to a form and back, and a weight left as it was
+  keeps the stored figure exactly. The limits are what airlines say in each unit: 23 and 32 kg, 50 and 70 lb.
+* The limit picked is this device's: `localStorage` `tourbook-case-limit` (`'light'`, `'heavy'` or `'none'`).
+* `weightText(g)` and `casesText(id)`: the item's sheet, only when set. The gear form keeps Weight and Notes in a closed fold.
+* ⋯ More → Print or copy: each case with contents, serials and weights. Values only when ticked, and only where money is shown
+  (`moneyShown()`); an item in two cases counts once in the total value. `tests/specs/y15-cases.cjs`.
+
 <!-- end b15 -->
 
 <!-- b16 loan log -->

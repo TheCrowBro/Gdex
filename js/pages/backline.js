@@ -17,6 +17,8 @@ import { gearActId, gearPaidBy, gearWorth, gearInvested, earlierNames } from '..
 import { actWord, moneyShown, gearByBand } from '../roles.js';
 import { careLine, careText, logCare, openGearCare } from '../gear-care.js'; // the thirty, 26
 import { photosOf, cardPhoto, photoFold, openTheftReport, loadPhotos, inventoryPhotos, printWithPhotos, PHOTO_CSS } from '../gear-photos.js'; // the thirty, 27
+import { weightUnit, weightShown, weightTyped, weightText, casesText } from '../cases.js'; // the next thirty, 15
+import { foldFields } from '../blocks/travel.js';
 
 // What the page is showing. Kept here so it survives the redraw after every change.
 const S = { view: 'items', q: '', owner: '' }; // owner: '' everyone, 'band' (nobody's own), or a person's id
@@ -300,6 +302,7 @@ function openGearNow(id) {
         row(`For ${actWord()}`, gearActId(g) ? actLabel(byId('acts', gearActId(g))) : null),
         row('Paid by', paidLabel(g)),
         row('Where it is', g.location),
+        row('Weight', weightText(g)), row('In case', casesText(id)), // the next thirty, 15: only when set
         row('Care', care && h('button', { type: 'button', class: 'bl-link', id: 'bl-care', 'data-fk': 'bl-care', onclick: () => openGearCare({ gearId: id }) }, care + '\u00a0›')),
         row('Notes', g.notes)),
       h('div', { class: 'actions bl-sheet-actions' },
@@ -370,7 +373,7 @@ function editGearNow(g = {}, onSaved) {
   openForm({
     title: cur.id ? 'Edit item' : 'Add item',
     saveLabel: cur.id ? 'Save' : 'Add item',
-    values: { qty: 1, ...cur, category: cur.category || 'Other', owner: ownerOk ? cur.owner : '', actId: gearActId(cur), paidBy: gearPaidBy(cur) },
+    values: { qty: 1, ...cur, weight: weightShown(cur.weight), category: cur.category || 'Other', owner: ownerOk ? cur.owner : '', actId: gearActId(cur), paidBy: gearPaidBy(cur) },
     fields: [
       { key: 'name', label: 'Item', required: true, placeholder: 'e.g. Telecaster, Bass amp, SM58' },
       { key: 'category', label: 'Category', type: 'select', options: cats },
@@ -382,13 +385,15 @@ function editGearNow(g = {}, onSaved) {
       { key: 'owner', label: 'Whose it is', type: 'select', options: [['', 'Nobody / the band'], ...peopleSorted().map(p => [p.id, (p.name || 'Unnamed') + (p.role ? ' · ' + p.role : '')])] },
       ...bandFields(),
       { key: 'location', label: 'Where it is', list: locations(), placeholder: PLACE_HINT },
+      { key: 'weight', label: `Weight of one (${weightUnit()})`, type: 'number', min: 0, step: 'any' },
       { key: 'notes', label: 'Notes', type: 'textarea', placeholder: 'Strings and setup, quirks, what is in the case…' },
     ],
+    onReady: form => foldFields(form, ['weight', 'notes'], 'Weight and notes', [weightText(cur), String(cur.notes || '').trim().split('\n')[0]]),
     onSave: v => {
       const name = String(v.name || '').trim();
       if (!name) return toast('Give the item a name first.');
       const stored = upsert('gear', withBand({ ...v, name, make: String(v.make || '').trim(), model: String(v.model || '').trim(), serial: String(v.serial || '').trim(),
-        location: String(v.location || '').trim(), qty: Math.max(1, num(v.qty, { min: 1, whole: true }) || 1), value: num(v.value), owner: v.owner || '' }));
+        location: String(v.location || '').trim(), qty: Math.max(1, num(v.qty, { min: 1, whole: true }) || 1), value: num(v.value), weight: weightTyped(v.weight, cur.weight), owner: v.owner || '' }));
       if (!stored) return; // refused by the licence (read-only): nothing was stored, and the licence's sheet says so
       if (foldsOn(db.gear)) F.open.add(gearActId(stored)); // its fold is open on the page, so it is there to see
       // Fewer owned now than a booking ahead needs: say so (each such booking is marked on the item's sheet).
