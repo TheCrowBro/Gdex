@@ -403,6 +403,13 @@ body.sv-open { overflow: hidden; }
 /* end b02 */
 
 /* b03 setlist flow check */
+.sf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; } .sf p { margin: 0; overflow-wrap: anywhere; }
+.sf-tempo { display: grid; gap: 4px; margin: 0; } .sf-tempo figcaption { overflow-wrap: anywhere; }
+.sf-tempo svg { display: block; width: 100%; max-width: 480px; overflow: visible; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; } .sf-tempo circle { fill: var(--accent); stroke: var(--bg); }
+.sf-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.sf-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: var(--hit); margin: 0; font: inherit; color: inherit; text-align: start; } .sf-row > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.sf-all { justify-self: center; }
+.sg-item.sf-here { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 
 /* end b03 */
 

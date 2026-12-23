@@ -2346,6 +2346,18 @@ Their lines in `js/plus.js` are numbered 31 to 60. New lists: `docs` (when docum
 
 <!-- b03 setlist flow check -->
 
+#### 03 Setlist flow check (`js/set-flow.js`)
+
+The setlist editor's ⋯ More → **Check the flow**, once there are two songs. It reads and never writes, and keeps nothing.
+
+* `flowFindings(list, { target, bookingId })` → `[{ kind, id, text }]`, `id` the setlist item to go to. Kinds: `over`, `under`
+  (`fitNote`), `length`, `slow` (three or more under 90 BPM), `key` (three or more), `tempo` (50 BPM or more), `tuning`, `capo`.
+* Only a library song straight after another is compared: a set break, the start of the encore, a free item (a drum solo) or a
+  deleted song resets everything. A song with no BPM or key ends a run and is counted in “Not checked”.
+* A song has no capo field: it is read from the item's note (“capo 2”), then from the tuning.
+* The slot is the editor's. With none, and not opened from a booking, it is the next show's that uses the setlist, and says so.
+* `tests/specs/y03-set-flow.cjs`.
+
 <!-- end b03 -->
 
 <!-- b04 last played here -->
