@@ -40,7 +40,7 @@ const addAll = (to, from, sign = 1) => from.list().reduce((t, e) => t.add(e, sig
 const came = f => addAll(addAll(sums(), f.earned), f.merch);
 const kept = f => addAll(addAll(came(f), f.costs, -1), f.miles, -1);
 // One show. bare: 1 with no cost and no mileage entered; fuel: the part of the mileage already in its costs as Fuel.
-function figures(b) {
+export function figures(b) {
   const f = blank(), x = clean(b), s = settle(x), inv = incomeInvoice(x), trips = tripsOf(b.id), miles = sums();
   trips.forEach(t => miles.add(tripCurrency(t), tripValue(t)));
   f.fuel = r2(Math.min(miles.mine, x.budget.filter(c => c.cat === 'Fuel').reduce((t, c) => t + Math.max(0, num(c.amount)), 0)));

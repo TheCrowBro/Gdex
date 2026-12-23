@@ -19,6 +19,7 @@ import { renderDaySheet, dsDocCss } from './daysheet-doc.js';
 import { printElement } from './print.js';
 import { PLUS } from './plus.js';
 import { legLine } from './legs.js';
+import { budgetLine, openTourBudget } from './tour-budget.js';
 
 /* ------------------------------- the sums ------------------------------- */
 const AGREED = ['confirmed', 'advanced', 'done', 'settled'];
@@ -133,6 +134,7 @@ export function openTour(id) {
     const head = [h('h3', { class: 'tr-name' }, nameOf(t)), h('p', { class: 'muted small tr-dates' }, [actName(t.actId), span(T)].filter(Boolean).join(' · '))];
     const add = h('button', { type: 'button', class: 'btn primary', id: 'tr-add', 'data-fk': 'tr-add', onclick: () => addShows(id) }, '+ Add shows');
     const tools = h('div', { class: 'tr-tools' }, moreButton([
+      { ico: '💰', label: 'Budget', sub: 'What you planned, and what it costs', show: moneyShown(), onclick: () => openTourBudget(id) },
       { ico: '📋', label: 'Day sheets', sub: 'Print them all as one document', show: T.shows > 0, onclick: () => printSheets(id) },
       { ico: '✎', label: 'Edit tour', sub: 'Its name and notes, or delete it', onclick: () => editTour(byId('tours', id) || t) },
     ], { name: 'More tour tools', fk: 'tr-more' }), add);
@@ -152,6 +154,7 @@ export function openTour(id) {
     return [head,
       h('div', { class: 'stats' }, stat(String(T.shows), T.shows === 1 ? 'show' : 'shows'), stat(String(T.days), T.days === 1 ? 'day' : 'days'), moneyShown() && stat(sumsNode(T.agreed), 'fees agreed')),
       moneyShown() && some(T.open) && h('p', { class: 'muted small tr-open' }, `${plural(T.openShows, 'show')} not agreed yet: ${sumsText(T.open)} more.`),
+      budgetLine(t),
       tools,
       played.length > 0 && fold(`Played (${played.filter(isShow).length})`, 'tr-played', playedOpen, o => { playedOpen = o; }, played),
       h('div', { class: 'list tr-shows' }, seen),
@@ -227,7 +230,7 @@ sheetTutorial('Tour', () => [
   { title: 'At a glance', text: `How many shows, over how many days${moneyShown() ? ', and the fees agreed. Holds and offers are not counted until you confirm them' : ''}.`, target: ['.stats'] },
   { title: 'The shows', text: 'In order, with the days off and about how long the drive is between them. Tap one to open its page.', target: ['.tr-shows'] },
   { title: 'Add shows', text: 'Tick the shows that belong on this tour, or untick one to take it off.', target: ['#tr-add'] },
-  { title: 'More', text: 'Under More: every day sheet of the tour in one print, and its name and notes.', target: ['.more-btn'] },
+  { title: 'More', text: `Under More: ${moneyShown() ? 'a budget for the tour, ' : ''}every day sheet of the tour in one print, and its name and notes.`, target: ['.more-btn'] },
 ]);
 sheetTutorial('Add shows', () => [
   { title: 'Pick the shows', text: 'The nearest dates are first. Tick as many as you like.', target: ['.tr-pick'] },

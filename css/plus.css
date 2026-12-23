@@ -459,6 +459,9 @@ body.sv-open { overflow: hidden; }
 /* end b16 */
 
 /* b17 tour budget */
+.tbg-head { display: grid; gap: 4px; overflow-wrap: anywhere; }
+.tbg-row { flex-wrap: wrap; } .tbg-row > div { flex: 1 1 9rem; } .tbg-row > b { margin-left: auto; } /* large text on a small phone: the difference goes under */
+.tbg-fold { grid-column: 1 / -1; } .tbg-fold > summary { grid-template-columns: minmax(0, 1fr) auto; }
 
 /* end b17 */
 

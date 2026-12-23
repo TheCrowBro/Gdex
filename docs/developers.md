@@ -2401,6 +2401,20 @@ Their lines in `js/plus.js` are numbered 31 to 60. New lists: `docs` (when docum
 <!-- end b16 -->
 
 <!-- b17 tour budget -->
+### Tour budget (`js/tour-budget.js`, a tour's own ⋯ More → Budget)
+
+`tour.budget = { income, currency, code, country, lines: [{ id, cat, amount }] }` is the plan only, one line per category
+(`BUDGET_CATS`, and "On the night" for the settlement's own costs); deleting the budget takes the field away. It is stamped with
+your currency each time it is saved. `tourBudget(tour)` puts it against the tour's shows, or gives null without one:
+
+* Costs are `figures(b)` of `js/profit.js` for every show on the tour, cancelled ones too (the money was spent): the Costs box by
+  category, the night's costs, and mileage under Fuel, less the fuel already in that show's costs, so fuel counts once.
+* Fees are `tourTotals(tour).agreed` (holds and offers are not counted, and the fold says how many). Merch is not in it.
+* Only the budget's currency is compared. Fees and mileage in another are listed apart; a budget no longer in your currency shows
+  its plan, says why nothing is compared, and is in yours once edited.
+
+`budgetLine(tour)` is the one line in the tour's totals ("Budget: $300 over"; with only fees planned, "Budget: fees $500 short").
+`tests/specs/y17-tour-budget.cjs`.
 
 <!-- end b17 -->
 
