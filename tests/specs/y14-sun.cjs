@@ -51,7 +51,7 @@ const TIMES = [
   const editVenue = () => page.evaluate(() => import('./js/store.js').then(s => import('./js/pages/venues.js').then(m => m.editVenue(s.byId('venues', 's-lantern'))))).then(() => sleep(300));
   await editVenue();
   const fold = topSheet(page).locator('details.twirl').last();
-  ok('the venue’s form: Outdoors, under a closed More details', (await fold.getAttribute('open')) === null && /More details/.test(await fold.innerText()));
+  ok('the venue’s form: Outdoors, under a closed More details', (await fold.getAttribute('open')) === null && /More details\s+Indoors or outdoors/.test(await fold.innerText()));
   await fold.locator('summary').click(); await sleep(100);
   await fold.locator('[data-key=outdoor]').check(); await fold.scrollIntoViewIfNeeded(); await shot('venue-form');
   await topSheet(page).locator('button[type=submit]').click(); await sleep(400);

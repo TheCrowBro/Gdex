@@ -106,15 +106,15 @@ export const sheetSun = b => { const s = sunOf(b); return s && !s.yours ? s : nu
 export function sunLine(b) {
   if (!b || b.status === 'cancelled' || lastDay(b) < todayISO()) return null;
   const s = sunOf(b);
-  return s && h('p', { class: 'muted small bk-sun' }, h('span', { 'aria-hidden': 'true' }, '🌅 '), sunWords(s) + (s.yours ? ' (your time)' : ''));
+  return s && h('div', { class: 'muted small bk-sun' }, h('span', { 'aria-hidden': 'true' }, '🌅 '), sunWords(s) + (s.yours ? ' (your time)' : ''));
 }
 
 /* ------------------------------- the two forms ------------------------------- */
 // The venue form's tick, under More details. Returns what Save stores: true, or undefined for not outdoors.
 export function outdoorTick(form, v) {
   const box = h('input', { type: 'checkbox', 'data-key': 'outdoor', checked: v.outdoor === true });
-  form.append(h('div', { class: 'field wide' }, h('label', { class: 'check' }, box, h('span', null, 'Outdoors')), h('small', { class: 'muted' }, 'Bookings here say when the sun sets. It needs the map location.')));
-  foldFields(form, ['outdoor'], 'Outdoors', [v.outdoor === true && 'Outdoors ✓']);
+  form.append(h('div', { class: 'field wide' }, h('label', { class: 'check' }, box, h('span', null, 'Outdoors')), h('small', { class: 'muted' }, 'Ticked, bookings here say when the sun sets. It needs the map location.')));
+  foldFields(form, ['outdoor'], 'Indoors or outdoors', [v.outdoor === true && 'Outdoors']);
   return () => (box.checked ? true : undefined);
 }
 // The booking form's own answer, for a show or a diary entry: the venue's, unless it is picked here.
