@@ -112,7 +112,7 @@ const shots = process.env.SHOTS || '';
   const foot = await page.$$eval('.sg-ed-foot button', bs => bs.map(b => b.textContent.trim()));
   ok('the setlist’s foot: Stage view, More, Delete', foot.join('|') === '🎤 Stage view|⋯ More|Delete', foot.join('|'));
   await page.locator('[data-fk="sl-more"]').scrollIntoViewIfNeeded(); await sleep(250); await page.click('[data-fk="sl-more"]'); await sleep(250);
-  ok('More opens over the sheet, with each of its tools by name', (await page.$$eval('.more-item .more-name', e => e.map(x => x.textContent))).join('|') === 'Check the flow|Copy as text|Duplicate|Fill the time|Print' && await page.evaluate(() => { const r = document.getElementById('sl-print').getBoundingClientRect(); return !!document.elementFromPoint(r.x + 20, r.y + 10).closest('#sl-print'); }));
+  ok('More opens over the sheet, with each of its tools by name', (await page.$$eval('.more-item .more-name', e => e.map(x => x.textContent))).join('|') === 'Check the flow|Copy as text|Duplicate|Fill the time|Print|Songbook' && await page.evaluate(() => { const r = document.getElementById('sl-print').getBoundingClientRect(); return !!document.elementFromPoint(r.x + 20, r.y + 10).closest('#sl-print'); }));
   await shot('i11-editor-more');
   await key('Escape');
   ok('Escape closes the menu, not the sheet', (await page.locator('.more-menu').count()) === 0 && (await page.locator('.sheet').count()) === 1);

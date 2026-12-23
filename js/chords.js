@@ -205,3 +205,23 @@ function printSong(s, text, key, capo) {
     h('div', { class: 'cs-sub' }, [actName(s.actId), key && `Key ${key}`, capo && `Capo ${capo}`].filter(Boolean).join(' · ')),
     h('pre', { class: 'ch-doc' }, text)), '#print-root .ch-doc{white-space:pre-wrap;overflow-wrap:anywhere;font:10.5pt/1.5 ui-monospace,Menlo,Consolas,monospace;margin:14px 0 0}');
 }
+
+/* ------------------------------- for the songbook (js/songbook.js) ------------------------------- */
+// chordRows(text): line by line, { line, chords, own (a line of chords) }. viewOf(song): how this device shows it, { k, c }.
+// wordsOnly(text): the words with their chords and tab taken out, and the labels kept.
+export { read as chordRows, viewOf };
+export function wordsOnly(text) {
+  const out = [];
+  for (const { line, chords, own } of read(text)) {
+    if (TAB.test(line)) continue;
+    if (own) {
+      const label = /^\s*(?:\[[^\]]*\]|[A-Za-z][\w '’.-]*:)/.exec(line);
+      if (label && !chords.some(c => c.at < label[0].length)) out.push(label[0].trim());
+      continue;
+    }
+    const kept = line.replace(/\[[^[\]]*\]|\((?:[^()]|\([^()]*\))*\)/g, (all, at) => (chords.some(c => c.at > at && c.at < at + all.length) && chordLine(all.slice(1, -1)) ? '' : all));
+    if (kept === line) out.push(line.trimEnd());
+    else if (kept.trim()) out.push(kept.replace(/ {2,}/g, ' ').trim());
+  }
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
