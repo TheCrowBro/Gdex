@@ -2397,6 +2397,16 @@ setlist is read as it is now, so changes made to it since show. The sheet lists 
 
 <!-- b08 song requests -->
 
+**Song requests** (`js/requests.js`; under More in the Setlist box, on a show only, before or after it has a setlist).
+`booking.requests` is `[{ id, title, songId, kind: 'must'|'dont'|'moment', moment, note }]`: `moment` is the moment's name, and a
+moment may wait for its song. `openRequestsNow(id)` is the sheet (its way in, `requestsItem(b)`, goes through `gateWork`): a quick
+add over three lists. A typed title is matched to the song of that title in Songs, whatever its capitals, accents and punctuation;
+of two, to the one by the show's own act. It is matched again each time it is read, so a song added to Songs later, or deleted and
+added again, is found. "In the set" is the same song or the same title. Add to set puts a matched song at the end of the setlist
+and says when other bookings use that setlist too. A song is never both asked for and not to be played from the quick add.
+`requestsCount(b)` gives the closed box its "3 requests"; `requestsWarning(b)` is the box's line, or null, when a do-not-play song
+is in the set. Nothing of it goes on a day sheet. `tests/specs/y08-requests.cjs`.
+
 <!-- end b08 -->
 
 <!-- b09 personal call sheets -->

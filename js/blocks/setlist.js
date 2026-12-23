@@ -7,6 +7,7 @@ import { setlistLength, fmtDur, fmtMin, actName, markCheck, venueOf, bookingTitl
 import { openSetlist, newSetlist, printSetlist, stageView, setlistPlan, shortKey, fitNote, tickShows, hasSongs, setClock, plural } from '../setlist.js';
 import { moreButton } from '../more-menu.js';
 import { lastPlayedLine, copyOfSet } from '../last-played.js';
+import { requestsCount, requestsWarning, requestsItem } from '../requests.js';
 
 const byName = (a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base', numeric: true });
 const what = b => (b.kind === 'show' ? 'show' : b.kind === 'rehearsal' ? 'rehearsal' : 'booking');
@@ -57,9 +58,10 @@ export default {
   kinds: ['show', 'rehearsal'],
   summary(b) {
     const list = current(b);
-    if (!list) return '';
+    const asked = requestsCount(b);
+    if (!list) return asked;
     const t = setlistLength(list);
-    return `${list.name || 'Setlist'} · ${plural(t.songs, 'song')} · ${fmtDur(t.sec)}`;
+    return `${list.name || 'Setlist'} · ${plural(t.songs, 'song')} · ${fmtDur(t.sec)}${asked ? ` · ${asked}` : ''}`;
   },
   render(b) {
     const list = current(b), slot = slotOf(b), isShow = b.kind === 'show';
@@ -70,7 +72,8 @@ export default {
           : `No setlists yet. Start one for this ${what(b)} from your songs${slot ? `, and fit it to the ${fmtMin(slot)} set` : ''}.`),
         db.setlists.length > 0 && chooser(b, null),
         lastPlayedLine(b, from => createFor(b, from)),
-        h('div', { class: 'actions' }, h('button', { class: 'btn primary', type: 'button', 'data-fk': 'sg-blk-main-' + b.id, onclick: () => createFor(b) }, `+ New setlist for this ${what(b)}`)));
+        h('div', { class: 'actions' }, h('button', { class: 'btn primary', type: 'button', 'data-fk': 'sg-blk-main-' + b.id, onclick: () => createFor(b) }, `+ New setlist for this ${what(b)}`),
+          moreButton([requestsItem(b)], { name: 'More for this setlist', fk: 'sg-blk-more-' + b.id })));
     }
     const p = setlistPlan(list), fit = fitNote(p.sec, slot), clock = isShow ? setClock(b, p.sec) : null;
     let encore = false;
@@ -89,6 +92,7 @@ export default {
         h('b', null, fmtDur(p.sec)),
         h('span', { class: 'muted' }, slot ? ` of a ${fmtMin(slot)} set · ` : ' running time · ', plural(p.songs, 'song')),
         list.actId && list.actId !== b.actId && actName(list.actId) && h('span', { class: 'muted small' }, ` · ${actName(list.actId)}’s setlist`)),
+      requestsWarning(b),
       fit.tone === 'over' && h('p', { class: 'warn sg-blk-fit' }, `⚠ ${fit.text}. Cut a song or ask the promoter for a longer set.`),
       fit.tone === 'under' && h('p', { class: 'sg-soft sg-blk-fit' }, `${fit.text}: room for another song or two.`),
       fit.tone === 'ok' && h('p', { class: 'sg-ok sg-blk-fit' }, '✓ ' + fit.text),
@@ -103,6 +107,7 @@ export default {
         moreButton([
           { ico: '🖨', label: 'Print', sub: 'The big stage copy, on one page', id: 'sg-blk-print', onclick: () => printSetlist(list.id, { bookingId: b.id }) },
           { ico: '✕', label: `Remove from this ${what(b)}`, sub: 'The setlist stays under Songs', id: 'sg-blk-remove', onclick: () => detach(b) },
+          requestsItem(b),
         ], { name: 'More for this setlist', fk: 'sg-blk-more-' + b.id })));
   },
   tutorial: [
