@@ -28,7 +28,7 @@ const INIT = () => { // a screen lock that is counted: Chromium without a screen
   const box = page.locator('#blk-guests .blk-body');
   ok('the box has Door beside More, a quiet button: + Add stays the filled one', (await box.locator('.sh-g-tools > .btn').allInnerTexts()).map(t => t.replace(/\s+/g, ' ').trim()).join('|') === '🚪 Door|⋯ More' && (await box.locator('.btn.primary').count()) === 1, (await box.locator('.sh-g-tools > .btn').allInnerTexts()).join('|'));
   ok('…and no more buttons than before: each guest keeps only ✎, whose sheet takes them off', (await box.locator('.sh-g-row button').count()) === 2 && (await box.locator('button').count()) <= 7, String(await box.locator('button').count()));
-  ok('More still has the list’s other tools', (await moreNames(page, '#blk-guests')).join('|') === 'Print door list|Copy as text');
+  ok('More still has the list’s other tools', (await moreNames(page, '#blk-guests')).join('|') === 'Copy as text|Print door list');
   await shot('box');
   await set({ notes: 'Secret booking note', guestCap: 12, guestList: [
     { id: 'a', name: 'Ivy Chen', plus: 2, note: 'Agent', in: false }, { id: 'b', name: 'Zoë <b>Åberg</b>', plus: 0, note: '' }, { id: 'c', name: 'Sam', plus: 1, note: 'Photo pass, needs an armband for the pit', in: false },

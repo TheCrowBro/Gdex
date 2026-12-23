@@ -104,7 +104,7 @@ async function submitTop(page) { await topSheet(page).locator('button[type=submi
   ok('the box shows total, paid and due', /\$300/.test(stats) && /\$100/.test(stats) && /\$200/.test(stats), stats.replace(/\n/g, ' '));
   const acts = await page.locator('#blk-money .mn-doc-actions').evaluate(el => [...el.children].map(c => c.textContent.trim()));
   ok('the box keeps Edit, the next step, Print and Email, then More', acts[0] === '✏️ Edit' && acts.includes('✓ Mark as sent') && acts.includes('🖨 Print') && acts.some(t => /Email the client/.test(t)) && /More$/.test(acts[acts.length - 1]) && !(await page.locator('#blk-money .mn-send, #mn-link-invoice, #mn-preview-invoice').count()), JSON.stringify(acts));
-  ok('More holds Preview, Copy text, Client link and Save as web page', JSON.stringify(await moreNames(page, '#blk-money')) === JSON.stringify(['Preview', 'Copy text', 'Client link', 'Save as web page']));
+  ok('More holds Client link, Copy text, Preview and Save as web page', JSON.stringify(await moreNames(page, '#blk-money')) === JSON.stringify(['Client link', 'Copy text', 'Preview', 'Save as web page']));
   ok('summary of a draft', /Invoice GIG-0007 · draft · \$300/.test(await summary(page)), await summary(page));
 
   await page.click('#mn-sent-invoice');
@@ -376,7 +376,7 @@ async function submitTop(page) { await topSheet(page).locator('button[type=submi
   await go(page, 'bookings'); await go(page, 'money');
   await page.waitForSelector('.mn-stats');
   const mnY = await page.locator('.mn-year-now').innerText();
-  ok('the Money head: the year, then More with the two spreadsheets after its tools; no “For the accountant” box', (await page.locator('#page .page-head .more-head > :last-child').evaluate(el => el.classList.contains('more-btn'))) && JSON.stringify((await moreNames(page)).slice(-2)) === JSON.stringify([`Invoices ${mnY} (CSV)`, `Shows and settlements ${mnY} (CSV)`]) && !(await page.locator('.mn-export').count()) && !/For the accountant/.test(await page.locator('#page').innerText()));
+  ok('the Money head: the year, then More with the two spreadsheets among its tools; no “For the accountant” box', (await page.locator('#page .page-head .more-head > :last-child').evaluate(el => el.classList.contains('more-btn'))) && JSON.stringify((await moreNames(page)).filter(n => /\(CSV\)$/.test(n))) === JSON.stringify([`Invoices ${mnY} (CSV)`, `Shows and settlements ${mnY} (CSV)`]) && !(await page.locator('.mn-export').count()) && !/For the accountant/.test(await page.locator('#page').innerText()));
   const expect = await page.evaluate(async () => {
     const [m, s, mn] = await Promise.all([import('./js/model.js'), import('./js/store.js'), import('./js/money.js')]);
     const Y = new Date().getFullYear() + '';
