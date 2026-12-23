@@ -18,7 +18,8 @@ const ASK_DAYS = 7; // a missing map position is only asked for between shows th
 const AGREED = ['confirmed', 'advanced', 'done', 'settled'];
 const MILES = ['US', 'GB', 'IM', 'JE', 'GG', 'LR', 'PR', 'VI', 'GU', 'AS', 'MP'];
 
-const place = b => { const g = venueOf(b).geo; return hasGeo(g) && g.lat !== null && g.lon !== null ? { lat: Number(g.lat), lon: Number(g.lon) } : null; };
+const place = b => { const g = (b.geo ? b : venueOf(b)).geo; // a place of its own: where you set off from (js/compare.js)
+  return hasGeo(g) && g.lat !== null && g.lon !== null ? { lat: Number(g.lat), lon: Number(g.lon) } : null; };
 function straight(a, b) { // km
   const r = v => v * Math.PI / 180, x = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lon - a.lon) / 2) ** 2;
   return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(x)));
