@@ -2553,6 +2553,19 @@ rows is left out.
 
 <!-- b25 next shows text -->
 
+#### Next shows text (`js/next-shows.js`)
+
+`openNextShows()`, from the calendar's ⋯ More (working roles): shows with a status of confirmed, advanced, done or settled that are
+still to come (`model.comingUp`), as text to paste. Holds, offers, cancelled shows and every other kind of booking stay out.
+* `showsText(list, style, act)`: `'short'`, `'social'` or `'web'` (plain HTML, every value escaped). `act` is the one act they are
+  all by, or `''`, when each show says its own.
+* Never a street address, money or a note. `townOf(address)` gives the town, or `''` when it can't tell.
+* There is no "private" on a booking: `isPrivate` reads the title, venue, notes and the contact's role (wedding, private, corporate,
+  bride…). Such a show starts unticked, does not use up one of "The next 5", and when ticked says only “Private event”. A show with a
+  ticket link is never private.
+* `booking.ticketLink`: a full http(s) address, or `''`, set in the sheet's Ticket links fold. What is ticked is not stored.
+* `tests/specs/y25-next-shows.cjs`.
+
 <!-- end b25 -->
 
 <!-- b26 tip jar QR code -->

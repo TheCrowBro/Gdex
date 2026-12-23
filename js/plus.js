@@ -30,7 +30,7 @@ export const PLUS = [
   // The next thirty (docs/developers.md).
   { n: 35, place: 'calendar', id: 'px-rehearse', ico: '🎯', label: 'Rehearsal planner', sub: 'What to run next time, and for how long', roles: WORK, file: './rehearsal-plan.js', fn: 'openRehearsalPlan', ready: false },
   { n: 48, place: 'calendar', id: 'px-compare', ico: '⚖️', label: 'Compare offers', sub: 'Two deals side by side', roles: WORK, file: './compare.js', fn: 'openCompare', ready: false },
-  { n: 55, place: 'calendar', id: 'px-next', ico: '📣', label: 'Next shows text', sub: 'Your dates, ready to paste anywhere', roles: WORK, file: './next-shows.js', fn: 'openNextShows', ready: false },
+  { n: 55, place: 'calendar', id: 'px-next', ico: '📣', label: 'Next shows text', sub: 'Your dates, ready to paste anywhere', roles: WORK, file: './next-shows.js', fn: 'openNextShows', ready: true },
   { n: 39, place: 'booking', id: 'px-calls', ico: '🪪', label: 'Call sheets', sub: 'Each person’s times, travel and room, to send', roles: WORK, when: b => (b.people || []).length > 0 && b.status !== 'cancelled', file: './call-sheets.js', fn: 'openCallSheets', ready: true },
   { n: 54, place: 'booking', id: 'px-poster', ico: '🖼️', label: 'Show poster', sub: 'A picture of this show to share', roles: WORK, when: b => b.kind === 'show' && !!b.date && b.status !== 'cancelled', file: './poster.js', fn: 'openPoster', ready: false },
   { n: 42, place: 'people', id: 'px-documents', ico: '🛂', label: 'Documents', sub: 'When passports, visas and permits run out', roles: WORK, file: './documents.js', fn: 'openDocuments', ready: false },

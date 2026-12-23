@@ -537,6 +537,8 @@ body.sv-open { overflow: hidden; }
 /* end b24 */
 
 /* b25 next shows text */
+.ns-text { font: inherit; } .ns-text.ns-code { font: .82rem/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.ns { grid-template-columns: minmax(0, 1fr); gap: 12px; } .ns .seg button { padding-inline: 2px; } #ns-shows .twirl-body { gap: 0; } .ns .twirl { margin: 0; } .ns-why { display: block; } .ns-choose .field { min-width: 0; } .ns .check { overflow-wrap: anywhere; }
 
 /* end b25 */
 
