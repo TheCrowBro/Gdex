@@ -123,7 +123,9 @@ const pdf = (name, size = 900) => ({ name, mimeType: 'application/pdf', buffer: 
   const seat = (await ticketsOf(page, 's-show1')).find(t => t.name === 'Seat a.png');
   await page.click(`#blk-tickets .tk-del[data-id="${seat.id}"]`); // the confirm is accepted
   await until(async () => !(await ticketsOf(page, 's-show1')).some(t => t.id === seat.id));
-  ok('deleting a ticket (after a confirm) removes it and its file', !(await kvKeys(page)).includes('ticket:' + seat.id) && (await ticketsOf(page, 's-show1')).length === 5);
+  // Its file waits with it in Recently deleted (y30-trash), and goes when that is emptied.
+  const waits = (await kvKeys(page)).includes('ticket:' + seat.id); await page.evaluate(() => import('./js/store.js').then(s => s.emptyBin())); await sleep(300);
+  ok('deleting a ticket (after a confirm) removes it, and its file once Recently deleted is emptied', waits && !(await kvKeys(page)).includes('ticket:' + seat.id) && (await ticketsOf(page, 's-show1')).length === 5);
   ok('…and leaves a tombstone, so it stays deleted everywhere', await page.evaluate(id => import('./js/store.js').then(s => s.db.deleted[id] > 0), seat.id));
 
   /* ---------------- duplicate, delete a gig ---------------- */
@@ -179,7 +181,8 @@ const pdf = (name, size = 900) => ({ name, mimeType: 'application/pdf', buffer: 
   /* ---------------- deleting the gig ---------------- */
   const tids = (await ticketsOf(page, 's-show1')).map(t => t.id);
   await page.evaluate(() => import('./js/store.js').then(s => s.remove('bookings', 's-show1'))); await sleep(500);
-  ok('deleting a gig removes its ticket files, and tombstones each ticket', (await kvKeys(page)).length === 0 && await page.evaluate(ids => import('./js/store.js').then(s => ids.every(id => s.db.deleted[id] > 0)), tids));
+  await page.evaluate(() => import('./js/store.js').then(s => s.emptyBin())); await sleep(300);
+  ok('deleting a gig removes its ticket files once Recently deleted is emptied, and tombstones each ticket', (await kvKeys(page)).length === 0 && await page.evaluate(ids => import('./js/store.js').then(s => ids.every(id => s.db.deleted[id] > 0)), tids));
 
   /* ---------------- the licence leg ---------------- */
   if (LEG === 'on') ok('licences on: the Audiophile adds tickets freely (it is free for personal use)', await page.evaluate(() => import('./js/licence-state.js').then(l => l.canWrite() !== false)));
