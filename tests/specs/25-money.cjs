@@ -104,7 +104,7 @@ async function submitTop(page) { await topSheet(page).locator('button[type=submi
   ok('the box shows total, paid and due', /\$300/.test(stats) && /\$100/.test(stats) && /\$200/.test(stats), stats.replace(/\n/g, ' '));
   const acts = await page.locator('#blk-money .mn-doc-actions').evaluate(el => [...el.children].map(c => c.textContent.trim()));
   ok('the box keeps Edit, the next step, Print and Email, then More', acts[0] === '✏️ Edit' && acts.includes('✓ Mark as sent') && acts.includes('🖨 Print') && acts.some(t => /Email the client/.test(t)) && /More$/.test(acts[acts.length - 1]) && !(await page.locator('#blk-money .mn-send, #mn-link-invoice, #mn-preview-invoice').count()), JSON.stringify(acts));
-  ok('More holds Client link, Copy text, Preview and Save as web page', JSON.stringify(await moreNames(page, '#blk-money')) === JSON.stringify(['Client link', 'Copy text', 'Preview', 'Save as web page']));
+  ok('More holds Client link, Copy text, Preview, Save as web page and Split into payments', JSON.stringify(await moreNames(page, '#blk-money')) === JSON.stringify(['Client link', 'Copy text', 'Preview', 'Save as web page', 'Split into payments']));
   ok('summary of a draft', /Invoice GIG-0007 · draft · \$300/.test(await summary(page)), await summary(page));
 
   await page.click('#mn-sent-invoice');
