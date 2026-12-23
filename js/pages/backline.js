@@ -16,6 +16,7 @@ import { formerlyNote } from '../model.js'; // "formerly The Night Owls": a book
 import { gearActId, gearPaidBy, gearWorth, gearInvested, earlierNames } from '../model.js';
 import { actWord, moneyShown, gearByBand } from '../roles.js';
 import { careLine, careText, logCare, openGearCare } from '../gear-care.js'; // the thirty, 26
+import { loanText, loanLine, openLoans } from '../loans.js'; // the next thirty, 16
 import { photosOf, cardPhoto, photoFold, openTheftReport, loadPhotos, inventoryPhotos, printWithPhotos, PHOTO_CSS } from '../gear-photos.js'; // the thirty, 27
 
 // What the page is showing. Kept here so it survives the redraw after every change.
@@ -122,6 +123,7 @@ function itemsView(draw) {
   return [
     ...head(draw),
     careLine(), // one line, only while something is late or due within 7 days
+    loanLine(), // the same for a loan, late or due back within 2 days
     all.length > 0 && h('div', { class: 'stats bl-stats' }, stat(units, units === 1 ? 'item' : 'items'), stat(fmtMoney(total), 'total value', 'bl-total'), stat(booked, 'booked ahead')),
     noValue > 0 && h('p', { class: 'note small bl-novalue' }, `${plural(noValue, 'item has', 'items have')} no value yet, so the total leaves ${noValue === 1 ? 'it' : 'them'} out.`),
     owners.length > 0 && h('div', { class: 'chips bl-owners', role: 'group', 'aria-label': 'Whose gear' },
@@ -152,7 +154,7 @@ const valueText = g => {
 };
 
 function itemCard(g) {
-  const n = qtyOf(g), owner = ownerOf(g), next = aheadOf(g.id), mm = makeModel(g), val = valueText(g), pic = cardPhoto(g.id);
+  const n = qtyOf(g), owner = ownerOf(g), next = aheadOf(g.id), loan = loanText(g.id), mm = makeModel(g), val = valueText(g), pic = cardPhoto(g.id);
   return h('button', { type: 'button', class: 'card tap bl-card' + (pic ? ' gp-card' : ''), id: 'bl-item-' + g.id, 'data-id': g.id, onclick: () => openGear(g.id) },
     pic,
     h('span', { class: 'bl-card-top' },
@@ -160,6 +162,7 @@ function itemCard(g) {
       next.length > 0 && h('span', { class: 'pill st-confirmed' }, `${next.length} booked`)),
     mm && h('span', { class: 'bl-sub muted small' }, mm),
     h('span', { class: 'bl-meta small' },
+      loan && h('span', { class: 'pp-away ln-with' }, loan),
       h('span', { class: 'bl-owner' + (owner ? '' : ' band') }, owner ? '👤 ' + (owner.name || 'Unnamed') : '🎸 Band'),
       g.location && h('span', { class: 'bl-loc' }, '📍 ' + g.location),
       g.serial && h('span', { class: 'bl-serial muted' }, 'S/N ' + g.serial),
@@ -287,7 +290,7 @@ function openGearNow(id) {
     }
     const n = qtyOf(g), owner = ownerOf(g), now = todayISO();
     const all = bookingsWith(id), next = all.filter(b => isAhead(b, now)), past = all.filter(b => !isAhead(b, now)).sort(byDayPlayDesc); // newest day first, a day in playing order
-    const packs = db.kits.filter(k => (k.items || []).includes(id)), care = careText(id);
+    const packs = db.kits.filter(k => (k.items || []).includes(id)), care = careText(id), loan = loanText(id);
     body.replaceChildren(...nodes(
       h('dl', { class: 'bl-kv' },
         row('Category', catOf(g)), row('Make', g.make), row('Model', g.model), row('Serial', g.serial),
@@ -301,6 +304,7 @@ function openGearNow(id) {
         row('Paid by', paidLabel(g)),
         row('Where it is', g.location),
         row('Care', care && h('button', { type: 'button', class: 'bl-link', id: 'bl-care', 'data-fk': 'bl-care', onclick: () => openGearCare({ gearId: id }) }, care + '\u00a0›')),
+        row('On loan', loan && h('button', { type: 'button', class: 'bl-link', id: 'bl-loan', 'data-fk': 'bl-loan', onclick: () => openLoans() }, loan + '\u00a0›')),
         row('Notes', g.notes)),
       h('div', { class: 'actions bl-sheet-actions' },
         h('button', { type: 'button', class: 'btn primary', id: 'bl-edit', onclick: () => editGear(g) }, '✎ Edit'),

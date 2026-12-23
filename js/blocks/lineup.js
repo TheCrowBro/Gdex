@@ -8,6 +8,7 @@ import * as model from '../model.js';
 import { openForm } from '../form.js';
 import { sheetTutorial } from '../tour.js';
 import { awayOn, awayText, awaySummary } from '../away.js';
+import { loanClash } from '../loans.js'; // the next thirty, 16
 import { editPerson, openPerson } from '../pages/people.js';
 import { editGear, editKit } from '../pages/backline.js';
 
@@ -35,7 +36,9 @@ const others = (list, b) => list.map(o => `${placeOf(o)} ${whenOf(o, b)}`).join(
 export const personClashText = (b, p) => { const o = peopleClash(b, p.id); return o.length ? `${firstName(p.name)} is also on ${others(o, b)}` : ''; };
 // This booking alone needs more than are owned ('How many' lowered after it was planned): flagged like a clash.
 const itemShort = (b, id) => model.isLive(b) && model.lastDate(b) >= todayISO() && gearShort(b, id); // only bookings still to come, as Backline flags them
-export function gearClashText(b, g) {
+// …and an item that is lent out on this booking's days (js/loans.js).
+export const gearClashText = (b, g) => [needText(b, g), loanClash(b, g)].filter(Boolean).join(' · ');
+function needText(b, g) {
   const o = itemClash(b, g.id);
   if (itemShort(b, g.id)) return `${usedQty(b, g.id)} needed, ${qtyOf(g)} owned` + (o.length ? `: also on ${others(o, b)}` : '');
   if (!o.length) return '';
@@ -163,7 +166,7 @@ export default {
   kinds: ['show', 'session', 'rehearsal', 'other'],
   summary(b) {
     const n = peopleOf(b).length, u = units(b);
-    const clashes = peopleOf(b).filter(p => peopleClash(b, p.id).length).length + gearOf(b).filter(g => itemClash(b, g.id).length || itemShort(b, g.id)).length;
+    const clashes = peopleOf(b).filter(p => peopleClash(b, p.id).length).length + gearOf(b).filter(g => gearClashText(b, g)).length;
     if (!n && !u) return '';
     const away = awaySummary(b); // first, so a narrow screen never cuts it off
     return (away ? `⚠ ${away} · ` : '') + `${plural(n, 'person', 'people')} · ${plural(u, 'item')}` + (clashes ? ` · ⚠ ${plural(clashes, 'clash', 'clashes')}` : '');
@@ -177,7 +180,7 @@ export default {
     const clashes = [...pc, ...gc];
     // A few clashes are listed; many are summed up (each row below names its own).
     const many = clashes.length > 3 && [h('strong', null, `⚠ ${plural(clashes.length, 'thing', 'things')} to sort out`),
-      h('div', null, `${[out && plural(out, 'person', 'people'), gc.length && plural(gc.length, 'item')].filter(Boolean).join(' and ')} ${awaySummary(b) ? 'are away or needed elsewhere' : 'are also needed elsewhere'} at the same time. Each is marked below.`)];
+      h('div', null, `${[out && plural(out, 'person', 'people'), gc.length && plural(gc.length, 'item')].filter(Boolean).join(' and ')} ${awaySummary(b) || gear.some(g => loanClash(b, g)) ? 'are away or needed elsewhere' : 'are also needed elsewhere'} at the same time. Each is marked below.`)];
     const cats = new Map();
     [...gear].sort((x, y) => catIndex(x.category) - catIndex(y.category) || byName(x, y)).forEach(g => { const c = g.category || 'Other'; if (!cats.has(c)) cats.set(c, []); cats.get(c).push(g); });
     return h('div', { class: 'bk-lineup' },

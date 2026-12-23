@@ -2509,6 +2509,17 @@ country, expires, notes }`, when a person's document runs out. Never its number:
 
 <!-- b16 loan log -->
 
+**Loan log** (`js/loans.js`, 46). `db.loans` holds `{ id, dir: 'out' | 'in', gearId, what, personId, who, qty, from, due, back, notes }`: gear lent
+out or borrowed. `gearId` or a typed `what`; `personId` or a typed `who`; `qty` only matters for an item owned more than once. A loan
+is open until `back` is a day. A borrowed item has no `gearId`: it is not the band's own.
+
+* `openLoans()`: Backline → ⋯ More, or the On loan line on an item's sheet. Late first, then by the day due; Back stamps today and offers Undo.
+* `loanText(gearId)`: "With Jo until 3 Jan" for the item's card and sheet, only while it is out, else `''`. `loanLine()`: the page's
+  `dueLine` while a loan is late or due within 2 days, else `null`.
+* `loanClash(b, g)`: why an item is short for a live booking still to come, counting how many are owned and lent. The day due counts as lent;
+  a late loan, or one with no day, counts until it is back. `gearClashText` (`js/blocks/lineup.js`) says it with its other clashes.
+* `tests/specs/y16-loans.cjs`.
+
 <!-- end b16 -->
 
 <!-- b17 tour budget -->
