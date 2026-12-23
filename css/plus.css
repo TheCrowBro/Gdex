@@ -439,7 +439,8 @@ body.sv-open { overflow: hidden; }
 /* end b11 */
 
 /* b12 document expiry dates */
-
+.dx { display: grid; gap: 12px; }
+.dx-hint { grid-column: 1 / -1; margin: 0; }
 /* end b12 */
 
 /* b13 stand-in list */

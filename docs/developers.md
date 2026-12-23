@@ -2382,6 +2382,16 @@ Their lines in `js/plus.js` are numbered 31 to 60. New lists: `docs` (when docum
 
 <!-- b12 document expiry dates -->
 
+**Documents** (`js/documents.js`). `db.docs` holds `{ id, personId, kind: 'passport' | 'visa' | 'permit' | 'licence' | 'other', name,
+country, expires, notes }`, when a person's document runs out. Never its number: there is no box for one, and the form says so.
+
+* `openDocuments()`: People → ⋯ More (`js/plus.js`). What has run out and what is next, then the list, expired first; renewing one
+  is a tap and a new date. A record with no real date, or of a person no longer in People, is left out.
+* `documentsLine()`: People's `dueLine` while something has run out or will within its warning time (6 calendar months for a
+  passport, 60 days for the rest; the last day still counts as valid), for a role that has the tool, else `null`.
+* A booking abroad is not checked against them: Tourbook cannot know which document it needs.
+* Deleting a person deletes theirs (`js/store.js` `remove`). `tests/specs/y12-documents.cjs`.
+
 <!-- end b12 -->
 
 <!-- b13 stand-in list -->
