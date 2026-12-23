@@ -1,0 +1,4 @@
+import re,sys
+# both.py file... : in each conflict keep both sides, ours first
+for p in sys.argv[1:]:
+    s=open(p).read(); s=re.sub(r'<<<<<<< [^\n]*\n(.*?)(?:\|\|\|\|\|\|\|.*?)?=======\n(.*?)>>>>>>> [^\n]*\n',lambda m:m.group(1)+m.group(2),s,flags=re.S); open(p,'w').write(s)
