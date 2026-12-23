@@ -74,6 +74,7 @@ const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
   await page.reload(); await page.waitForSelector('#deck .dk-next'); await go(page, 'money'); await moreTool(page, 'Tax pack'); await page.waitForSelector(S + ' .tp-in'); await sleep(300);
   const [d2] = await Promise.all([page.waitForEvent('download'), page.click('#tp-make')]), com = fs.readFileSync(await d2.path(), 'latin1');
   ok('the commission goes in, for the tax year, text guarded and amounts as they are', /commission\.csv/.test(com) && /2026-05-10,Sam,50\.00\n2027-01-10,'=x,-5\.00/.test(com) && !/2026-01-10/.test(com));
+  await page.keyboard.press('Escape'); await sleep(200);
   await page.evaluate(() => import('./js/store.js').then(s => { globalThis.noCommission = true; s.update(d => { d.bookings.length = 0; d.trips.length = 0; d.merchlog.length = 0; }); return import('./js/tax-pack.js').then(m => m.openTaxPack({ year: 2026 })); }));
   await page.waitForSelector(S);
   ok('with nothing yet: one sentence, one button', (await page.locator(S + ' .empty').count()) === 1 && (await page.locator(S + ' .btn.primary').count()) === 1 && !(await page.locator('#tp-make').count()));

@@ -204,7 +204,7 @@ export function openTaxPack(ctx) {
     box.replaceChildren(...[
       (count > 0 || lo < hi) && h('div', { class: 'cr-top' },
         h('div', { class: 'seg mn-year', role: 'group', 'aria-label': 'Tax year' }, turn('tp-prev', year - 1, '‹', 'Previous year', year <= lo), h('span', { class: 'mn-year-now', 'aria-live': 'polite' }, t.name), turn('tp-next', year + 1, '›', 'Next year', year >= hi)),
-        count > 0 && h('div', { class: 'cr-end' }, h('button', { type: 'button', class: 'btn primary', id: 'tp-make', disabled: busy, onclick: () => make(g) }, busy ? 'Making it…' : 'Download'))),
+        count > 0 && h('div', { class: 'cr-end' }, h('button', { type: 'button', class: 'btn primary', id: 'tp-make', 'aria-busy': String(busy), onclick: () => !busy && make(g) }, busy ? 'Making it…' : 'Download'))),
       !count && empty(`Your invoices, shows, costs, mileage and receipts for a tax year, in one download. There is nothing from ${dateText(t.from)} to ${dateText(t.to)}.`,
         !days.length && h('button', { type: 'button', class: 'btn primary', onclick: () => { close(); import('./pages/bookings.js').then(m => m.newBooking({ kind: 'show' })); } }, '+ Add a booking')),
       count > 0 && h('div', { class: 'tp-head' }, h('p', null, h('strong', null, parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0])), h('p', { class: 'small muted' }, `${dateText(t.from)} to ${dateText(t.to)}`)),
@@ -221,7 +221,7 @@ export function openTaxPack(ctx) {
   const again = () => redrawIn(box, draw);
   draw();
   ({ close } = sheet(TITLE, box, { onClose: () => off() }));
-  off = store.subscribe(again);
+  off = store.subscribe(() => { looked = ''; again(); }); // a receipt may have arrived
   import('./commission.js').then(m => { if (typeof m.commissionRows === 'function') { commission = m.commissionRows; again(); } }, () => {});
 }
 sheetTutorial(TITLE, [
