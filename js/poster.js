@@ -26,9 +26,11 @@ const isDay = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s)) && ymd(parseISO(String(
 const clock = t => (/^\d{1,2}:\d{2}$/.test(String(t || '')) ? String(t) : '');
 
 /* ------------------------------- what it says ------------------------------- */
-// What was chosen for this show. `of` is the show's own id: a copy of the booking starts afresh, with no old ticket link.
+// What was chosen for this show. `of` is the show's own id: a copy of the booking starts afresh.
 const chosen = b => { const p = b && b.poster; return p && typeof p === 'object' && p.of === b.id ? p : {}; };
-export const ticketLinkOf = b => { const u = safeUrl(str(chosen(b).link, 600)); try { return u && new URL(u).hostname.includes('.') ? new URL(u).href : ''; } catch { return ''; } };
+// The show's ticket link (booking.ticketLink, shared with js/next-shows.js): http or https, else ''.
+const asLink = v => { const u = safeUrl(str(v, 600)); try { return u && new URL(u).hostname.includes('.') ? new URL(u).href : ''; } catch { return ''; } };
+export const ticketLinkOf = b => asLink(b && b.ticketLink);
 // The town out of an address: its last part that is not a country or a postcode, with a state's two letters kept.
 const COUNTRY = /^(uk|usa|us|u\.s\.a?\.?|united kingdom|great britain|england|scotland|wales|northern ireland|ireland|united states( of america)?|canada|australia|new zealand|germany|deutschland|france|spain|españa|italy|italia|netherlands|nederland|belgium|portugal|sweden|norway|denmark|austria|switzerland)$/i;
 export function townOf(address) {
@@ -371,16 +373,16 @@ export function openPoster(booking) {
   }
   // The words. What is typed shows on the poster as it is typed, and is kept when the box is left.
   let wait = 0;
-  const field = (key, label, value, { hint, area, ...o } = {}) => {
+  const field = (key, label, value, { hint, area, write, ...o } = {}) => {
     const el = h(area ? 'textarea' : 'input', { id: 'ps-' + key, value, rows: area ? 2 : null, type: area ? null : 'text', autocomplete: 'off', ...o, oninput: () => { clearTimeout(wait); wait = setTimeout(save, 350); }, onchange: () => { clearTimeout(wait); save(); } });
-    const save = () => keep({ [key]: el.value.trim() }), box = h('div', { class: 'field' }, h('label', { for: el.id }, label), el, hint && h('small', { class: 'muted' }, hint)); return box;
+    const save = () => (write ? write(el.value) : keep({ [key]: el.value.trim() })), box = h('div', { class: 'field' }, h('label', { for: el.id }, label), el, hint && h('small', { class: 'muted' }, hint)); return box;
   };
   const start = words(now());
   const fold = h('details', { class: 'twirl ps-more' }, h('summary', null, h('span', { class: 'twirl-name' }, 'Words and picture', h('span', { class: 'twirl-sub' }, 'Other acts, ticket link, background'))),
     h('div', { class: 'twirl-body' }, pics, input,
       field('acts', 'Also playing', start.acts.join('\n'), { area: true, hint: 'One per line. The running order fills this in.' }),
       field('town', 'Town', start.town), field('line', 'Your own line', start.line, { maxLength: 120, placeholder: 'Album launch, 18+…' }),
-      field('link', 'Ticket link', str(was.link, 600), { inputMode: 'url', placeholder: 'https://', hint: 'Adds a code to scan.' })));
+      field('link', 'Ticket link', ticketLinkOf(now()), { write: v => { const u = asLink(v), b = now(); if (b && u !== str(b.ticketLink, 600)) saveBooking(id, x => { x.ticketLink = u; }); }, inputMode: 'url', placeholder: 'https://', hint: 'Adds a code to scan.' })));
 
   const named = () => { const b = now(); return fileName(`${words(b).act} ${fmtShort(b.date)} poster`, 'png'); };
   const picture = async () => { const b = now(), d = words(b); const cv = drawPoster({ d, style: st.style, hue: st.hue, shape: st.shape, img, qr: d.link === qrOf ? qr : await codeFor(d.link) }); return new Promise((res, rej) => cv.toBlob(x => (x ? res(x) : rej(new Error('no picture'))), 'image/png')); };

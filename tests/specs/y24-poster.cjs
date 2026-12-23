@@ -23,7 +23,7 @@ const S = '.sheet[aria-label="Show poster"]', PNG = Buffer.from('iVBORw0KGgoAAAA
     const b = x => s.upsert('bookings', { kind: 'show', status: 'confirmed', actId: 'a1', venueId: 'v1', date: '2031-03-14', doors: '19:30', ...x });
     b({ id: 'b1', deal: { type: 'guarantee', fee: 7654 }, contactName: 'Priv Promoter', notes: 'private words', runningOrder: [{ id: 'r1', act: 'Doors', time: '19:30' }, { id: 'r2', act: 'Moth & Flame', time: '20:00', length: 30 }, { id: 'r3', act: 'Paper Kites (support)', time: '20:45', length: 30 }, { id: 'r4', act: 'The Night Owls', time: '21:30', length: 60, ours: true }] });
     b({ id: 'b2', status: 'hold' }); b({ id: 'b3', kind: 'rehearsal' }); b({ id: 'b4', status: 'cancelled' });
-    b({ id: 'b5', actId: 7, client: 'Q'.repeat(90), venueId: '', venueName: 'W'.repeat(120), address: {}, endDate: 'soon', doors: 9, runningOrder: 'lots', poster: { of: 'b5', style: 4, hue: 'red', pic: 3, acts: ['x'], town: {}, line: 5, link: 'javascript:alert(1)' } });
+    b({ id: 'b5', actId: 7, client: 'Q'.repeat(90), venueId: '', venueName: 'W'.repeat(120), address: {}, endDate: 'soon', doors: 9, runningOrder: 'lots', poster: { of: 'b5', style: 4, hue: 'red', pic: 3, acts: ['x'], town: {}, line: 5 }, ticketLink: 'javascript:alert(1)' });
   }));
 
   /* ---------------- where it is ---------------- */
@@ -82,8 +82,9 @@ const S = '.sheet[aria-label="Show poster"]', PNG = Buffer.from('iVBORw0KGgoAAAA
   await page.keyboard.press('Escape'); await openIt('b1');
   ok('the look, words and picture are there next time', await page.evaluate(() => document.querySelector('.ps-styles .on').dataset.style === 'playbill' && document.querySelector('.ps-hues [aria-pressed=true]').dataset.hue === '#ffc62e' && document.querySelector('#ps-line').value === 'Album launch') && !!(await page.locator('#ps-none').count()));
   await page.keyboard.press('Escape');
-  const copy = await page.evaluate(() => Promise.all([import('./js/store.js'), import('./js/pages/bookings.js'), import('./js/poster.js')]).then(([s, m, p]) => { const c = s.upsert('bookings', m.copyOf(s.byId('bookings', 'b1'), '2031-04-01')); return [p.ticketLinkOf(s.byId('bookings', 'b1')), p.ticketLinkOf(c)]; }));
-  ok('a copy on another date never carries the old ticket link', copy[0] === 'https://tickets.example.com/owls?ref=1' && copy[1] === '', copy.join('|'));
+  ok('the ticket link is the show’s own (booking.ticketLink)', (await page.evaluate(() => import('./js/store.js').then(s => s.byId('bookings', 'b1').ticketLink))) === 'https://tickets.example.com/owls?ref=1');
+  const copy = await page.evaluate(() => Promise.all([import('./js/store.js'), import('./js/pages/bookings.js')]).then(([s, m]) => s.upsert('bookings', m.copyOf(s.byId('bookings', 'b1'), '2031-04-01')).id));
+  await openIt(copy); ok('a copy on another date starts afresh', (await page.locator('#ps-line').inputValue()) === '' && (await page.locator('.ps-styles .on').getAttribute('data-style')) === 'type'); await page.keyboard.press('Escape');
   const towns = await page.evaluate(() => import('./js/poster.js').then(m => ['1 High St, Leeds LS1 4AB', '5 Main St, Nashville, TN 37203, USA', '9 Dock Road\nHull', '4 Only Street', '', null].map(m.townOf)));
   ok('the town out of an address, never the street', JSON.stringify(towns) === JSON.stringify(['Leeds', 'Nashville, TN', 'Hull', '', '', '']), JSON.stringify(towns));
 

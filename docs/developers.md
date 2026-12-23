@@ -2440,8 +2440,9 @@ until typed), the person's own line and the ticket link. Never put the fee, a co
 * Four styles in `DRAW`: `type`, `spotlight`, `record`, `playbill`. Each places its foot first, then what is above it, and the name takes
   what is left. Text only goes through `fit()` (smaller, then wrapped, then broken, then …), `fitName()` or `stack()`, so nothing leaves
   its space. `reads()` moves a colour until it reads on what is under it.
-* Kept in `booking.poster`: `{ of, style, hue, pic, acts, town, line, link }`. `of` is the booking's id: a duplicate's is not its own, so a
-  copy never carries an old ticket link. `ticketLinkOf(b)` is the one way to read the link (http or https, else '').
+* Kept in `booking.poster`: `{ of, style, hue, pic, acts, town, line }`. `of` is the booking's id: a duplicate's is not its own, so a
+  copy starts afresh. The ticket link is the show's own `booking.ticketLink`, which Next shows text reads and writes too; here it is read
+  through `ticketLinkOf(b)` (http or https, else '').
 * The picture is one of the show's files (`pic`, its file id) or one from the device, held only while the sheet is open unless
   Keep with this show puts it with the show's files (`addFiles`).
 * A phone that shares files has Share and Save picture; elsewhere Save picture is the main button. Print shows for the A4 shape.
