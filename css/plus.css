@@ -483,6 +483,11 @@ body.sv-open { overflow: hidden; }
 /* end b22 */
 
 /* b23 performance list */
+.pm { font-size: 1rem; display: grid; gap: 12px; } .pm p, .pm .field, .pm .pm-missing, .pm .pm-claimed { margin: 0; } .pm .twirl > summary { grid-template-columns: minmax(0, 1fr) auto; } .pm .pm-missing > summary, .pm .pm-claimed > summary { grid-template-columns: minmax(0, 1fr) auto auto; }
+.pm-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 8px; } .pm-label { display: block; font-size: .85rem; color: var(--muted); }
+.pm-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; } .pm-answer { flex: 1 1 12rem; min-width: 0; } .pm-answer b { font-size: 1.8rem; font-variant-numeric: tabular-nums; }
+.pm .btn { width: auto; } .pm .twirl-name, .pm-songs, .pm-miss, .pm .twirl-body p { overflow-wrap: anywhere; } .pm-songs { margin: 0; padding-inline-start: 1.6em; display: grid; gap: 6px; } .pm-songs .small { display: block; }
+.pm-miss { display: grid; gap: 2px; width: 100%; margin: 0; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 
 /* end b23 */
 
