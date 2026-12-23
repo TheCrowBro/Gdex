@@ -249,7 +249,7 @@ const closedLine = t => (t.length <= 3 ? (t.length < 2 ? t.join('') : `${t.slice
   await page.keyboard.press('Escape'); await sleep(150);
   await moreTool(page, 'Delete…', HEAD);
   await sheetNamed(page, 'Delete this booking?').waitFor();
-  ok('Delete names only what the role keeps on a booking', (await sheetNamed(page, 'Delete this booking?').locator('.stack > p.small').innerText()) === 'Its notes, checklist ticks, running order and guest list go with it. Your act, venue and people stay. This cannot be undone.');
+  ok('Delete names only what the role keeps on a booking', (await sheetNamed(page, 'Delete this booking?').locator('.stack > p.small').innerText()) === 'Its notes, checklist ticks, running order and guest list go with it. Your act, venue and people stay. You can put it back for up to 30 days: Settings, Backups, Recently deleted.');
   await page.keyboard.press('Escape'); await sleep(150);
   await moreTool(page, 'Duplicate', HEAD);
   await sheetNamed(page, 'Duplicate booking').waitFor();
@@ -303,7 +303,7 @@ const closedLine = t => (t.length <= 3 ? (t.length < 2 ? t.join('') : `${t.slice
     await moreTool(page, 'Delete…', HEAD);
     await sheetNamed(page, 'Delete this booking?').waitFor();
     // The clock's shifts are deleted with the session, so the sheet says so (and still no quote or invoice).
-    ok(`${r}: deleting a session names its clocked hours, and no quote or invoice`, (await sheetNamed(page, 'Delete this booking?').locator('.stack > p.small').innerText()) === `Its notes, checklist ticks and clocked hours go with it. Your ${r === 'audiophile' ? 'band' : 'act'}, venue and people stay. Take logs stay in the Studio log, unlinked. This cannot be undone.`);
+    ok(`${r}: deleting a session names its clocked hours, and no quote or invoice`, (await sheetNamed(page, 'Delete this booking?').locator('.stack > p.small').innerText()) === `Its notes, checklist ticks and clocked hours go with it. Your ${r === 'audiophile' ? 'band' : 'act'}, venue and people stay. Take logs stay in the Studio log, unlinked. You can put it back for up to 30 days: Settings, Backups, Recently deleted.`);
     await page.keyboard.press('Escape'); await sleep(150);
     await page.evaluate(() => import('./js/store.js').then(s => s.patch('bookings', 's-sess0', { rate: '' }))); await sleep(300);
     ok(`${r}: with no rate, nothing about an hourly rate or the amount to bill`, !/rate|bill/i.test(await page.locator('#blk-clock .blk-body').innerText()));

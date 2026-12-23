@@ -9,11 +9,11 @@ import { comboBox } from './combo.js';
  types: text tel email url number date time textarea select checks rows place matrix
  rows: columns [{ key, label, type, list }]: list gives that column's boxes suggestions; the column names show above the rows.
  combo: items() [{ id, name, names, sub, group }], textKey (where the typed name goes when it is no record), words { many }, placeholder: js/combo.js
- confirmDelete: the question asked before onDelete (a string, or a function returning one); 'Delete this permanently?' by default.
+ confirmDelete: the question asked before onDelete (a string, or a function returning one); 'Delete this?' by default.
  onReady(formEl): called once the form is on screen, to wire fields to each other (every control carries data-key; its
    wrapper is the closest .field), e.g. hiding the typed venue boxes while a saved venue is picked.
 */
-export function openForm({ title, fields, values = {}, onSave, onDelete, saveLabel = 'Save', confirmDelete = 'Delete this permanently?', onReady }) {
+export function openForm({ title, fields, values = {}, onSave, onDelete, saveLabel = 'Save', confirmDelete = 'Delete this?', onReady }) {
   const readers = [];
   const boxesByKey = {};
   const qtyByKey = {};
@@ -146,7 +146,7 @@ export function openForm({ title, fields, values = {}, onSave, onDelete, saveLab
 
   const { close } = sheet(title, form, { dismissOnBackdrop: false });
   const actions = h('div', { class: 'form-actions' },
-    onDelete && h('button', { type: 'button', class: 'btn danger', onclick: () => { const q = typeof confirmDelete === 'function' ? confirmDelete(values) : confirmDelete; if (confirm(q || 'Delete this permanently?')) { close(); onDelete(); } } }, 'Delete'),
+    onDelete && h('button', { type: 'button', class: 'btn danger', onclick: () => { const q = typeof confirmDelete === 'function' ? confirmDelete(values) : confirmDelete; if (confirm(q || 'Delete this?')) { close(); onDelete(); } } }, 'Delete'),
     h('span', { class: 'spacer' }),
     h('button', { type: 'button', class: 'btn ghost', onclick: close }, 'Cancel'),
     h('button', { type: 'submit', class: 'btn primary' }, saveLabel));

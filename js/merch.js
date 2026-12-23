@@ -102,7 +102,7 @@ export function lastSale({ itemIds, bookingId } = {}) {
 }
 export function undoSale(e) {
   const item = byId('merch', e.itemId);
-  if (!remove('merchlog', e.id)) return false;
+  if (!remove('merchlog', e.id, { keep: false })) return false;
   toast(`Sale taken back: ${label(item, e.size)}`);
   return true;
 }

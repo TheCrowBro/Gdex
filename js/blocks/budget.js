@@ -51,7 +51,7 @@ export function editCost(bookingId, line, { bookings = null } = {}) {
     onDelete: isNew ? null : () => {
       const files = receiptsOf(line);
       if (changeCosts(bookingId, list => list.filter((c, i) => !same(c, i))) === false) return;
-      files.forEach(f => remove('files', f.id));
+      files.forEach(f => remove('files', f.id, { keep: false }));
       toast('Cost removed');
     },
   });

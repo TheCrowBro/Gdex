@@ -67,9 +67,9 @@ function ruleOf(all) {
   return gap < 14 ? 'week' : gap < 28 ? 'two' : gap % 7 === 0 ? 'weekday' : 'date';
 }
 // Each goes the way one deleted on its own page does (store.remove clears up after it); the page redraws once.
-function removeAll(ids) {
+function removeAll(ids, how) {
   let n = 0;
-  for (const id of ids) { if (!store.byId('bookings', id)) continue; if (store.remove('bookings', id) === false) break; n++; }
+  for (const id of ids) { if (!store.byId('bookings', id)) continue; if (store.remove('bookings', id, how) === false) break; n++; }
   return n;
 }
 // The copies, in one change, and the first booking marked as one of them. Resolves what was made, or null when refused.
@@ -83,7 +83,7 @@ function make(b, dates, status) {
   return done ? { ids: made.map(x => x.id), from: mark ? b.id : '' } : null;
 }
 function undo({ ids, from }) {
-  const n = removeAll(ids);
+  const n = removeAll(ids, { keep: false });
   if (n && from && seriesOf(store.byId('bookings', from)).length === 1) store.update(d => { const x = d.bookings.find(r => r.id === from); if (x) { delete x.repeatId; x.updatedAt = Date.now(); } });
   if (n) toast('Undone');
 }
@@ -203,7 +203,7 @@ function deleteLater(id) {
   const { close } = sheet('Delete the later ones?', h('div', { class: 'stack' },
     h('p', null, h('strong', null, many), n > 1 ? `, ${dayName(later[0].date)} to ${dayName(later.at(-1).date)}.` : `, ${dayName(later[0].date)}.`),
     paid > 0 && h('p', { class: 'warn' }, paid === 1 ? 'One of them has an invoice or is paid.' : `${paid} of them have an invoice or are paid.`),
-    h('p', { class: 'muted small' }, 'Everything on their pages goes too. This one and any before it stay. This cannot be undone.'),
+    h('p', { class: 'muted small' }, 'Everything on their pages goes too. This one and any before it stay. ' + store.KEPT),
     h('div', { class: 'actions' },
       h('button', { type: 'button', class: 'btn danger', id: 'rp-del-yes', onclick: () => { close(); const gone = removeAll(later.map(x => x.id)); if (gone) { haptic(30); const t = `${plural(gone, nounOf(b.kind))} deleted`; toast(t); announce(t); } } }, `Delete ${many}`),
       h('button', { type: 'button', class: 'btn ghost', onclick: () => close() }, 'Keep them'))));

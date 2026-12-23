@@ -2453,6 +2453,19 @@ Their lines in `js/plus.js` are numbered 31 to 60. New lists: `docs` (when docum
 <!-- end b29 -->
 
 <!-- b30 recently deleted -->
+#### 30 Recently deleted (`js/trash.js`, `js/store.js`)
+`store.remove(list, id)` and `store.removeEntry(list, id, field, entryId)` (a booking's ticket, a time seen, a take) keep what they took out in localStorage
+`tourbook-trash`, for 30 days: the newest 100, about 1 MB, and 40 MB of files. On this device only: never in a backup file or Google Drive; Erase removes it.
+* **What is kept.** The whole database is compared before and after, so a new link needs no code here: `recs` are the records that went (the one deleted
+  first, then its cascade), `links` the changed fields of every record that stayed, before and after. The entry's shape is above `BIN` in `js/store.js`.
+* **`restore(id)`** puts the records back at their place and takes back each change where the field is still as the deletion left it; a list gets the lost
+  entry back, and later edits stay. Tombstones go and everything touched is stamped after them, so `mergeDb` keeps it. A link to something deleted since
+  is cleared, and comes back with that. Returns `'ok'`, `'owner'` (it was part of something gone), `'gone'` or null (the licence refused).
+* **Files.** `js/tickets.js` keeps a deleted file's bytes while `store.binFiles()` names it.
+* **Undo.** `store.js` calls `offerUndo` (`js/util.js`); the `toast()` said in the same turn gets an Undo button, unless a sheet is open.
+* **`{ keep: false }`** is for a change taken back (an Undo, the sample) and for parts of something that is not a record (a cost's receipts, a deliverable's
+  notes). Parts removed with `update()` (a cost, a guest, an invoice) are not kept: their questions still say so. A question about a kept one says `store.KEPT`.
+* **Storage full.** The database is written first; when it does not fit, the oldest entries give way. A deletion is never refused.
 
 <!-- end b30 -->
 

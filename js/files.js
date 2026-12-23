@@ -5,7 +5,7 @@
 // ticketIds() counts these too, so nothing else has to know about them. A file goes with its owner (js/store.js remove).
 import * as store from './store.js';
 import { h, uid, toast, announce } from './util.js';
-import { prepareFile, storeFile, dropStored, ticketUrl } from './tickets.js';
+import { prepareFile, storeFile, ticketUrl } from './tickets.js';
 import { openTicket } from './ticket-view.js';
 
 export const FILE_LIMITS = { perOwner: 8, all: 150, bytes: 40 * 1024 * 1024 };
@@ -34,9 +34,9 @@ export async function addFiles(of, ownerId, files, { noun = 'file' } = {}) {
 }
 export function deleteFile(id, { ask = true } = {}) {
   const f = store.byId('files', id); if (!f) return false;
-  if (ask && !confirm(`Delete “${f.name}”? It goes from your backups and Google Drive from now on. This can’t be undone.`)) return false;
+  if (ask && !confirm(`Delete “${f.name}”? It goes from your backups and Google Drive from now on. ${store.KEPT}`)) return false;
   if (store.remove('files', id) === false) return false;
-  dropStored(id); say('File deleted');
+  say('File deleted'); // its bytes stay while it is in Recently deleted (js/tickets.js)
   return true;
 }
 export const fileUrl = id => ticketUrl(id);

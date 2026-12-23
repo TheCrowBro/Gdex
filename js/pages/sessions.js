@@ -9,7 +9,7 @@
 // at, rating: 'keep'|'maybe'|'no'|'', text }], notes }
 import { h, uid, toast, announce, empty, backBtn, fmtShort, fmtLong, todayISO, ymd, parseISO, groupBy, sheet, pad } from '../util.js';
 import { moreButton } from '../more-menu.js';
-import { db, byId, update, upsert, remove, redraw, covers } from '../store.js';
+import { db, byId, update, upsert, remove, removeEntry, redraw, covers } from '../store.js';
 import { bookingTitle, actName, fmtDur, kindIcon } from '../model.js';
 import { formerlyNote, earlierNames } from '../model.js'; // "formerly The Night Owls": a session from before its act changed its name; the search finds it by that name too
 import { openForm } from '../form.js';
@@ -189,7 +189,7 @@ function editTake(l, t) {
       { key: 'text', label: 'Notes', type: 'textarea', rows: 4, placeholder: 'Great feel, pitchy in the bridge…', hint: `Recorded ${clockTime(Number(t.at))}. A [0:42] at a line’s start shows how far into the take it was noted.` },
     ],
     onSave: v => changeLog(l.id, x => { const y = x.takes.find(z => z.id === t.id); if (y) Object.assign(y, { n: Math.max(1, Math.round(Number(v.n)) || 1), songId: v.songId, rating: v.rating, text: v.text }); }),
-    onDelete: () => { update(d => { const x = d.logs.find(y => y.id === l.id); if (!x) return; x.takes = (x.takes || []).filter(z => z.id !== t.id); x.updatedAt = Date.now(); d.deleted[t.id] = Date.now(); }); toast(`Take ${t.n} deleted`); },
+    onDelete: () => { if (removeEntry('logs', l.id, 'takes', t.id) !== false) toast(`Take ${t.n} deleted`); },
   });
 }
 

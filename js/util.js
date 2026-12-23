@@ -55,15 +55,35 @@ export function groupBy(arr, keyFn) {
 // Lets a caller silence the toasts that would follow an action for a moment.
 let toastsOffUntil = 0;
 export const muteToasts = ms => { toastsOffUntil = Date.now() + ms; };
+// A deletion (js/store.js) offers its Undo here; the message said right after it, in the same turn, carries it. fn() returns
+// 'ok', null when the licence refused (it says so itself), or why it could not.
+let undos = [];
+export const offerUndo = fn => { undos.push(fn); if (undos.length === 1) setTimeout(() => { undos = []; }, 0); };
 export function toast(msg) {
+  const back = undos; undos = [];
   if (Date.now() < toastsOffUntil) return;
   // Never over a forced card (the start's steps, js/start.js): on a phone a toast covers the card's buttons and the
   // button it points at. It waits until the card has gone (the free days' toast, which follows the licence server's
   // answer to a working role picked on a new device).
   if (document.querySelector('.tour-forced')) { const wait = () => (document.querySelector('.tour-forced') ? setTimeout(wait, 250) : show(msg)); setTimeout(wait, 250); return; }
+  if (back.length && !document.querySelector('.sheet-back')) return showUndo(msg, back); // never over a sheet’s buttons: Recently deleted has it too
   show(msg);
 }
+// "Booking deleted  Undo": eight seconds, longer while the button is pointed at or focused.
+function showUndo(msg, back) {
+  document.querySelectorAll('.un-toast').forEach(x => x.remove());
+  let timer = 0;
+  const go = () => { clearTimeout(timer); t.remove(); }, wait = () => { clearTimeout(timer); timer = setTimeout(go, 8000); }, stay = () => clearTimeout(timer);
+  const run = () => {
+    go(); document.getElementById('page')?.focus({ preventScroll: true });
+    const said = back.reverse().map(f => f());
+    if (said.includes('ok')) { show('Put back'); announce('Put back'); } else if (said.some(Boolean)) show('That can’t be put back now.');
+  };
+  const t = h('div', { class: 'toast rp-toast un-toast' }, h('span', { role: 'status' }, msg), h('button', { type: 'button', id: 'undo-btn', onpointerenter: stay, onpointerleave: wait, onfocus: stay, onblur: wait, onclick: run }, 'Undo'));
+  document.body.append(t); wait();
+}
 function show(msg) {
+  document.querySelectorAll('.un-toast').forEach(x => x.remove());
   const t = h('div', { class: 'toast', role: 'status' }, msg);
   document.body.append(t);
   setTimeout(() => t.classList.add('out'), 2200);

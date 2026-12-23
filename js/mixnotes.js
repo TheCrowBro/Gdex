@@ -23,7 +23,7 @@ export const mixNotesOf = (bookingId, itemId) => db.mixnotes.filter(n => n.booki
 // How many are still to fix: on one deliverable, or on a list of them.
 export const toFix = (bookingId, itemIds) => { const ids = [].concat(itemIds); return db.mixnotes.filter(n => n.bookingId === bookingId && ids.includes(n.itemId) && !n.done).length; };
 // A deliverable that goes takes its notes with it, each with a tombstone.
-export function dropMixNotes(bookingId, itemId) { for (const n of mixNotesOf(bookingId, itemId)) if (remove('mixnotes', n.id) === false) return; }
+export function dropMixNotes(bookingId, itemId) { for (const n of mixNotesOf(bookingId, itemId)) if (remove('mixnotes', n.id, { keep: false }) === false) return; }
 
 // A typed time in seconds: "1:23", and "123" the same (a phone's number pad has no colon); "45" is 0:45. Blank: null, the
 // whole mix. undefined: not a time.

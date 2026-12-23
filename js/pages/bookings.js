@@ -4,7 +4,7 @@
 // and sheets that make, copy and delete a booking.
 // Adapted from Vdex's bookings page: press and hold to delete, duplicate.
 import { h, nodes, uid, todayISO, fmtLong, fmtShort, toast, announce, sheet, backBtn, hold, telUrl, safeUrl } from '../util.js';
-import { db, byId, update, upsert, remove, upcoming, covers, lastDay, canChange, subscribe } from '../store.js';
+import { db, byId, update, upsert, remove, upcoming, covers, lastDay, canChange, subscribe, KEPT } from '../store.js';
 import * as model from '../model.js';
 import { openForm } from '../form.js';
 import { wireAway } from '../away.js'; // someone away on the booking's days: a line in the form
@@ -586,11 +586,11 @@ function deleteSheet(b) {
     h('p', null, h('strong', null, model.bookingTitle(b)), h('span', { class: 'muted small bk-del-when' }, [dateRange(b, fmtShort), model.kindLabel(b.kind)].join(' · '))),
     h('p', { class: 'small muted' }, !moneyShown() // a role without money: only what it keeps on a booking
       ? (b.kind === 'session'
-        ? `Its notes, checklist ticks and clocked hours go with it. Your ${actWord()}, venue and people stay. Take logs stay in the Studio log, unlinked. This cannot be undone.`
-        : `Its notes, checklist ticks, running order and guest list go with it. Your ${actWord()}, venue and people stay. This cannot be undone.`)
+        ? `Its notes, checklist ticks and clocked hours go with it. Your ${actWord()}, venue and people stay. Take logs stay in the Studio log, unlinked. ${KEPT}`
+        : `Its notes, checklist ticks, running order and guest list go with it. Your ${actWord()}, venue and people stay. ${KEPT}`)
       : b.kind === 'show'
-        ? 'Its deal, running order, guest list, settlement, checklist ticks, quote and invoice go with it. Your act, venue, people and setlist stay. This cannot be undone.'
-        : 'Its checklist ticks, notes, clocked hours, quote and invoice go with it. Take logs stay in the Studio log, unlinked. This cannot be undone.'),
+        ? 'Its deal, running order, guest list, settlement, checklist ticks, quote and invoice go with it. Your act, venue, people and setlist stay. ' + KEPT
+        : 'Its checklist ticks, notes, clocked hours, quote and invoice go with it. Take logs stay in the Studio log, unlinked. ' + KEPT),
     ticketsNote(b),
     filesNote(b),
     h('div', { class: 'actions' },
@@ -974,4 +974,4 @@ sheetTutorial('Booking status', () => [{ title: 'Status', text: moneyShown() ? '
   { title: 'Hold order', text: 'Say if you are the 1st, 2nd or 3rd hold, and when to decide by. The Bookings page tells you when that date is close.', target: ['.hd-fields'] }]);
 sheetTutorial('Duplicate booking', () => [{ title: 'New date', text: moneyShown() ? 'The copy goes on this date, on hold, with the same act, venue, times, people and gear.' : 'The copy goes on this date, confirmed, with the same act, venue, times and notes.', target: ['#bk-dup-date'] }]);
 sheetTutorial(ADD_TITLE, () => [{ title: 'Add to your lists', text: `Added, a name goes on its list, ready to pick next time you type it. A name you don’t add stays on the ${addNoun} as typed. Back to the form, or ✕, saves nothing.`, target: ['.bk-add-answers'] }]);
-sheetTutorial('Delete this booking?', [{ title: 'Delete', text: 'Deleting cannot be undone. Keep it closes this without changing anything.', target: ['.btn.danger'] }]);
+sheetTutorial('Delete this booking?', [{ title: 'Delete', text: 'It can be put back for 30 days from Settings, under Backups. Keep it closes this without changing anything.', target: ['.btn.danger'] }]);

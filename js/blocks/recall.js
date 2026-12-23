@@ -73,7 +73,7 @@ function editSource(b, r) {
       toast(r ? 'Source saved' : `${next.source} noted`);
       if (picked.length) await addFiles('recall', kept.id, picked, { noun: 'photo' });
     },
-    confirmDelete: () => { const n = photosOf(r).length; return `Delete ${nameOf(r)}${n ? ` and its ${n === 1 ? 'photo' : `${n} photos`}` : ''}? This can’t be undone.`; },
+    confirmDelete: () => { const n = photosOf(r).length; return `Delete ${nameOf(r)}${n ? ` and its ${n === 1 ? 'photo' : `${n} photos`}` : ''}?`; },
     onDelete: r ? () => { if (remove('recalls', r.id)) toast(`${nameOf(r)} deleted`); } : null,
   });
 }
