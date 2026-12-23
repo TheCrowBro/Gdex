@@ -1,11 +1,14 @@
 // Songs box (studio sessions): the songs this session works on (booking.songIds). Pick them from the act's songs (every
 // song when the session has no act), add a new song, and move each song along (demo → recording → mixing…) right here:
-// the status is the song's own, so the Songs page shows it too.
+// the status is the song's own, so the Songs page shows it too. A rehearsal has the box only once it has a plan
+// (js/rehearsal-plan.js): the plan to read, and the way to it.
 import { h, toast } from '../util.js';
 import { db, byId, patch } from '../store.js';
 import { actName, SONG_STATUS, songStatusLabel, fmtDur } from '../model.js';
 import { openForm } from '../form.js';
 import { sheetTutorial } from '../tour.js';
+import { planOf, planSummary, planList } from '../rehearsal-plan.js';
+import { runPlus } from '../plus.js';
 
 const songsOf = b => (Array.isArray(b.songIds) ? b.songIds : []).map(id => byId('songs', id)).filter(Boolean);
 const songsPage = () => import('../pages/songs.js');
@@ -63,12 +66,15 @@ function songRow(b, s) {
 
 export default {
   id: 'worksongs', title: 'Songs', icon: '🎵', order: 25,
-  kinds: ['session'],
+  kinds: ['session', 'rehearsal'],
+  when: b => b.kind !== 'rehearsal' || planOf(b).length > 0,
   summary(b) {
+    if (b.kind === 'rehearsal') return `Plan · ${planSummary(b)}`;
     const t = songsOf(b).map(s => s.title || 'Untitled');
     return t.length > 3 ? `${t.slice(0, 2).join(', ')} +${t.length - 2} more` : t.join(', ');
   },
   render(b) {
+    if (b.kind === 'rehearsal') return h('div', { class: 'sd-worksongs' }, planList(b), h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn ghost small', id: 'rp-open', 'data-fk': 'rp-open', onclick: () => runPlus('px-rehearse', b) }, '🎯 Open the plan')));
     const songs = songsOf(b);
     const act = b.actId && byId('acts', b.actId);
     return h('div', { class: 'sd-worksongs' },
@@ -79,9 +85,10 @@ export default {
         h('button', { type: 'button', class: 'btn ghost small', id: `sd-pick-songs-${b.id}`, onclick: () => pick(b) }, '☑ Pick songs'),
         h('button', { type: 'button', class: 'btn ghost small', id: `sd-new-song-${b.id}`, onclick: () => addNew(b) }, '+ New song')));
   },
-  tutorial: [
-    { title: 'Songs', text: 'The songs this session works on. A status set here shows in Songs too. ✕ takes a song off this session without deleting it.', target: ['#blk-worksongs .sd-worksongs', '.sd-worksongs'] },
-  ],
+  tutorial: b => [b && b.kind === 'rehearsal'
+    ? planOf(b).length > 0 && { title: 'Songs', text: 'What you plan to run at this rehearsal, in order. Open the plan to change it.', target: ['#blk-worksongs .sd-worksongs'] }
+    : { title: 'Songs', text: 'The songs this session works on. A status set here shows in Songs too. ✕ takes a song off this session without deleting it.', target: ['#blk-worksongs .sd-worksongs', '.sd-worksongs'] },
+  ].filter(Boolean),
 };
 
 sheetTutorial('Songs for this session', [

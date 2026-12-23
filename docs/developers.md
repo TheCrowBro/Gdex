@@ -2353,6 +2353,19 @@ Their lines in `js/plus.js` are numbered 31 to 60. New lists: `docs` (when docum
 <!-- end b04 -->
 
 <!-- b05 rehearsal planner -->
+#### 05 Rehearsal planner (`js/rehearsal-plan.js`)
+
+Bookings → ⋯ More → Rehearsal planner: `openRehearsalPlan(b?)`, on the next rehearsal or the one passed. The plan is
+`booking.plan` `[{ id, songId, title, minutes, note }]`; `title` is kept only on a line with no song. Read it through
+`planOf(b)`, which leaves out what cannot be read. A duplicated or repeated rehearsal keeps its plan.
+
+* `planSummary(b)` (“6 songs · 2h 10m”) and `planList(b)`: the Songs box (`js/blocks/worksongs.js`) of a rehearsal, which
+  is there only once it has a plan.
+* Suggest: the set of the act's next show that has one, least ready first (`song.ready`, among the act's members), then up to
+  three new songs (on no setlist, not released), then the songs everyone knows, as many as fit the time left (two hours when
+  the rehearsal has no finish time). 20 minutes for a song under half ready or new, 10 for the others, one run through (at least 5) once everyone knows it.
+* `tests/specs/y05-rehearsal-plan.cjs`.
+
 
 <!-- end b05 -->
 
