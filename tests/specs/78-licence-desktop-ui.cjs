@@ -291,10 +291,11 @@ const UNSTARTED = { kind: 'desktop', enabled: true, mode: 'unstarted', canEdit: 
         const opened = [];
         for (const id of ['people', 'songs', 'sessions', 'backline', 'money', 'insurance']) { opened.push(await go(page, id)); await sleep(150); const s = await sheets(page); if (s.join() !== 'Open Tourbook from its desktop app') opened.push('sheet:' + s.join()); await closeTop(page); }
         ok('…no working section opens: each logiGo resolves false, with “Open Tourbook from its desktop app”', opened.every(x => x === false) && (await page.evaluate(() => window.logiPage())) === 'bookings', JSON.stringify(opened));
+        await go(page, 'venues'); await sleep(200); // free, and the last on the menu: ⏭ wraps round to Acts
         await page.click('#deck .dk-next'); await sleep(400); // Acts: free
         const acts = await page.evaluate(() => window.logiPage());
-        await page.click('#deck .dk-next'); await sleep(400); // People: a working section
-        ok('…nor from the menu: ⏭ reaches Acts, then stays there for People, with the sheet', acts === 'acts' && (await page.evaluate(() => window.logiPage())) === 'acts' && (await sheets(page)).join() === 'Open Tourbook from its desktop app', acts);
+        await page.click('#deck .dk-next'); await sleep(400); // Backline: a working section
+        ok('…nor from the menu: ⏭ reaches Acts, then stays there for Backline, with the sheet', acts === 'acts' && (await page.evaluate(() => window.logiPage())) === 'acts' && (await sheets(page)).join() === 'Open Tourbook from its desktop app', acts);
         await closeTop(page);
         ok('…no working role can be picked', await page.evaluate(() => import('./js/licence-state.js').then(m => import('./js/roles.js').then(r => [...r.ROLES.map(x => x.id), 'all'].filter(id => id !== 'audiophile').every(id => m.mayPickRole(id) === 'locked') && m.mayPickRole('audiophile') === 'open'))));
         ok('…and Jack of Trades cannot change things here', !(await page.evaluate(() => import('./js/store.js').then(s => s.update(d => { d.profile = { ...d.profile, name: 'Away' }; })))));
