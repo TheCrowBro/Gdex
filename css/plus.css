@@ -582,6 +582,11 @@ body.sv-open { overflow: hidden; }
 /* end b27 */
 
 /* b28 scouting board */
+.sc h3 { margin: 4px 0 8px; } .sc .aw-answer .muted { font-weight: 400; } .sc-late { color: var(--danger); font-weight: 600; } .sc-notes { white-space: pre-line; }
+.sc-pick > span { min-width: 0; overflow-wrap: anywhere; font-weight: 600; } .sc-pick:has(:disabled) { opacity: .55; }
+.sc-line { justify-self: start; min-height: var(--hit); padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: .9rem; text-align: start; cursor: pointer; }
+.sc-side { width: 100%; table-layout: fixed; border-collapse: collapse; } .sc-side :is(th, td) { padding: 0 8px 8px 0; text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+.sc-side tbody th { padding: 8px 0 2px; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; font-weight: 400; } .sc-side td { font-weight: 600; }
 
 /* end b28 */
 
