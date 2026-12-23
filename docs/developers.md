@@ -2439,6 +2439,17 @@ your currency each time it is saved. `tourBudget(tour)` puts it against the tour
 <!-- end b22 -->
 
 <!-- b23 performance list -->
+### Performance list (`js/performances.js`, `css/plus.css` b23)
+
+* `openPerformances()` (Songs → More): the songs played live, for a claim to a performing-rights society. A show counts when it is
+  past (or done or settled today), not cancelled, not on hold or an offer, and its setlist has songs. Each playing of a song
+  counts; breaks and free items do not (`setlistLength`'s rule). A song deleted since then counts by the title its setlist kept.
+* `booking.claimedAt` `'YYYY-MM-DD'`, the day it was marked as claimed (`''` once taken back; anything else counts as not claimed).
+  The total, Copy and Print hold what is still to claim; the spreadsheet has both, with the day. `copyOf` drops it.
+* Missing lists the past shows not counted, with the reason. The set length is the booking's, else the setlist's running time.
+  Writers are the split sheet's names, publishers left out. The songs are read from the setlist as it stands, never a copy of it.
+* No society's deadline is ever named: the sheet says to check their rules.
+* `tests/specs/y23-performances.cjs`.
 
 <!-- end b23 -->
 
