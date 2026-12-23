@@ -10,6 +10,9 @@ import { sheetTutorial } from '../tour.js';
 import { awayOn, awayText, awaySummary } from '../away.js';
 import { loanClash } from '../loans.js'; // the next thirty, 16
 import { plusItems, runPlus } from '../plus.js';
+import { openCareDetails } from '../care-details.js';
+import { moreButton } from '../more-menu.js';
+import { gateWork } from '../licence-state.js';
 import { editPerson, openPerson } from '../pages/people.js';
 import { editGear, editKit } from '../pages/backline.js';
 
@@ -162,6 +165,13 @@ function gearRow(b, g) {
     }) }, '✕'));
 }
 
+// The People part's ⋯ More: what is used now and then.
+function careMore(b) {
+  const more = moreButton([{ ico: '🩺', label: 'Care details', sub: 'Allergies, diets and emergency contacts', id: 'bk-care', onclick: () => gateWork(() => openCareDetails(b.id)) }], { name: 'More line-up tools', fk: 'bk-lineup-more' });
+  more.classList.add('small');
+  return more;
+}
+
 export default {
   id: 'lineup', title: 'Line-up & gear', icon: '👥', order: 30,
   kinds: ['show', 'session', 'rehearsal', 'other'],
@@ -195,7 +205,7 @@ export default {
           h('button', { type: 'button', class: 'btn ghost small', onclick: () => pickPeople(byId('bookings', b.id) || b) }, '☑ Pick people'),
           missing.length > 0 && h('button', { type: 'button', class: 'btn ghost small', onclick: () => addMembers(byId('bookings', b.id) || b, act) }, `+ Add the act’s members (${missing.length})`),
           h('button', { type: 'button', class: 'btn ghost small', onclick: () => editPerson({ group: 'band' }, p => { const cur = byId('bookings', b.id); if (p && p.id && cur) setPeople(cur, [...(cur.people || []), p.id]); }) }, '+ New person'),
-          emailAll(b, people))),
+          emailAll(b, people), people.length > 0 && careMore(b))),
       h('section', { class: 'bk-gear', 'aria-label': 'Gear' },
         h('h4', null, `Gear (${units(b)})`),
         gear.length ? [...cats].map(([c, list]) => h('div', { class: 'bk-gear-cat' }, h('div', { class: 'bk-cat muted small' }, c), h('div', { class: 'bk-rows' }, list.map(g => gearRow(b, g)))))
