@@ -254,6 +254,7 @@ function editor(list, st, ctx) {
       rows.length > 0 && h('button', { class: 'btn ghost', type: 'button', 'data-fk': 'sl-stage', onclick: () => stageView(list.id, { bookingId: st.bookingId }) }, '🎤 Stage view'),
       moreButton([
         p.songs > 1 && { ico: '🌊', label: 'Check the flow', sub: 'Tempo, keys and timing, song by song', id: 'sl-flow', onclick: () => gateWork(() => import('./set-flow.js').then(m => m.openSetFlow(list.id, { target: st.target, bookingId: st.bookingId }), e => { console.error(e); toast('That could not be loaded. Check the connection and try again.'); })) },
+        { ico: '⏳', label: 'Fill the time', sub: 'Songs that fit what is left of the set', id: 'sl-fill', show: db.songs.length > 0, onclick: () => fillTime(list.id, st, ctx) },
         { ico: '🖨', label: 'Print', sub: 'The big stage copy, on one page', id: 'sl-print', onclick: () => printSetlist(list.id, { bookingId: st.bookingId }) },
         { ico: '📋', label: 'Copy as text', sub: 'To paste into the band chat', id: 'sl-copy', onclick: () => copySetlist(list.id) },
         { ico: '⧉', label: 'Duplicate', sub: 'A copy to change for another night', id: 'sl-dup', onclick: () => duplicate(list.id, st, ctx) },
@@ -511,6 +512,9 @@ function openPicker(id, ctx) {
 }
 
 /* ------------------------------ whole setlist ------------------------------ */
+// Fill the time (js/set-fill.js), its code fetched when it is opened. The length typed there becomes the editor's slot.
+const fillTime = (id, st, ctx) => gateWork(() => import('./set-fill.js').then(m => m.openSetFill(id, { target: st.target, bookingId: st.bookingId, onAdd: r => { st.target = r.minutes; ctx.focus('h' + r.ids[0]); ctx.repaint(); } }),
+  e => { console.error(e); toast('That could not be loaded. Check the connection and try again.'); }));
 async function copySetlist(id) {
   const list = byId('setlists', id);
   if (!list) return;
@@ -600,7 +604,7 @@ sheetTutorial('Edit setlist', [
   { target: ['.sg-items .sg-start'], title: 'Running clock', text: 'When each item starts, from 0:00 with the gaps. Marked key changes and retunes help you plan the talk and guitar swaps.' },
   { target: ['.sg-items .sg-seg'], title: 'Segue', text: 'Tap to go straight into the next item with no gap; the running time drops by the gap.' },
   { target: ['.sg-add'], title: 'Add', text: 'Songs from your library (several at once), set breaks such as SET 2, and anything else that takes time, like a drum solo.' },
-  { target: ['.sg-ed-foot'], title: 'Stage view and more', text: 'Stage view shows one song at a time, very large: tap right or left, or use the arrow keys or a foot pedal. Under More: check the flow, print the big stage copy, copy it as text, or duplicate it for another night.' },
+  { target: ['.sg-ed-foot'], title: 'Stage view and more', text: 'Stage view shows one song at a time, very large: tap right or left, or use the arrow keys or a foot pedal. Under More: fill the time left with songs that fit, check the flow, print the big stage copy, copy it as text, or duplicate it for another night.' },
 ]);
 const ITEM_STEPS = [
   { target: ['.sg-item-form'], title: 'This item', text: 'A song’s length in this set (empty: the song’s own) or a free item’s title and length, a note for the band, segue and encore.' },

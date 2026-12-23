@@ -399,6 +399,12 @@ body.sv-open { overflow: hidden; }
 /* end b01 */
 
 /* b02 setlist filler */
+.sf-len .sg-unit input { width: 5.6rem; }
+.sf p { margin: 0; }
+.sf-answer { font-weight: 800; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.sf-more { margin: 0; }
+.sf-more > summary { grid-template-columns: minmax(0, 1fr) auto; }
+.sheet-body:has(.sf) { scroll-padding-bottom: calc(var(--hit) + 30px); } /* a tick reached with Tab is never under the bar */
 
 /* end b02 */
 

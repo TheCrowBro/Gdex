@@ -2342,6 +2342,19 @@ Their lines in `js/plus.js` are numbered 31 to 60. New lists: `docs` (when docum
 
 <!-- b02 setlist filler -->
 
+**Setlist filler (`js/set-fill.js`).** “Fill the time” under the setlist editor's ⋯ More (`js/setlist.js` `fillTime`, `#sl-fill`; left out
+with no songs): `openSetFill(setlistId, { target, bookingId, onAdd })`.
+
+* The length is the editor's Slot, else the set length of the show it was opened from or of the next show with this setlist.
+* `repertoire(list)`: the act's songs and those on its other setlists, not in this set yet (a setlist with no act: every song).
+* `pickMix(list, minutes, { booking, skip, seen, prev })`: song ids in playing order, never over the time by
+  `model.setlistLength`. It looks at many random mixes and keeps the best: the time first, then changes of key and tempo.
+* Not picked, but listed with the reason under **Other songs**: no length, still an idea or being written, asked not to be played
+  (`booking.requests`), or not known (`song.ready` 0) by someone on the line-up, else in the act.
+* Added at the end, or before the encore (an ENCORE break, or the last items marked encore). Nothing there is moved. It keeps nothing
+  of its own.
+* `tests/specs/y02-set-fill.cjs`.
+
 <!-- end b02 -->
 
 <!-- b03 setlist flow check -->
