@@ -44,6 +44,8 @@ const shots = process.env.SHOTS || '';
   ok('no word is lost, and a section has its name', await page.evaluate(() => { const l = document.querySelector('.sl-line').cloneNode(true); l.querySelectorAll('b').forEach(b => b.remove()); return l.textContent.trim() === 'Harbour lights are burning low' && document.querySelector('.sl-part').textContent === 'Verse 1'; }));
   ok('chords in the words stay in them', (await page.$$eval('.sl-line b.sl-in', b => b.slice(0, 2).map(x => x.textContent).join())) === '[Am],[F]');
 
+  ok('the click’s flashing frame is over the words', await page.evaluate(() => { const b = document.querySelector('.sv-beat'); b.style.pointerEvents = 'auto'; const e = document.elementFromPoint(2, 450); b.style.pointerEvents = ''; return e === b; }));
+
   /* ---------------- timed ---------------- */
   const a0 = await top(); await skip(20); const a1 = await top();
   ok('it scrolls by itself, by the song’s length', a1 > a0 && Math.abs(a1 / (await range()) - .1) < .03, `${a0} ${a1} of ${await range()}`);
