@@ -27,6 +27,7 @@ import { actWord } from '../roles.js';
 import { withMore, plusSteps, plusItems } from '../plus.js';
 import { wishOf } from '../model.js'; // the wish list (js/wishes.js): the ⭐ on a card, and its row under an act's More
 import { moreButton } from '../more-menu.js';
+import { scoutOf, SCOUT_STAGES } from '../bookings-kit.js'; // the scouting board (js/scouting.js): the quiet line under an act's name
 // Sample work (item 15): its link on the act's form and its QR code on the act's card (a producer, a manager, Jack of Trades).
 import { sampleField, sampleFormReady, sampleSave, samplePart, sampleStep, sampleFormStep } from '../acts-sample.js';
 
@@ -533,12 +534,18 @@ function listView() {
 const setTab = t => { if (S.tab !== t) { S.tab = t; redraw(); } };
 function back() { Object.assign(S, { view: 'list', id: null }); redraw(); toTop(); focusSoon('#ac-new'); }
 
+// "Scouting: Talking", on an act on the scouting board, for the roles that have it; a tap opens its place there.
+function scoutLine(a) {
+  const s = scoutOf(a); if (!s || !plusItems('acts').some(i => i.id === 'px-scouting')) return null;
+  return h('button', { type: 'button', class: 'sc-line', id: 'ac-scout', onclick: () => import('../scouting.js').then(m => m.openScout(a.id), e => { console.error(e); toast('That could not be loaded. Check the connection and try again.'); }) }, `Scouting: ${SCOUT_STAGES.find(x => x[0] === s.stage)[1]} ›`);
+}
 function hero(a) {
   const links = parseLinks(a.links), sub = [a.genre, membersText(membersOf(a).length)].filter(Boolean).join(' · ');
   return h('div', { class: 'card ac-hero', style: stripeStyle(a) },
     h('h1', { class: 'ac-title' }, a.name || 'Untitled act'),
     formerName(a) && h('p', { class: 'ac-formerly' }, 'formerly ' + formerName(a)),
     !!sub && h('div', { class: 'muted' }, sub),
+    scoutLine(a),
     links.length > 0 && h('div', { class: 'actions ac-links', role: 'list', 'aria-label': 'Links' }, links.map(l =>
       h('a', { class: 'btn ghost small', role: 'listitem', href: l.url, target: '_blank', rel: 'noopener noreferrer', title: l.url, 'aria-label': `${l.label} (opens ${l.url})` }, h('span', { 'aria-hidden': 'true' }, l.icon), ' ' + l.label))),
     (a.email || a.phone) && h('div', { class: 'actions ac-contact' },

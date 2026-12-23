@@ -2446,6 +2446,15 @@ Their lines in `js/plus.js` are numbered 31 to 60. New lists: `docs` (when docum
 
 <!-- b28 scouting board -->
 
+**Scouting board** (`js/scouting.js`; under More on Acts, for a scout, a producer, a manager and Jack of Trades). An act on the board
+has `act.scout = { stage, next, by, notes, town, followers, draw }`: `stage` is `'watching'`, `'talking'`, `'offer'`, `'signed'` or
+`'passed'`, `by` a day, the rest text, and a blank one is not kept. It is read only through `scoutOf(a)` in `js/bookings-kit.js`
+(safe on damaged data; `null` when the act is not on the board; an unknown stage reads as Watching). `openScouting()` is the board:
+by stage, the next step due first, Signed and Passed folded. Compare ticks two or three and shows them side by side, leaving out a
+measure nobody has. The draw is the one typed, else the crowd at the act's latest counted show (`report.attendance`, else
+`settlement.tickets`). `openScout(id)` is one act, also opened by the line "Scouting: Talking" on that act's own page. None of it is
+on the press kit or the rider. `tests/specs/y28-scouting.cjs`.
+
 <!-- end b28 -->
 
 <!-- b29 gig buddies -->

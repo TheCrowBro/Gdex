@@ -27,6 +27,15 @@ export const actStyle = b => { const c = safeColor(actOf(b) && actOf(b).color); 
 export const tone = s => model.statusTone(s);
 export const pill = s => h('span', { class: 'pill ' + tone(s) }, model.statusLabel(s));
 
+/* ------------------------------- scouting ------------------------------- */
+// An act's place on the scouting board (js/scouting.js): act.scout read safely, or null when it is not on it.
+export const SCOUT_STAGES = [['watching', 'Watching'], ['talking', 'Talking'], ['offer', 'Offer'], ['signed', 'Signed'], ['passed', 'Passed']];
+export function scoutOf(a) {
+  const s = a && a.scout; if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
+  const text = v => (typeof v === 'string' || typeof v === 'number' ? String(v).trim() : '');
+  return { stage: SCOUT_STAGES.some(x => x[0] === s.stage) ? s.stage : 'watching', by: isoOk(s.by) ? s.by : '', ...Object.fromEntries(['next', 'notes', 'town', 'followers', 'draw'].map(k => [k, text(s[k])])) };
+}
+
 /* ------------------------------- pitches ------------------------------- */
 // Where a pitch to a venue is (js/pitches.js), and when it is due: still open, with its chase date today or past. Here so
 // the calendar can say "2 pitches to chase" without fetching the tool.
