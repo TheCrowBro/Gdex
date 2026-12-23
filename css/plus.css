@@ -428,6 +428,11 @@ body.sv-open { overflow: hidden; }
 /* end b04 */
 
 /* b05 rehearsal planner */
+.rp-head { min-width: 0; } .rp-head select { width: 100%; } .rp-sum { font-size: 1.15rem; }
+.rp-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.rp-row { display: flex; align-items: baseline; gap: 12px; margin: 0; font: inherit; font-variant-numeric: tabular-nums; }
+.rp-what { display: grid; flex: 1 1 auto; min-width: 0; gap: 2px; overflow-wrap: anywhere; } .rp-min { white-space: nowrap; }
+.rp .empty .actions { justify-content: center; }
 
 /* end b05 */
 
