@@ -2370,6 +2370,16 @@ Their lines in `js/plus.js` are numbered 31 to 60. New lists: `docs` (when docum
 
 <!-- b09 personal call sheets -->
 
+#### Personal call sheets (`js/call-sheets.js`)
+
+A booking's ⋯ More → **Call sheets** (`openCallSheets(booking)`): each person's call, first in first. `booking.calls
+{ personId: { at, place, note } }`, each part only when set (nothing set: no entry, and no `calls`); no time of their own means
+the load-in, else the day's first time. A person's sheet is `daySheetData` with only what is for them left on it, drawn by the
+day sheet's own `renderDaySheet` and `daySheetTextFrom` under its own heading. Off it: money, the booking's, journeys', hotels'
+and rooms' notes, care details, and other people's calls. Their room comes from `booking.rooms`; another hotel for the same
+night is then left out. References follow the day sheet's own choice. Share needs `navigator.share`; without it Copy text is
+the main button. `tests/specs/y09-call-sheets.cjs`.
+
 <!-- end b09 -->
 
 <!-- b10 rooming list -->
