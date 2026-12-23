@@ -41,7 +41,7 @@ export const PLUS = [
   { n: 57, place: 'songs', id: 'px-album', ico: '🎚️', label: 'Album board', sub: 'Each song from demo to mastered', roles: WORK, when: () => db.songs.length > 0, file: './album-board.js', fn: 'openAlbumBoard', ready: true },
   { n: 45, place: 'backline', id: 'px-cases', ico: '🧳', label: 'Case list', sub: 'What’s in each case, and what it weighs', roles: WORK, when: () => db.gear.length > 0, file: './cases.js', fn: 'openCases', ready: true },
   { n: 46, place: 'backline', id: 'px-loans', ico: '🤝', label: 'Loan log', sub: 'Who has your gear, and when it’s due', roles: null, when: () => db.gear.length > 0, file: './loans.js', fn: 'openLoans', ready: true },
-  { n: 49, place: 'money', id: 'px-commission', ico: '🤵', label: 'Commission', sub: 'What a manager or agent is owed', roles: WORK, file: './commission.js', fn: 'openCommission', ready: false },
+  { n: 49, place: 'money', id: 'px-commission', ico: '🤵', label: 'Commission', sub: 'What a manager or agent is owed', roles: WORK, file: './commission.js', fn: 'openCommission', ready: true },
   { n: 50, place: 'money', id: 'px-tax', ico: '🗂️', label: 'Tax pack', sub: 'The year’s records in one download', roles: WORK, file: './tax-pack.js', fn: 'openTaxPack', ready: true },
   { n: 56, place: 'card', id: 'px-tip', ico: '💸', label: 'Tip jar', sub: 'A QR code for the stage or merch table', roles: WORK, file: './tip-jar.js', fn: 'openTipJar', ready: true },
   { n: 56, place: 'merch', id: 'px-tip-merch', ico: '💸', label: 'Tip jar', sub: 'A QR code to show or print for the table', roles: WORK, when: () => merchOn() && db.merch.length > 0, file: './tip-jar.js', fn: 'openTipJar', ready: true },

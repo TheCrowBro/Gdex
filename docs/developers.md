@@ -2605,6 +2605,21 @@ so it is what the settlement would say with no merch. So:
 <!-- end b18 -->
 
 <!-- b19 commission -->
+#### Commission (`js/commission.js`, `openCommission({ year })`, Money → ⋯ More)
+
+A rate is `{ name, rate, on: 'gross'|'net', from }`: `db.billing.commission` for every show, `act.commission` for one act (0% is how an
+act has none), and `booking.commission` for one show (the same, or `{ none: true }`). `from` is a day: shows before it are left out,
+so setting a rate does not make years of old shows owed. It starts as 1 January; a show's own rate has none.
+
+* `commissionOf(b)` is the one sum: the rate on `bookingIncome` (the invoice, else the deal; never merch), less `settle(b).costs` when
+  on net, never below nothing, in the invoice's currency. Costs in another currency than the fee are not taken off, and it says so.
+* Owed: shows done or settled, of any year, not paid. Paid writes the rate of the day to `booking.commission` with `paidAt`, `paid`
+  `{ amount, currency, code, country }` and `usual: true` when the show had no rate of its own (Undo then removes it). A rate changed
+  later leaves it alone; a fee that grew owes the rest. `copyOf` (js/pages/bookings.js) never copies a payment.
+* `commissionLine(b)` is the Settlement box's line. The settlement's profit, its shares and the sheet sent to the promoter are before
+  commission. Profit by show takes it off, with a line, a phrase and a CSV column only where a show has one.
+* For the manager role a rate with no name, or the profile's own, reads "due to you".
+* `commissionRows(year)`: rows for a CSV, the header first, by show date (the Tax pack).
 
 <!-- end b19 -->
 

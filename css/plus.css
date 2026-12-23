@@ -555,6 +555,9 @@ body.sv-open { overflow: hidden; }
 /* end b18 */
 
 /* b19 commission */
+.cm > .cr-top { flex-wrap: nowrap; align-items: start; } .cm-owed { min-width: 0; display: grid; gap: 4px; overflow-wrap: anywhere; }
+.cm .btn { width: auto; } .cm .cr-row { gap: 10px; } .cm-still { cursor: default; } .cm-still:hover { background: none; }
+.cm > .twirl { margin: 0; } .cm > .twirl > summary { grid-template-columns: minmax(0, 1fr) auto; } .cm .twirl-body > .btn { justify-self: start; }
 
 /* end b19 */
 
