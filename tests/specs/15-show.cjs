@@ -361,7 +361,7 @@ const money = (page, n) => page.evaluate(v => import('./js/model.js').then(m => 
 
   // Remove the deal: under the deal box's More, after a confirm (the form has only Cancel and Done).
   await show(page, 's-show1', ['deal']);
-  ok('deal: More holds the contract and Remove the deal', JSON.stringify(await moreNames(page, '#blk-deal')) === JSON.stringify(['Contract', 'Remove the deal']));
+  ok('deal: More holds the contract, Remove the deal and Ticket sales', JSON.stringify(await moreNames(page, '#blk-deal')) === JSON.stringify(['Contract', 'Remove the deal', 'Ticket sales']));
   await page.evaluate(() => import('./js/store.js').then(s => { const b = s.byId('bookings', 's-show1'); s.patch('bookings', b.id, { contract: { terms: { law: 'Kent' }, sentAt: '2026-01-02', signedAt: '2026-01-03' }, checks: { ...b.checks, 'show-contract': true } }); })); await sleep(300);
   await moreTool(page, 'Remove the deal', '#blk-deal');
   ok('deal: Remove the deal takes it off the show', await storeHas(page, 's-show1', b => !b.deal));

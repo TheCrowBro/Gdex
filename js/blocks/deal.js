@@ -9,6 +9,7 @@ import { sheetTutorial } from '../tour.js';
 import { DEAL_TYPES, dealPays, dealSummary, dealBest, currency, markCheck, venueOf } from '../model.js';
 import { gateWork } from '../licence-state.js';
 import { contractSigned, openContract } from '../contract.js';
+import { openTicketSales, salesApply, salesLine, salesOf } from '../ticket-sales.js';
 import { num, numOrBlank, saveBooking, plural, refocus, money } from '../show-common.js';
 
 const FORM_TITLE = 'Deal & fee';
@@ -139,13 +140,15 @@ function depositBox(b, d, sym) {
 export default {
   id: 'deal', title: 'Deal & fee', icon: '🤝', order: 10,
   kinds: ['show'],
-  summary(b) { return hasDeal(b) ? dealSummary(b.deal, currency()) + (contractSigned(b) ? ' · contract signed' : '') : 'No deal yet'; },
+  summary(b) { return [hasDeal(b) ? dealSummary(b.deal, currency()) + (contractSigned(b) ? ' · contract signed' : '') : 'No deal yet', salesLine(b)].filter(Boolean).join(' · '); },
   render(b, ctx = {}) {
     const sym = ctx.sym || currency();
+    const sales = { ico: '🎟️', label: 'Ticket sales', sub: 'How it’s selling, and what that pays', id: 'sh-deal-sales', show: salesApply(b), onclick: () => gateWork(() => openTicketSales(b)) };
     if (!hasDeal(b)) {
       return h('div', { class: 'sh-block sh-deal' },
         h('div', { class: 'empty' }, h('p', null, 'No deal yet. Add the promoter’s offer and the ticket price to see what the night pays at different crowds.'),
-          h('button', { type: 'button', class: 'btn primary', id: 'sh-deal-add', onclick: () => editDeal(b) }, '+ Add the deal')));
+          h('button', { type: 'button', class: 'btn primary', id: 'sh-deal-add', onclick: () => editDeal(b) }, '+ Add the deal')),
+        salesOf(b).length > 0 && h('div', { class: 'actions' }, moreButton([sales], { name: 'More deal tools', fk: 'sh-deal-more' }))); // counts outlive a removed deal
     }
     const d = b.deal, m = n => money(n, sym);
     const cap = num(d.capacity), price = num(d.ticketPrice);
@@ -173,11 +176,12 @@ export default {
         past && !settled && ctx.open && h('button', { type: 'button', class: 'btn ghost small', id: 'sh-deal-settle', onclick: () => { ctx.open('settlement'); refocus('sh-st-tickets'); } }, '🧾 Settle the night'),
         moreButton([
           { ico: '📝', label: 'Contract', sub: 'The deal in writing, to print and sign', id: 'sh-deal-contract', onclick: () => gateWork(() => openContract(b)) },
+          sales,
           { ico: '🗑', label: 'Remove the deal', sub: 'The fee, the door split and the deposit', id: 'sh-deal-remove', onclick: () => removeDeal(b) },
         ], { name: 'More deal tools', fk: 'sh-deal-more' })));
   },
   tutorial: [
-    { title: 'Deal & fee', text: 'What the promoter is paying: a guarantee, a split of the door, or both. Tap Edit deal to change the numbers, then Done. Under More: the contract, and Remove the deal.', target: ['#blk-deal'] },
+    { title: 'Deal & fee', text: 'What the promoter is paying: a guarantee, a split of the door, or both. Tap Edit deal to change the numbers, then Done. Under More: the contract, Remove the deal, and Ticket sales.', target: ['#blk-deal'] },
     { title: 'What it pays', text: 'What you would get with a quarter, half, three quarters and a full room, worked out from the ticket price, the promoter’s costs and your %.', target: ['#blk-deal .sh-pays'] },
     { title: 'Where the % counts', text: 'How many tickets it takes before the % beats the guarantee, or starts on top of it.', target: ['#blk-deal .sh-breakeven'] },
     { title: 'Deposit', text: 'Tap Deposit received when it lands. It ticks the line on the advance checklist and comes off what is owed on the night.', target: ['#blk-deal .sh-deposit'] },
