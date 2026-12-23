@@ -107,7 +107,7 @@ async function tourTitles(page) {
   ok('…then each way to reach you, as a screen reader hears it', JSON.stringify(lines) === JSON.stringify(['📞Phone: +1 555 0141', '✉️Email: maya@example.com', '🌐Website: nightowls.example.com', '📍Based in: Harbourtown', '📮Postal address: 12 Quay Street\nHarbourtown HT1 2AB']), JSON.stringify(lines));
   ok('screen readers: the code is an image named for whose card it is; the icons are hidden; the details are a list', (await page.getAttribute('.cd-qr', 'role')) === 'img' && (await page.getAttribute('.cd-qr', 'aria-label')) === 'QR code: the contact card of Maya Brooks' && (await page.$$eval('.cd-ico', is => is.every(i => i.getAttribute('aria-hidden') === 'true'))) && (await page.getAttribute('.cd-lines', 'aria-label')) === 'On the card');
   ok('the buttons: Show big and Edit your details on the page', (await page.$$eval('.cd-actions .btn', bs => bs.map(b => `${b.id}:${b.textContent}`).join())) === 'cd-big:⛶ Show big,cd-edit:✎ Edit your details' && (await page.getAttribute('#cd-big', 'aria-haspopup')) === 'dialog');
-  ok('…and Save .vcf and Share under More in the head', JSON.stringify(await moreNames(page)) === JSON.stringify(['Save .vcf', 'Share']) && (await page.getAttribute('#page .page-head .more-btn', 'aria-label')) === 'More card tools');
+  ok('…and Save .vcf, Share and Tip jar under More in the head', JSON.stringify(await moreNames(page)) === JSON.stringify(['Save .vcf', 'Share', 'Tip jar']) && (await page.getAttribute('#page .page-head .more-btn', 'aria-label')) === 'More card tools');
   ok('the note says nothing is sent anywhere, and where else the card is', (await text(page, '.cd-note')) === 'Everything under the code is in it. Nothing is sent anywhere: a phone reads it off your screen. Same card as in Settings → Your details.');
   // A change made anywhere (Settings, a backup) redraws the card.
   await setProfile(page, { phone: '+1 555 0199' }); await until(async () => (await page.$$eval('.cd-lines li', ls => ls[0].textContent)) === '📞Phone: +1 555 0199');
@@ -209,7 +209,7 @@ async function tourTitles(page) {
   /* ---------------- the walkthrough ---------------- */
   await toCard(page); await page.waitForSelector('.cd-qr svg');
   const tour = await tourTitles(page);
-  ok('?: a walkthrough of the page, the code, what it holds, Show big, Under More and Edit your details', tour.join(' › ') === 'My card › The code › What it holds › Show big › Under More › Edit your details', tour.join(' › '));
+  ok('?: a walkthrough of the page, the code, what it holds, Show big, Under More, Tip jar and Edit your details', tour.join(' › ') === 'My card › The code › What it holds › Show big › Under More › Tip jar › Edit your details', tour.join(' › '));
   const steps = await page.evaluate(() => window.tourbookPages().find(p => p.id === 'card').page.tutorial());
   ok('…its first card in the role’s words, and Show big says the screen stays on and how it closes', steps[0].text === `Your contact card, ready to show ${'the artists, promoters, venues and crew you work with'}.` && /The screen stays on\. Tap anywhere, press Escape or go Back to close it\./.test(steps.find(s => s.title === 'Show big').text), steps[0].text);
 
@@ -268,7 +268,7 @@ async function tourTitles(page) {
   /* ---------------- a device with no share sheet ---------------- */
   ({ browser, page, errors } = await open({ init: () => { delete Navigator.prototype.share; delete Navigator.prototype.canShare; } }));
   await setProfile(page, PROFILE); await toCard(page); await page.waitForSelector('.cd-qr svg');
-  ok('no share sheet on the device: no Share under More, the others as they were', JSON.stringify(await moreNames(page)) === JSON.stringify(['Save .vcf']) && (await page.$$eval('.cd-actions .btn', bs => bs.map(b => b.id).join())) === 'cd-big,cd-edit');
+  ok('no share sheet on the device: no Share under More, the others as they were', JSON.stringify(await moreNames(page)) === JSON.stringify(['Save .vcf', 'Tip jar']) && (await page.$$eval('.cd-actions .btn', bs => bs.map(b => b.id).join())) === 'cd-big,cd-edit');
   const noShareTour = await tourTitles(page);
   const noShareSteps = await page.evaluate(() => window.tourbookPages().find(p => p.id === 'card').page.tutorial().map(s => s.text).join(' '));
   ok('…and the walkthrough leaves Share out', noShareTour.includes('Under More') && !/share sheet/.test(noShareSteps) && /Save \.vcf/.test(noShareSteps), noShareTour.join(' › '));

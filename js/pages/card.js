@@ -7,7 +7,7 @@
 // scans the code reads it off the screen, and Share hands the card to the device.
 import { h, toast, safeUrl } from '../util.js';
 import { moreButton } from '../more-menu.js';
-import { plusItems } from '../plus.js';
+import { plusItems, plusSteps } from '../plus.js';
 import { db } from '../store.js';
 import { sectionName, cardAudience } from '../roles.js';
 import { fileName } from '../print.js';
@@ -72,17 +72,20 @@ async function shareCard() {
 let big = null, backing = 0; // backing: Back pressed by the code itself, whose popstate is not the person's
 window.addEventListener('popstate', () => { if (backing) { backing--; return; } if (big) big.close({ popped: true }); });
 function showBig() {
-  if (big) return;
   const p = db.profile;
-  if (!hasCard(p)) return;
-  const name = nameOf(p), app = document.getElementById('app'), wasInert = !!(app && app.inert);
+  if (hasCard(p)) openBig({ text: vcard(p), title: `${sectionName('card', 'My card')}, big screen`, alt: `QR code: the contact card of ${nameOf(p)}`, name: nameOf(p), lines: ['Tap anywhere to close.'], tap: true });
+}
+// The same screen for any code (js/tip-jar.js too): lines go under the name; tap: a tap anywhere closes it.
+export function openBig({ text, title, alt, name, lines = [], tap = false }) {
+  if (big) return;
+  const app = document.getElementById('app'), wasInert = !!(app && app.inert);
   // data-fk: ✕ Close stands for Show big, so a sheet that opened under it gives the focus to Show big when it closes.
   const shut = h('button', { type: 'button', class: 'cd-big-close', id: 'cd-big-close', 'data-fk': 'cd-big' }, '✕ Close');
-  const el = h('div', { class: 'cd-big', role: 'dialog', 'aria-modal': 'true', 'aria-label': `${sectionName('card', 'My card')}, big screen`, 'aria-describedby': 'cd-big-help' },
-    code(vcard(p), h('div', { class: 'cd-big-code', role: 'img', 'aria-label': `QR code: the contact card of ${name}` }), 'cd-big-svg'),
+  const el = h('div', { class: 'cd-big' + (tap ? '' : ' cd-big-still'), role: 'dialog', 'aria-modal': 'true', 'aria-label': title, 'aria-describedby': 'cd-big-help' },
+    code(text, h('div', { class: 'cd-big-code', role: 'img', 'aria-label': alt }), 'cd-big-svg'),
     h('div', { class: 'cd-big-words' },
-      h('p', { class: 'cd-big-name' }, name),
-      h('p', { class: 'cd-big-help', id: 'cd-big-help' }, 'Tap anywhere to close.'),
+      name && h('p', { class: 'cd-big-name' }, name),
+      h('div', { id: 'cd-big-help' }, lines.map(l => h('p', { class: 'cd-big-help' }, l))),
       shut));
   let pushed = false;
   const keys = e => {
@@ -109,7 +112,7 @@ function showBig() {
     },
   };
   big = state;
-  el.addEventListener('click', () => state.close());
+  (tap ? el : shut).addEventListener('click', () => state.close());
   document.addEventListener('keydown', keys, true);
   document.addEventListener('visibilitychange', back);
   document.addEventListener('focusin', guard, true);
@@ -169,6 +172,7 @@ export const card = {
       { title: 'What it holds', text: 'Your name and the details under the code, and nothing else. Change them with Edit your details and the code follows.', target: ['.cd-who'] },
       { title: 'Show big', text: 'The code alone on a plain white screen, as big as will fit, to scan from across a table or in a dark room. The screen stays on. Tap anywhere, press Escape or go Back to close it.', target: ['#cd-big'] },
       { title: 'Under More', text: (canShare() ? 'Share sends the card with your phone’s own share sheet: a message, an email, AirDrop or whatever it offers. ' : '') + 'Save .vcf saves the card as a file, which any phone, address book or email program opens.', target: ['#page .page-head .more-btn'] },
+      ...plusSteps('card', '#page .page-head .more-btn'),
       { title: 'Edit your details', text: 'The same details as Settings → Your details: change them here or there.', target: ['#cd-edit'] },
     ];
   },
