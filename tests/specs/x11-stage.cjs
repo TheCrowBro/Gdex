@@ -36,7 +36,7 @@ const shots = process.env.SHOTS || '';
   await page.locator('[data-fk="sg-blk-more-s-show1"]').scrollIntoViewIfNeeded(); await sleep(250); await shot('i11-box');
   if (shots) { await page.emulateMedia({ colorScheme: 'dark' }); await sleep(200); await shot('i11-box-dark'); await page.emulateMedia({ colorScheme: 'light' }); await sleep(100); }
   await page.click('[data-fk="sg-blk-more-s-show1"]'); await sleep(150);
-  ok('…with Print and Remove under More', (await page.$$eval('.more-item .more-name', e => e.map(x => x.textContent))).join('|') === 'Print|Remove from this show');
+  { const m = (await page.$$eval('.more-item .more-name', e => e.map(x => x.textContent))).join('|'); ok('…with Print and Remove under More', m === 'Print|Remove from this show|Requests', m); }
   await key('Escape');
   await page.click('[data-fk="sg-blk-stage-s-show1"]'); await page.waitForSelector('.sv'); await sleep(250);
   ok('Stage view opens on the first song, very large', (await title()) === names[0] && (await page.locator('.sv-title').evaluate(e => parseFloat(getComputedStyle(e).fontSize))) >= 56, await title());

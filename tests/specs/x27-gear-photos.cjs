@@ -103,7 +103,7 @@ const LEG = process.env.TOURBOOK_LICENCE === 'on' ? 'on' : 'off', shots = proces
   await item(); await page.click('.gp-fold > summary'); await sleep(200); await page.locator('.gp-fold .fl-del').first().click(); await sleep(300);
   ok('a deleted photo leaves the fold open and the next one first', (await foldText()).includes('Photos (1)') && (await ids('s-tele'))[0] !== first && await page.evaluate(() => !!document.activeElement.closest('.gp-fold')));
   const [left] = await ids('s-tele'); let asked = ''; page.on('dialog', d => { asked = d.message(); });
-  await page.click('#bl-edit'); await sleep(300); await topSheet(page).locator('.btn.danger').click(); await sleep(500);
+  await page.click('#bl-edit'); await sleep(300); await topSheet(page).locator('.btn.danger').click(); await sleep(300); await page.evaluate(() => window.__s.emptyBin()); await sleep(300); // kept in Recently deleted until it is emptied
   const gone = await page.evaluate(async id => ({ rec: !window.__s.byId('files', id), tomb: window.__s.db.deleted[id] > 0, bytes: !(await window.__K.kvGet('ticket:' + id)) }), left);
   ok('deleting the item says so and takes its photos, everywhere', /and its photos/.test(asked) && gone.rec && gone.tomb && gone.bytes, asked + JSON.stringify(gone));
 

@@ -61,7 +61,7 @@ const SHOTS = process.env.SHOTS || '';
   ok('added before the encore; what was there is untouched and in its order', l1.items.map(x => x.songId).join() === ['s-song1', 's-song2', ...take, 's-song8'].join() && l1.items[0].note === 'slow' && l1.items[0].id === 'a' && l1.items.at(-1).id === 'c' && l1.items.every(x => x.id), JSON.stringify(l1.items.map(x => x.songId)));
   ok('back in the editor, within the slot', (await page.locator('.sheet').count()) === 1 && /Fits the 45m slot|Exactly/.test(await page.locator('.sg-fit').innerText()), await page.locator('.sg-ed').innerText().then(x => x.slice(0, 120)));
   await fill();
-  ok('a full set: nothing picked, and it says why', !(await picks()).length && /No other song fits the \d:\d\d left/.test(await say()) && !(await page.locator('#sf-add').count()), await say());
+  ok('a full set: nothing picked, and it says why', !(await picks()).length && /No other song fits the \d:\d\d left|The set fills the time already/.test(await say()) && !(await page.locator('#sf-add').count()), await say());
 
   /* ---------------- no length known, an empty set, a small library ---------------- */
   await put('setlists', [{ id: 'l2', name: 'New', actId: 's-sablea', gap: 20, items: [] }]);

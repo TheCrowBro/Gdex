@@ -22,7 +22,7 @@ export const NOTES = [
       'Check the flow: spot slow runs, repeated keys and quick retunes in a setlist.',
       'Songbook: print a whole set’s words and chords.',
       'Last here: see what you played last time at a venue.',
-      'Song requests: keep the first dance, must-plays and do-not-plays with a show.',
+      'Requests: keep the first dance, must-plays and do-not-plays with a show.',
       'Album board: see each song of a release by stage.',
       'Performance list: every song you’ve played live, ready for a royalty claim.',
       'Compare offers: see which show leaves you more.',

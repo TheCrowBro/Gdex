@@ -257,7 +257,7 @@ says where it stands in one line, and a reminder shows only when something is du
   time counting down. Tap the sides, or use the arrow keys or a foot pedal. Tap **Click** to hear and see each song's tempo; the
   speaker beside it leaves only the flash. Tap **Lyrics** to see the song's words scroll in time with it.
 - **Call sheets** (⋯ More on a booking) give each person a page with their own call time, travel and room.
-- **Song requests** (a show's Setlist box, ⋯ More) keep a wedding's moments, must-plays and do-not-plays.
+- **Requests** (a show's Setlist box, ⋯ More) keep a wedding’s moments, must-plays and do-not-plays.
 - **Last here** (a show's Setlist box) says when the act last played that venue, and how many of these songs it played.
 - **Sunset:** tick Outdoors on a venue, and its bookings and day sheets say when the sun sets.
 - **Load-out** (⋯ More on a booking with gear) ticks the gear in, and back into the van.
