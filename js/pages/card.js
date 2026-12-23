@@ -7,6 +7,7 @@
 // scans the code reads it off the screen, and Share hands the card to the device.
 import { h, toast, safeUrl } from '../util.js';
 import { moreButton } from '../more-menu.js';
+import { plusItems } from '../plus.js';
 import { db } from '../store.js';
 import { sectionName, cardAudience } from '../roles.js';
 import { fileName } from '../print.js';
@@ -139,6 +140,7 @@ export const card = {
     head.append(moreButton([
       canShare() && { ico: '↗', label: 'Share', sub: 'With your phone’s own share sheet', id: 'cd-share', onclick: shareCard },
       { ico: '⤓', label: 'Save .vcf', sub: 'The card as a file any phone or address book opens', id: 'cd-vcf', onclick: () => saveCard() },
+      ...plusItems('card'),
     ], { name: 'More card tools', fk: 'cd-more' }));
     root.append(head, h('div', { class: 'cd-wrap' },
       h('p', { class: 'small muted cd-lead' }, `Show it to ${who}: they scan it with their phone camera, and your details go straight into their contacts.`),

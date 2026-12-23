@@ -27,6 +27,25 @@ export const PLUS = [
   { n: 20, place: 'merch', id: 'px-merch-report', ico: '📊', label: 'Merch report', sub: 'Best sellers and what to reorder', roles: null, when: () => merchOn() && db.merch.length > 0, file: './merch-report.js', fn: 'openMerchReport', ready: true },
   { n: 30, place: 'acts', id: 'px-wishes', ico: '⭐', label: 'Wish list', sub: 'Bands you want to see', roles: FANS, file: './wishes.js', fn: 'openWishes', ready: true },
   { n: 29, place: 'acts', id: 'px-year', ico: '🎆', label: 'Your year in gigs', sub: 'Bands, venues and top scores, to share', roles: FANS, when: () => db.acts.some(a => a && Array.isArray(a.seen) && a.seen.length > 0), file: './year.js', fn: 'openYear', ready: true },
+  // The next thirty (docs/developers.md).
+  { n: 35, place: 'calendar', id: 'px-rehearse', ico: '🎯', label: 'Rehearsal planner', sub: 'What to run next time, and for how long', roles: WORK, file: './rehearsal-plan.js', fn: 'openRehearsalPlan', ready: false },
+  { n: 48, place: 'calendar', id: 'px-compare', ico: '⚖️', label: 'Compare offers', sub: 'Two deals side by side', roles: WORK, file: './compare.js', fn: 'openCompare', ready: false },
+  { n: 55, place: 'calendar', id: 'px-next', ico: '📣', label: 'Next shows text', sub: 'Your dates, ready to paste anywhere', roles: WORK, file: './next-shows.js', fn: 'openNextShows', ready: false },
+  { n: 39, place: 'booking', id: 'px-calls', ico: '🪪', label: 'Call sheets', sub: 'Each person’s own times, to send them', roles: WORK, when: b => (b.people || []).length > 0 && b.status !== 'cancelled', file: './call-sheets.js', fn: 'openCallSheets', ready: false },
+  { n: 54, place: 'booking', id: 'px-poster', ico: '🖼️', label: 'Show poster', sub: 'A picture of this show to share', roles: WORK, when: b => b.kind === 'show' && !!b.date && b.status !== 'cancelled', file: './poster.js', fn: 'openPoster', ready: false },
+  { n: 42, place: 'people', id: 'px-documents', ico: '🛂', label: 'Documents', sub: 'When passports, visas and permits run out', roles: WORK, file: './documents.js', fn: 'openDocuments', ready: false },
+  { n: 43, place: 'people', id: 'px-standins', ico: '🙋', label: 'Stand-ins', sub: 'Who can cover, and the songs they know', roles: WORK, file: './stand-ins.js', fn: 'openStandIns', ready: false },
+  { n: 36, place: 'songs', id: 'px-ready', ico: '🚦', label: 'Song readiness', sub: 'Who knows which songs', roles: WORK, when: () => db.songs.length > 0, file: './readiness.js', fn: 'openReadiness', ready: false },
+  { n: 37, place: 'songs', id: 'px-songbook', ico: '📖', label: 'Songbook', sub: 'Chords and lyrics, printed as one book', roles: WORK, when: () => db.songs.length > 0, file: './songbook.js', fn: 'openSongbook', ready: false },
+  { n: 53, place: 'songs', id: 'px-performed', ico: '📜', label: 'Performance list', sub: 'Songs played live, for royalty claims', roles: WORK, when: () => db.setlists.length > 0, file: './performances.js', fn: 'openPerformances', ready: false },
+  { n: 57, place: 'songs', id: 'px-album', ico: '🎚️', label: 'Album board', sub: 'Each song from demo to mastered', roles: WORK, when: () => db.songs.length > 0, file: './album-board.js', fn: 'openAlbumBoard', ready: false },
+  { n: 45, place: 'backline', id: 'px-cases', ico: '🧳', label: 'Case list', sub: 'What’s in each case, and what it weighs', roles: WORK, when: () => db.gear.length > 0, file: './cases.js', fn: 'openCases', ready: false },
+  { n: 46, place: 'backline', id: 'px-loans', ico: '🤝', label: 'Loan log', sub: 'Who has your gear, and when it’s due', roles: null, when: () => db.gear.length > 0, file: './loans.js', fn: 'openLoans', ready: false },
+  { n: 49, place: 'money', id: 'px-commission', ico: '🤵', label: 'Commission', sub: 'What a manager or agent is owed', roles: WORK, file: './commission.js', fn: 'openCommission', ready: false },
+  { n: 50, place: 'money', id: 'px-tax', ico: '🗂️', label: 'Tax pack', sub: 'The year’s records in one download', roles: WORK, file: './tax-pack.js', fn: 'openTaxPack', ready: false },
+  { n: 56, place: 'card', id: 'px-tip', ico: '💸', label: 'Tip jar', sub: 'A QR code for the stage or merch table', roles: WORK, file: './tip-jar.js', fn: 'openTipJar', ready: false },
+  { n: 58, place: 'acts', id: 'px-scouting', ico: '🔭', label: 'Scouting board', sub: 'Acts side by side, from watching to signed', roles: ['all', 'scout', 'producer', 'manager'], when: () => db.acts.length > 0, file: './scouting.js', fn: 'openScouting', ready: false },
+  { n: 59, place: 'acts', id: 'px-buddies', ico: '🍻', label: 'Gig buddies', sub: 'Who you went with, and who owes what', roles: FANS, file: './buddies.js', fn: 'openBuddies', ready: false },
 ];
 const MONEY = ['money'];
 const shown = (p, place, ctx) => p.ready && p.place === place && (!p.roles || p.roles.includes(roleId())) && (!MONEY.includes(place) || moneyShown()) && (!p.when || p.when(ctx));

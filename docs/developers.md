@@ -2330,6 +2330,133 @@ logged later that day. Taken off, the key is deleted. A band wished for again ge
 
 <!-- end 30 -->
 
+### The next thirty (`js/plus.js`; `docs/layout.md`)
+
+Thirty more tools (owner, 23 December 2026), built the same way as the thirty above: each in a file of its own, none a new section.
+Their lines in `js/plus.js` are numbered 31 to 60. New lists: `docs` (when documents run out), `cases` (what is packed in what) and
+`loans` (gear lent and borrowed). The rest is kept on the record it belongs to, and `store.remove` clears a deleted record from each.
+
+<!-- b01 scrolling lyrics -->
+
+<!-- end b01 -->
+
+<!-- b02 setlist filler -->
+
+<!-- end b02 -->
+
+<!-- b03 setlist flow check -->
+
+<!-- end b03 -->
+
+<!-- b04 last played here -->
+
+<!-- end b04 -->
+
+<!-- b05 rehearsal planner -->
+
+<!-- end b05 -->
+
+<!-- b06 song readiness -->
+
+<!-- end b06 -->
+
+<!-- b07 songbook -->
+
+<!-- end b07 -->
+
+<!-- b08 song requests -->
+
+<!-- end b08 -->
+
+<!-- b09 personal call sheets -->
+
+<!-- end b09 -->
+
+<!-- b10 rooming list -->
+
+<!-- end b10 -->
+
+<!-- b11 care details -->
+
+<!-- end b11 -->
+
+<!-- b12 document expiry dates -->
+
+<!-- end b12 -->
+
+<!-- b13 stand-in list -->
+
+<!-- end b13 -->
+
+<!-- b14 sunset time -->
+
+<!-- end b14 -->
+
+<!-- b15 case list -->
+
+<!-- end b15 -->
+
+<!-- b16 loan log -->
+
+<!-- end b16 -->
+
+<!-- b17 tour budget -->
+
+<!-- end b17 -->
+
+<!-- b18 compare offers -->
+
+<!-- end b18 -->
+
+<!-- b19 commission -->
+
+<!-- end b19 -->
+
+<!-- b20 tax pack -->
+
+<!-- end b20 -->
+
+<!-- b21 payment plans -->
+
+<!-- end b21 -->
+
+<!-- b22 ticket sales -->
+
+<!-- end b22 -->
+
+<!-- b23 performance list -->
+
+<!-- end b23 -->
+
+<!-- b24 show poster -->
+
+<!-- end b24 -->
+
+<!-- b25 next shows text -->
+
+<!-- end b25 -->
+
+<!-- b26 tip jar QR code -->
+
+<!-- end b26 -->
+
+<!-- b27 album board -->
+
+<!-- end b27 -->
+
+<!-- b28 scouting board -->
+
+<!-- end b28 -->
+
+<!-- b29 gig buddies -->
+
+<!-- end b29 -->
+
+<!-- b30 recently deleted -->
+
+<!-- end b30 -->
+
+
 ### Feedback and What's new (`js/feedback.js`, `js/release-notes.js`, `js/whats-new.js`)
 
 The owner (27 Nov 2026): "A feedback button in settings and it should be obvious and separate from the rest of

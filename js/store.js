@@ -11,7 +11,9 @@ const KEY = 'tourbook-db-v1';
 export const COLLECTIONS = ['bookings', 'acts', 'people', 'gear', 'kits', 'venues', 'songs', 'setlists', 'logs', 'shifts', 'insurance', 'merch', 'merchlog',
   // The thirty (docs/developers.md): tours; pitches to venues; trips (mileage); away (who can't make which dates); releases;
   // care (a log per item of gear); recalls (session settings); mixnotes; files (pictures and PDFs with a record, js/files.js).
-  'tours', 'pitches', 'trips', 'away', 'releases', 'care', 'recalls', 'mixnotes', 'files'];
+  'tours', 'pitches', 'trips', 'away', 'releases', 'care', 'recalls', 'mixnotes', 'files',
+  // The next thirty: docs (when a person's documents run out); cases (what is packed in what); loans (gear lent and borrowed).
+  'docs', 'cases', 'loans'];
 const blank = () => ({
   app: 'tourbook', version: 1, updatedAt: 0,
   profile: { name: '', business: '', role: '', phone: '', email: '', website: '', location: '', address: '', currency: '$', currencyCode: '', currencyCountry: '', bio: '', updatedAt: 0 }, // your currency: js/money-currency.js
@@ -181,6 +183,30 @@ export function remove(list, id) {
     dropFilesOf(id);
     if (list === 'people') drop('away', r => r.personId === id);
     if (list === 'gear') drop('care', r => r.gearId === id);
+    // The next thirty. A map keyed by the record, or a list naming it, loses that one entry.
+    const obj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+    const unkey = (r, k) => { if (obj(r[k]) && Object.hasOwn(r[k], id)) { const { [id]: was, ...rest } = r[k]; r[k] = rest; touch(r); } };
+    if (list === 'people') {
+      drop('docs', r => r.personId === id);
+      d.loans.forEach(r => { if (r.personId === id) { r.personId = ''; r.who = r.who || (gone && gone.name) || ''; touch(r); } }); // a loan keeps the name
+      d.songs.forEach(r => unkey(r, 'ready'));
+      d.bookings.forEach(b => {
+        unkey(b, 'calls');
+        if (Array.isArray(b.rooms) && b.rooms.some(x => obj(x) && (x.people || []).includes(id))) { b.rooms = b.rooms.map(x => (obj(x) ? { ...x, people: without(x.people, id) } : x)); touch(b); }
+        if (Array.isArray(b.buddies) && b.buddies.some(x => obj(x) && x.personId === id)) { b.buddies = b.buddies.map(x => (obj(x) && x.personId === id ? { ...x, personId: '', name: x.name || (gone && gone.name) || '' } : x)); touch(b); }
+      });
+    }
+    if (list === 'gear') {
+      drop('loans', r => r.gearId === id);
+      d.cases.forEach(c => { if ((c.gearIds || []).includes(id)) { c.gearIds = without(c.gearIds, id); touch(c); } });
+    }
+    if (list === 'songs') {
+      d.people.forEach(p => { if (obj(p.standin) && (p.standin.songIds || []).includes(id)) { p.standin = { ...p.standin, songIds: without(p.standin.songIds, id) }; touch(p); } });
+      d.bookings.forEach(b => {
+        if (Array.isArray(b.plan) && b.plan.some(x => obj(x) && x.songId === id)) { b.plan = b.plan.map(x => (obj(x) && x.songId === id ? { ...x, songId: '', title: x.title || (gone && gone.title) || '' } : x)); touch(b); }
+        if (Array.isArray(b.requests) && b.requests.some(x => obj(x) && x.songId === id)) { b.requests = b.requests.map(x => (obj(x) && x.songId === id ? { ...x, songId: '', title: x.title || (gone && gone.title) || '' } : x)); touch(b); }
+      });
+    }
     if (list === 'tours') { unlink('bookings', 'tourId'); unlink('trips', 'tourId'); }
     if (list === 'acts') for (const c of ['tours', 'pitches', 'releases', 'trips']) unlink(c, 'actId');
     if (list === 'venues') unlink('pitches', 'venueId');

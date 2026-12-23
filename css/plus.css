@@ -391,3 +391,125 @@ body.sv-open { overflow: hidden; }
 
 /* A very long name with no spaces wraps in a sheet's heading and in the message at the foot, never off the screen. */
 .sheet h2, .toast { overflow-wrap: anywhere; min-width: 0; }
+
+/* ---- The next thirty: each tool’s own styles, between its two marks ---- */
+
+/* b01 scrolling lyrics */
+
+/* end b01 */
+
+/* b02 setlist filler */
+
+/* end b02 */
+
+/* b03 setlist flow check */
+
+/* end b03 */
+
+/* b04 last played here */
+
+/* end b04 */
+
+/* b05 rehearsal planner */
+
+/* end b05 */
+
+/* b06 song readiness */
+
+/* end b06 */
+
+/* b07 songbook */
+
+/* end b07 */
+
+/* b08 song requests */
+
+/* end b08 */
+
+/* b09 personal call sheets */
+
+/* end b09 */
+
+/* b10 rooming list */
+
+/* end b10 */
+
+/* b11 care details */
+
+/* end b11 */
+
+/* b12 document expiry dates */
+
+/* end b12 */
+
+/* b13 stand-in list */
+
+/* end b13 */
+
+/* b14 sunset time */
+
+/* end b14 */
+
+/* b15 case list */
+
+/* end b15 */
+
+/* b16 loan log */
+
+/* end b16 */
+
+/* b17 tour budget */
+
+/* end b17 */
+
+/* b18 compare offers */
+
+/* end b18 */
+
+/* b19 commission */
+
+/* end b19 */
+
+/* b20 tax pack */
+
+/* end b20 */
+
+/* b21 payment plans */
+
+/* end b21 */
+
+/* b22 ticket sales */
+
+/* end b22 */
+
+/* b23 performance list */
+
+/* end b23 */
+
+/* b24 show poster */
+
+/* end b24 */
+
+/* b25 next shows text */
+
+/* end b25 */
+
+/* b26 tip jar QR code */
+
+/* end b26 */
+
+/* b27 album board */
+
+/* end b27 */
+
+/* b28 scouting board */
+
+/* end b28 */
+
+/* b29 gig buddies */
+
+/* end b29 */
+
+/* b30 recently deleted */
+
+/* end b30 */

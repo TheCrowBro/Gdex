@@ -25,7 +25,7 @@ const { open, ok, sleep, go, menuRow } = require('../helpers.cjs');
   for (const id of ids) { await go(page, id); ok(`${id} opens with the sample loaded`, (await page.locator('#page .page-card').count()) === 1); }
   const counts = await page.evaluate(() => import('./js/store.js').then(s => Object.fromEntries(s.COLLECTIONS.map(c => [c, s.db[c].length]))));
   // The tools under More open empty, with their own words for it (js/plus.js): the sample adds nothing to them.
-  const EMPTY = ['tours', 'pitches', 'trips', 'away', 'releases', 'care', 'recalls', 'mixnotes', 'files'];
+  const EMPTY = ['tours', 'pitches', 'trips', 'away', 'releases', 'care', 'recalls', 'mixnotes', 'files', 'docs', 'cases', 'loans'];
   ok('the sample fills every list a page shows, and leaves the lists of the tools under More empty', Object.entries(counts).every(([c, n]) => (EMPTY.includes(c) ? n === 0 : n > 0)) && EMPTY.every(c => c in counts), JSON.stringify(counts));
   ok('no errors in the console', errors.length === 0, errors.slice(0, 5).join(' | '));
   await browser.close();
