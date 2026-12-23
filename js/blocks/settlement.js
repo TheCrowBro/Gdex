@@ -7,6 +7,7 @@ import { moreButton } from '../more-menu.js';
 import { byId } from '../store.js';
 import { sheetTutorial } from '../tour.js';
 import { paidLine, paidTick, paidAllItem } from '../payouts.js';
+import { commissionLine } from '../commission.js';
 import { settle, currency, markCheck, dealSummary, bookingTitle } from '../model.js';
 import { num, saveBooking, rowsSheet, copyText, plural, docHead, docFoot, printDoc, saveDoc, textDate, refocus, money } from '../show-common.js';
 
@@ -202,6 +203,7 @@ export default {
     // Totals and payouts
     const ppl = peopleOn(b), equal = ppl.every(p => weightOf(b, p.id) === 1), zero = ppl.length > 0 && ppl.every(p => weightOf(b, p.id) === 0);
     const totals = h('div', { class: 'stats sh-st-totals' }, stat(m(r.income), 'fee + merch'), stat(m(r.costs), 'costs'), stat(m(r.profit), 'profit', r.profit < 0 ? 'bad' : 'sh-profit'));
+    const cut = commissionLine(b); // only on a show with a commission (js/commission.js); the profit and the shares are before it
     const pay = h('section', { class: 'sh-sec', 'aria-labelledby': 'sh-st-pay-h' },
       h('h4', { id: 'sh-st-pay-h' }, 'Payouts'),
       !ppl.length ? h('div', { class: 'small muted' }, h('p', null, 'No one is on this show yet. Add the band under Line-up to split the profit.'), ctx.open && h('button', { type: 'button', class: 'btn ghost small', onclick: () => open('lineup') }, 'Line-up →'))
@@ -226,7 +228,7 @@ export default {
     return h('div', { class: 'sh-block sh-settle' + (done ? ' settled' : '') },
       done ? h('div', { class: 'sh-st-status card-row' }, h('div', null, h('span', { class: 'pill st-settled' }, 'Settled'), s.settledAt ? h('span', { class: 'small muted' }, ` on ${fmtShort(ymd(new Date(s.settledAt)))}`) : null))
         : future && !hasFigures(b) && h('p', { class: 'muted small' }, 'After the show, fill this in with the promoter to see what you’re owed, the merch and each share.'),
-      door, merchSec, costSec, totals, pay, notes,
+      door, merchSec, costSec, totals, cut && h('div', { class: 'sh-lines', id: 'sh-st-commission' }, line(cut.label, cut.text)), pay, notes,
       // Mark settled (or Reopen) on the box; the sheet's other tools under ⋯ More.
       h('div', { class: 'actions sh-st-actions' },
         done ? h('button', { type: 'button', class: 'btn ghost', id: 'sh-st-reopen', onclick: () => reopen(b) }, 'Reopen')
