@@ -2430,6 +2430,23 @@ Their lines in `js/plus.js` are numbered 31 to 60. New lists: `docs` (when docum
 
 <!-- b24 show poster -->
 
+#### Show poster (`js/poster.js`, `openPoster(booking)`, a show's ⋯ More: the working roles)
+
+`drawPoster({ d, style, hue, shape, img, qr }, scale)` → a canvas, 1080 across: `square` (1080), `story` (1920, words kept clear of the
+phone's own buttons) or `print` (A4's shape, saved at twice the size). `d` is `words(b)`: the act (else the client, else the title), the
+days, doors (else on stage), the venue and its town (`townOf(address)`: never the street), who else plays (the running order's acts,
+until typed), the person's own line and the ticket link. Never put the fee, a contact or a note on it.
+
+* Four styles in `DRAW`: `type`, `spotlight`, `record`, `playbill`. Each places its foot first, then what is above it, and the name takes
+  what is left. Text only goes through `fit()` (smaller, then wrapped, then broken, then …), `fitName()` or `stack()`, so nothing leaves
+  its space. `reads()` moves a colour until it reads on what is under it.
+* Kept in `booking.poster`: `{ of, style, hue, pic, acts, town, line, link }`. `of` is the booking's id: a duplicate's is not its own, so a
+  copy never carries an old ticket link. `ticketLinkOf(b)` is the one way to read the link (http or https, else '').
+* The picture is one of the show's files (`pic`, its file id) or one from the device, held only while the sheet is open unless
+  Keep with this show puts it with the show's files (`addFiles`).
+* A phone that shares files has Share and Save picture; elsewhere Save picture is the main button. Print shows for the A4 shape.
+* `tests/specs/y24-poster.cjs`.
+
 <!-- end b24 -->
 
 <!-- b25 next shows text -->
