@@ -504,7 +504,7 @@ body.sv-open { overflow: hidden; }
 .ab-song { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--line); } .ab-song:last-child { border-bottom: 0; } .ab-song > .ry-open { flex: 1 1 8rem; min-width: 0; width: auto; } .ab-song > .btn { flex: none; }
 .ab-to { position: relative; flex: none; display: grid; place-items: center; width: var(--hit); height: var(--hit); border-radius: 10px; font-weight: 700; } .ab-to:focus-within { outline: 3px solid var(--focus); }
 .ab-to select { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; opacity: 0; cursor: pointer; } .ab-to option { color: #000; background: #fff; }
-.ab-undo { position: sticky; bottom: 0; margin: 0; } html[data-text=xlarge] .ab-song { flex-wrap: wrap; justify-content: flex-end; }
+.ab-undo { position: sticky; bottom: 0; flex-wrap: nowrap; margin: 0; box-shadow: 0 24px 0 var(--bg); } .ab-undo > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ab-song button, .ab-song select { scroll-margin-bottom: 72px; } html[data-text=xlarge] .ab-song { flex-wrap: wrap; justify-content: flex-end; }
 
 /* end b27 */
 
