@@ -2361,6 +2361,18 @@ Their lines in `js/plus.js` are numbered 31 to 60. New lists: `docs` (when docum
 <!-- end b06 -->
 
 <!-- b07 songbook -->
+### Songbook (`js/songbook.js`, `css/plus.css` b07)
+
+* `openSongbook({ setlistId, bookingId })` (Songs → More; the setlist editor's More passes both). With neither, it starts on the next
+  booking's setlist, else the one changed last, else on songs picked by hand. Nothing is stored; the choices last until the page is loaded again.
+* `bookOf({ list, songs, chords, bare })` → the entries in order (`{ n, title, kind, song, text, page }`), and `bookDoc(entries, …)` the document:
+  contents, then a page each. `page` is 0 for a song left out and for a free item, which the contents still list. The contents go by
+  the setlist's numbers, not page numbers, as a long song flows over. A song played twice in one key is printed once.
+* Key: the setlist item's own `key` when it has one, else the key this device shows the song in (`viewOf` in `js/chords.js`, with its capo).
+* A line of chords and the words under it are cut together, in small unbreakable pieces, so they stay lined up at any width.
+* `js/chords.js` gives it `chordRows`, `viewOf` and `wordsOnly` (Chords off: chords and tab out, labels kept).
+* `tests/specs/y07-songbook.cjs`.
+
 
 <!-- end b07 -->
 

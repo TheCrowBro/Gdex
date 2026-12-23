@@ -419,6 +419,10 @@ body.sv-open { overflow: hidden; }
 /* end b06 */
 
 /* b07 songbook */
+.sb-sheet { display: grid; gap: 12px; font-size: 1rem; } .sb-sheet > p, .sb-sheet > .twirl, .sb-sheet .search { margin: 0; }
+.sb-sheet .twirl > summary { grid-template-columns: minmax(0, 1fr) auto; } .sb-tick { justify-content: space-between; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.sb-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+.sb-foot { justify-content: flex-end; margin: 0; }
 
 /* end b07 */
 
