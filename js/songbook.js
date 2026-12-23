@@ -140,7 +140,7 @@ export function openSongbook(ctx) {
     } else box = null;
 
     return h('div', { class: 'sb-sheet' },
-      h('label', { class: 'sg-f' }, h('span', null, 'Print'), h('select', { id: 'sb-from', 'data-fk': 'sb-from', onchange: e => set('from', e.target.value) },
+      h('label', { class: 'sg-f' }, h('span', null, 'Setlist'), h('select', { id: 'sb-from', 'data-fk': 'sb-from', onchange: e => set('from', e.target.value) },
         lists.map(l => h('option', { value: l.id, selected: l === list }, [str(l.name) || 'Setlist', acts && actName(l.actId)].filter(Boolean).join(' · '))), h('option', { value: '', selected: !list }, 'Songs I pick'))),
       !list && songs.length > 8 && h('input', { class: 'search', type: 'search', id: 'sb-q', 'data-fk': 'sb-q', value: st.q, placeholder: 'Search songs…', 'aria-label': 'Search songs', autocomplete: 'off', oninput: e => { st.q = e.target.value; find(); } }),
       !list && box,

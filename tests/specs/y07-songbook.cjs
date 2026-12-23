@@ -106,6 +106,7 @@ const HARBOUR = '[Verse 1]\nG           D/F#      Em\nHarbour lights, a long way
   await page.emulateMedia({ colorScheme: 'dark' }); await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; }); await sleep(300); await shot('dark');
   await page.setViewportSize({ width: 320, height: 760 }); await page.evaluate(() => { document.documentElement.dataset.text = 'xlarge'; }); await sleep(250); await shot('320');
   ok('no sideways scroll at 320 with Extra large text', await wide());
+  ok('long titles wrap inside their own rows', await page.$$eval('.sb-tick', l => l.every(e => e.scrollHeight <= e.clientHeight + 1)));
   const steps = await page.evaluate(() => import('./js/tour.js').then(m => m.sheetSteps('Songbook')));
   ok('its walkthrough is short', steps && steps.length <= 4);
   await page.keyboard.press('Escape'); await sleep(200);
