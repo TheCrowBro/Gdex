@@ -2441,6 +2441,17 @@ Their lines in `js/plus.js` are numbered 31 to 60. New lists: `docs` (when docum
 <!-- end b26 -->
 
 <!-- b27 album board -->
+### Album board (`js/album-board.js`, `css/plus.css` b27)
+
+* `openAlbumBoard({ releaseId })` (Songs → More; `#rl-board` on a release's sheet once songs are picked for it). A release with
+  songs, an album typed on songs, or all songs; the next release is up first. An album that is also a release is listed once.
+* `song.stage` is `demo`, `writing`, `recording`, `mixing`, `mastering` or `done`. It and `song.status` are one fact: a move writes
+  both (mastering is Status Mixing, done is Mastered), and `stageOf(song)` believes the status when the two disagree, because the
+  status was then changed elsewhere since. Always read a stage through `stageOf`. An idea reads as Demo, a released song as Done.
+* Undo puts back the stage and the status as they were, and goes once the song is changed again.
+* Mix notes: what is still to fix on the deliverables of sessions with these songs. A deliverable that names songs of its session
+  is about those only; one that names none is about them all. Cancelled sessions are left out.
+* `tests/specs/y27-album-board.cjs`.
 
 <!-- end b27 -->
 

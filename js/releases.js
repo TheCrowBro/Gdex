@@ -12,6 +12,8 @@ import { sheetTutorial } from './tour.js';
 import { actWord } from './roles.js';
 import { daysIcs } from './ics.js';
 import { saveFile } from './print.js';
+import { dueLine, runPlus } from './plus.js';
+import { boardLine } from './album-board.js';
 import { addDays, daysBetween, capital, plural, sortByName, releaseJobs, releaseJobsDue, releaseDay } from './bookings-kit.js';
 
 const LIST = 'Releases', ONE = 'Release', NEW = 'New release', EDIT = 'Edit release', NEW_JOB = 'New job', EDIT_JOB = 'Edit job';
@@ -130,6 +132,7 @@ function openRelease(id) {
       const now = songsOf(byId('releases', id) || {}).map(x => x.id).filter(x => x !== s.id);
       if (!patch('releases', id, { songIds: box.checked ? [...now, s.id] : now })) box.checked = ids.has(s.id);
     } }); return h('label', { class: 'check' }, box, h('span', null, str(s.title) || 'Untitled song')); };
+    const board = dueLine(boardLine(r), () => runPlus('px-album', { releaseId: id }), 'rl-board'); if (board) board.dataset.fk = 'rl-board';
     return [
       h('div', null, h('h2', null, titleOf(r)), h('p', { class: 'muted' }, aboutLine(r, true)), whenLine(r) && h('p', { class: 'rl-when' }, whenLine(r))),
       str(r.notes) && h('p', { class: 'prewrap' }, str(r.notes)),
@@ -137,6 +140,7 @@ function openRelease(id) {
         todo.length ? P.rows(ctx, 'todo', todo, row(todo)) : h('p', { class: 'muted' }, done.length ? 'All done.' : 'No jobs yet.')),
       done.length > 0 && P.fold('done', '✅', `Done (${done.length})`, '', done.map(row(done))),
       songs.length > 0 && P.fold('songs', '🎼', 'Songs', picked.length > 3 ? `${picked.length} picked` : picked.map(s => str(s.title) || 'Untitled song').join(', ') || 'None picked yet', h('div', { class: 'checks' }, songs.map(songBox))),
+      board,
       h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn ghost small', id: 'rl-edit', 'data-fk': 'rl-edit', onclick: () => editRelease(byId('releases', id) || r) }, '✎ Edit')),
     ];
   }, { cls: 'rl' });
