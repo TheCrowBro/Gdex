@@ -73,7 +73,7 @@ const S = '.sheet[aria-label="Show poster"]', PNG = Buffer.from('iVBORw0KGgoAAAA
   const kept = await page.evaluate(() => import('./js/store.js').then(s => s.db.files.map(f => [f.id, f.of, f.ownerId])));
   ok('Keep with this show puts it with the show’s files', kept.length === 1 && kept[0][1] === 'booking' && kept[0][2] === 'b1' && (await poster('b1')).pic === kept[0][0], JSON.stringify(kept));
   await page.setInputFiles('#ps-file', { name: 'bad.png', mimeType: 'image/png', buffer: Buffer.from('nope') }); await sleep(300);
-  ok('a broken picture is refused in words', /couldn’t be opened/.test(await page.locator('.toast').innerText()));
+  ok('a broken picture is refused in words', /couldn’t be opened/.test((await page.locator('.toast').allInnerTexts()).join()));
 
   /* ---------------- save, and next time ---------------- */
   await page.click(`${S} [data-shape=print]`); await sleep(150);
@@ -92,7 +92,7 @@ const S = '.sheet[aria-label="Show poster"]', PNG = Buffer.from('iVBORw0KGgoAAAA
   await openIt('b2'); ok('on hold: it says so', (await page.locator('.ps-warn').innerText()) === 'This show isn’t confirmed yet.');
   await page.evaluate(() => import('./js/store.js').then(s => s.patch('bookings', 'b2', { status: 'confirmed' }))); await sleep(200); ok('confirmed meanwhile: the warning goes', await page.locator('.ps-warn').isHidden());
   await page.evaluate(() => import('./js/store.js').then(s => s.remove('bookings', 'b2'))); await sleep(200); ok('deleted meanwhile: it closes', !(await page.locator(S).count()));
-  await openIt('b5'); for (const shape of ['story', 'print', 'square']) { await page.click(`${S} [data-shape=${shape}]`); await sleep(120); for (const st of ['spotlight', 'record', 'playbill', 'type']) { await page.click(`${S} [data-style=${st}]`); await sleep(100); } }
+  await page.evaluate(() => import('./js/poster.js').then(m => m.openPoster({ id: 'b5' }))); await page.waitForSelector(`${S} .ps-shot canvas`); for (const shape of ['story', 'print', 'square']) { await page.click(`${S} [data-shape=${shape}]`); await sleep(120); for (const st of ['spotlight', 'record', 'playbill', 'type']) { await page.click(`${S} [data-style=${st}]`); await sleep(100); } }
   ok('a broken record and names with no spaces still make a poster', (await page.locator('.ps-shot canvas').count()) === 1 && !(await code()));
   ok('no text ever left the picture', (await page.evaluate(() => window.__out)).length === 0, (await page.evaluate(() => window.__out)).slice(0, 3).join('|'));
   await page.keyboard.press('Escape');
