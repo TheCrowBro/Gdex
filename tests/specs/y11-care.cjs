@@ -15,6 +15,7 @@ const shots = process.env.SHOTS || '';
   const openList = async () => {
     await page.evaluate(() => import('./js/pages/bookings.js').then(m => m.openBooking('s-show1'))); await sleep(500);
     const b = page.locator('#blk-lineup'); if (!(await b.evaluate(d => d.open))) await b.locator('summary').first().click(); await sleep(250);
+    if (shots) { await page.locator('#blk-lineup .more-btn').click(); await sleep(200); await shot('lineup'); await page.keyboard.press('Escape'); }
     await moreTool(page, 'Care details', '#blk-lineup'); await page.waitForSelector('.sheet .cd'); await sleep(200);
   };
 
@@ -54,6 +55,7 @@ const shots = process.env.SHOTS || '';
   ok('one line says where it stays; broken data reads as nothing', (t.match(/Stays on this device/g) || []).length === 1 && !/undefined|object|NaN/.test(t));
   ok('one filled button; access and notes folded', (await s.locator('.btn.primary').count()) === 1 && !/Zzinhaler/.test(t));
   await shot('list');
+  if (shots) { await page.emulateMedia({ colorScheme: 'dark' }); await page.evaluate(() => { document.documentElement.dataset.scheme = 'dark'; }); await sleep(200); await shot('list-dark'); await page.emulateMedia({ colorScheme: 'light' }); await page.evaluate(() => { delete document.documentElement.dataset.scheme; }); }
   const names = (await page.evaluate(() => import('./js/store.js').then(x => x.byId('bookings', 's-show1').people.map(i => x.byId('people', i).name)))), named = x => names.some(n => x.includes(n) || x.includes(n.split(' ')[0]));
   await page.click('#cd-copy'); await sleep(200);
   let c = await clip();

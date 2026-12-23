@@ -435,7 +435,7 @@ body.sv-open { overflow: hidden; }
 /* end b10 */
 
 /* b11 care details */
-.cd { font-size: 1rem; } .cd h3 { margin: 4px 0; } .cd-copy > .check { padding-inline: 0; } .cd-line { margin: 14px 0; } .cd-line .kv { font-size: 1rem; }
+.cd { font-size: 1rem; } .cd h3 { margin: 4px 0; } .cd .cd-copy { align-items: center; } .cd-copy > .check { padding-inline: 0; margin: 0; } .cd-line { margin: 14px 0; } .cd-line .kv { font-size: 1rem; }
 
 /* end b11 */
 
