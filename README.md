@@ -241,6 +241,13 @@ says where it stands in one line, and a reminder shows only when something is du
 - **Travel & hotels** on a booking keeps every journey and hotel in one place, with references you copy in a tap, and puts them
   on the day sheet. References stay off it unless you tick them.
 - **Files** on a booking keeps the contract, stage plan or parking pass, as photos or PDFs.
+- **Compare offers** (⋯ More on Bookings) puts two or three shows side by side and says which leaves you more at the crowd you
+  expect.
+- **Next shows text** (⋯ More on Bookings) turns your confirmed dates into text for a message, a post or your website.
+- **Show poster** (⋯ More on a show) makes a picture to share or print, in four styles.
+- **Ticket sales** (Deal & fee, ⋯ More) tracks how a show is selling, and about where it will end up.
+- **Tour budget** (⋯ More on a tour) says, cost by cost, whether its shows are over or under what you planned.
+- **Rooms** (on a hotel in Travel & hotels) puts everyone in a room, says who has none, and makes the list for the hotel.
 - **Contract** (Deal & fee, ⋯ More) writes a plain-language performance agreement from the booking, to print, send and mark as
   signed. It is a starting point, not legal advice.
 
@@ -248,7 +255,11 @@ says where it stands in one line, and a reminder shows only when something is du
 
 - **Stage view** (a show's Setlist box) shows one song at a time, very large on black, with the next song under it and your set
   time counting down. Tap the sides, or use the arrow keys or a foot pedal. Tap **Click** to hear and see each song's tempo; the
-  speaker beside it leaves only the flash.
+  speaker beside it leaves only the flash. Tap **Lyrics** to see the song's words scroll in time with it.
+- **Call sheets** (⋯ More on a booking) give each person a page with their own call time, travel and room.
+- **Song requests** (a show's Setlist box, ⋯ More) keep a wedding's moments, must-plays and do-not-plays.
+- **Last here** (a show's Setlist box) says when the act last played that venue, and how many of these songs it played.
+- **Sunset:** tick Outdoors on a venue, and its bookings and day sheets say when the sun sets.
 - **Load-out** (⋯ More on a booking with gear) ticks the gear in, and back into the van.
 - **Door** (a show's Guest list box): search a name, tap to tick them in, and see how many are still to come. Use one phone on the
   door: if two change the same show at once, the later change wins.
@@ -263,12 +274,25 @@ says where it stands in one line, and a reminder shows only when something is du
 - **Profit by show** (⋯ More on Money) shows what each show and tour left you after its costs and mileage, best to worst.
 - **Paid:** after a show, tick each person's share in the Settlement box, or everyone at once under ⋯ More. Money says who you
   still have to pay.
+- **Commission** (⋯ More on Money) works out what a manager or agent is owed from each show, and keeps what has been paid. The
+  shares in Settlement are still worked out before it.
+- **Payment plan** (an invoice's ⋯ More, Split into payments) makes two, three or four dated payments, or a deposit and the rest.
+- **Tax pack** (⋯ More on Money) puts a tax year's invoices, shows, costs, mileage, merch sales and receipts into one download for
+  your accountant.
+- **Tip jar** (⋯ More on My card or Merch) turns your payment link into a QR code to show full screen, print or save.
 - **Merch report** (⋯ More on Merch) shows what your merch took, what sells best and in which sizes, and what to reorder.
 
 **Songs and studio**
 
 - **Change a song's key:** in its Lyrics & chords, tap − or + to see the chords in another key, or pick a capo to see the shapes to
   play. The song itself changes only when you choose Save in this key.
+- **Fill the time** and **Check the flow** (a setlist's ⋯ More): the first picks songs that fit what is left of the set, the second
+  points out slow runs, repeated keys, tempo jumps and quick retunes.
+- **Songbook** (⋯ More on Songs, or on a setlist) prints a whole set's words and chords as one document.
+- **Song readiness** (⋯ More on Songs) shows which songs everyone knows, and who still has to learn the rest.
+- **Rehearsal planner** (⋯ More on Bookings) lists what to run at the next rehearsal, and says whether it fits the time.
+- **Album board** (⋯ More on Songs) shows each song of a release from demo to mastered, and what to finish next.
+- **Performance list** (⋯ More on Songs) gathers every song played at your past shows, for a royalty claim.
 - **Releases** (⋯ More on Songs): give a single, EP or album its day, and Tourbook dates the jobs back from it.
 - **Royalty checklist** (⋯ More on Songs) shows where each song is registered, and which still need splits or an ISRC.
 - **Mix notes** (Notes, in a session's Deliverables): write what to change in each mix, with its time and version, and tick each one
@@ -278,15 +302,26 @@ says where it stands in one line, and a reminder shows only when something is du
 **People, gear and bands**
 
 - **Who's away** (⋯ More on People): note when someone can't play or work, and any booking on those days with them on it says so.
+- **Stand-ins** (⋯ More on People) lists who can cover, the songs they know and who is free for a show.
+- **Care details** (on a person's form, and in a booking's line-up under ⋯ More) keep diet, allergies and an emergency contact.
+  They never go on a day sheet or a call sheet.
+- **Documents** (⋯ More on People) keeps when passports, visas and permits run out, and warns you in good time.
 - **Import contacts** (⋯ More on People) brings people in from your phone or a spreadsheet. Anyone already here is only filled in
   where something is missing.
 - **Gear care** (⋯ More on Backline) remembers new strings, services and repairs, and tells you when they are due again.
+- **Case list** (⋯ More on Backline) shows what is in each case, what it weighs, and which are over the airline limit.
+- **Loan log** (⋯ More on Backline) keeps the gear you lend or borrow, who has it and when it is due back.
 - **Gear photos:** the first shows on the item's card, and the item's ⋯ More makes a theft report with its photos, serial and value.
 - **Your year in gigs** and **Wish list** (⋯ More on your bands' page) are for the Audiophile, the scout and the Jack of Trades: your
-  year's gigs, bands, venues and top scores as a picture to share, and the bands you want to see next.
+  year's gigs, bands, venues and top scores as a picture to share, and the bands you want to see next. **Gig buddies**, beside them,
+  keeps who you went with, splits the ticket cost and shows who still owes you.
+- **Scouting board** (⋯ More on Acts, for the scout, producer, manager and Jack of Trades) keeps acts by stage, each with a next
+  step, and compares two or three side by side.
 
 ## Keep your things safe
 
+- **Deleted something by mistake?** Settings → Backups → **Recently deleted** brings it back, for 30 days, on the device you deleted
+  it on.
 - **Everything stays on this device.** Nothing leaves it except what you turn on or use: a venue's map and address
   search (OpenStreetMap); Google, from the moment you tap Connect Google Drive… (once connected, Drive syncs by itself);
   and, once licences are switched on, a working role's licence checks. The [privacy page](privacy.html) says in plain
