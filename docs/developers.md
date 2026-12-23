@@ -2417,6 +2417,14 @@ Their lines in `js/plus.js` are numbered 31 to 60. New lists: `docs` (when docum
 <!-- end b20 -->
 
 <!-- b21 payment plans -->
+**21. Payment plans** (`js/payment-plan.js`; `tests/specs/y21-payment-plan.cjs`). `invoice.plan` is `[{ id, due, amount }]`: 2, 3 or
+4 equal parts, or a deposit and the rest (`splitTotal`; the last part takes the pennies). `openPlan(bookingId)` is the sheet, under
+the invoice's ⋯ More; `partText(doc, money)` is "Part 2 of 3 due 4 Feb". Reading a plan is pure and lives in `js/money-doc.js`, as
+the client's page (invoice.html) uses it and never loads the store: `planOf(doc)` (each part with what is paid, filled in order;
+`fits` false once the total has changed, the last part then taking the difference so the parts always add up), `planNow(doc)` (the
+next unpaid part, or all those past their date together), `dueOf(doc)` (the day money is next due) and `askFor(doc)` (how much
+then). With no plan the last two are `doc.due` and the balance: use them wherever an invoice's due date or overdue amount is read.
+A plan leaves `invoice.due` alone, so taking it off goes back to it. An invoice's snapshot has `plan` only when it has one.
 
 <!-- end b21 -->
 

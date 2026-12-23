@@ -6,7 +6,9 @@ import { h, toast, ymd } from '../util.js';
 import { byId, redraw } from '../store.js';
 import { fmtMoney, quoteInvoiceState } from '../model.js';
 import { moreButton } from '../more-menu.js';
-import { dateText } from '../money-doc.js';
+import { dateText, dueOf, askFor, planNow } from '../money-doc.js';
+import { gateWork } from '../licence-state.js';
+import { openPlan, partText, planChanged } from '../payment-plan.js';
 import { docCur, docMoney, mine, sameCur } from '../money-currency.js';
 import {
   KINDS, statusLabel, calc, qtyText, docOf, docTotals, isOverdue, isPaid, suggestLines, createDoc, setStatus, recordPayment, removePayment,
@@ -49,7 +51,8 @@ function docView(b, kind, doc) {
   const K = KINDS[kind], t = calc(doc), tot = docTotals(doc), isInv = kind === 'invoice', email = contactEmail(b);
   // In its own currency (js/money-currency.js), named when it is not yours.
   const cur = docCur(doc), money = n => fmtMoney(n, cur.sym);
-  const dates = [doc.issued && `Dated ${dateText(doc.issued)}`, doc.due && `${K.dueLabel.toLowerCase()} ${dateText(doc.due)}`, doc.sentAt && doc.status !== 'draft' && `sent ${dateText(ymd(new Date(doc.sentAt)))}`, !sameCur(cur, mine()) && `in ${cur.code || cur.sym}`].filter(Boolean).join(' · ');
+  const now = isInv ? planNow(doc) : null; // its payment plan: the part due now
+  const dates = [doc.issued && `Dated ${dateText(doc.issued)}`, now ? partText(doc) : doc.due && `${K.dueLabel.toLowerCase()} ${dateText(doc.due)}`, doc.sentAt && doc.status !== 'draft' && `sent ${dateText(ymd(new Date(doc.sentAt)))}`, !sameCur(cur, mine()) && `in ${cur.code || cur.sym}`].filter(Boolean).join(' · ');
   const stat = (v, l, cls = '') => h('div', { class: 'stat ' + cls }, h('b', null, v), h('span', null, l));
   // The email opens addressed to the booking's contact; the client's link is added once it is packed.
   const mail = h('a', { class: 'btn ghost small', id: `mn-email-${kind}`, href: mailtoFor(b.id, kind), title: email ? `To ${email}` : 'No email for the contact on this booking' }, isOverdue(b) && kind === 'invoice' ? '✉ Send a reminder' : '✉ Email the client');
@@ -64,7 +67,8 @@ function docView(b, kind, doc) {
     h('div', { class: 'mn-doc-head' },
       h('div', { class: 'mn-doc-id' }, h('strong', null, `${K.label} ${doc.number}`), statusPill(b, kind, doc)),
       dates && h('div', { class: 'muted small' }, dates)),
-    isInv && isOverdue(b) && h('p', { class: 'warn' }, `${money(tot.due)} was due on ${dateText(doc.due)}. “Send a reminder” emails the client the link.`),
+    isInv && isOverdue(b) && h('p', { class: 'warn' }, `${money(askFor(doc))} ${now && now.many ? 'is overdue, the first part since' : 'was due on'} ${dateText(dueOf(doc))}. “Send a reminder” emails the client the link.`),
+    now && planChanged(b.id),
     h('div', { class: 'stats mn-doc-stats' }, stat(money(tot.total), t.rate > 0 ? `total with ${doc.taxName || 'tax'}` : 'total'),
       isInv ? stat(money(tot.paid), 'paid') : stat(String(doc.lines.length), doc.lines.length === 1 ? 'line' : 'lines'),
       isInv ? stat(money(tot.due), doc.status === 'void' ? 'void' : 'due', isOverdue(b) ? 'bad' : '') : stat(doc.due ? shortDate(doc.due) : '—', 'valid until')),
@@ -85,6 +89,7 @@ function docView(b, kind, doc) {
         { ico: '📋', label: 'Copy text', sub: 'To paste into a message', id: `mn-copy-${kind}`, onclick: () => copyText(b.id, kind) },
         { ico: '🔗', label: 'Client link', sub: isInv ? 'A page with Pay buttons, on any phone' : 'A page the client opens on any phone', id: `mn-link-${kind}`, onclick: () => openShareSheet(b.id, kind) },
         { ico: '💾', label: 'Save as web page', sub: 'A file to attach to an email', id: `mn-web-${kind}`, onclick: () => saveWebPage(b.id, kind) },
+        { ico: '📅', label: 'Split into payments', sub: now ? `${now.of} parts, the next due ${dateText(now.due)}` : 'Dated parts, or a deposit first', id: 'mn-plan', show: isInv && doc.status !== 'void' && tot.due > 0, onclick: () => gateWork(() => openPlan(b.id)) },
       ], { name: `More ${K.label.toLowerCase()} tools`, fk: `mn-more-${kind}` })),
     !email && h('p', { class: 'small muted' }, `Add the contact’s email and “${isInv && isOverdue(b) ? 'Send a reminder' : 'Email the client'}” is addressed for you.`));
 }
@@ -99,7 +104,8 @@ export default {
       if (inv.status === 'void') return `Invoice ${inv.number} · void`;
       if (isPaid(inv)) return `Invoice ${inv.number} · paid`;
       if (inv.status === 'draft') return `Invoice ${inv.number} · draft · ${money(t.total)}`;
-      return `Invoice ${inv.number} · ${money(t.due)} ${isOverdue(b) ? 'overdue' : 'due'}`;
+      if (planNow(inv) && !isOverdue(b)) return `Invoice ${inv.number} · ${partText(inv)}`;
+      return `Invoice ${inv.number} · ${money(askFor(inv))} ${isOverdue(b) ? 'overdue' : 'due'}`;
     }
     if (q) { const t = docTotals(q), money = n => docMoney(n, q); return `Quote ${statusLabel('quote', q.status).toLowerCase()}${t.total ? ' · ' + money(t.total) : ''}`; }
     return quoteInvoiceState(b); // "No quote yet"

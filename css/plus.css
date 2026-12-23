@@ -475,6 +475,9 @@ body.sv-open { overflow: hidden; }
 /* end b20 */
 
 /* b21 payment plans */
+.pl-parts { display: grid; gap: 10px; } .pl-part { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 4px 12px; }
+.pl-part .field { flex: 1 1 9rem; min-width: 0; max-width: 15rem; } .pl-part .pl-sum { min-height: var(--hit); align-content: center; margin-left: auto; }
+.pl .field[hidden] { display: none; }
 
 /* end b21 */
 
