@@ -14,6 +14,7 @@ import { sheetTutorial } from '../tour.js';
 import { plusItems, plusSteps } from '../plus.js';
 import { moreButton } from '../more-menu.js';
 import { awayLine, awayText } from '../away.js'; // "Away 3–10 Jan", now or in the next 60 days
+import { documentsLine } from '../documents.js'; // one line, only when a passport, visa or permit needs seeing to
 import { playField, playLabel, playTime } from '../model.js'; // the time a show is sorted by, printed on its row
 import { sectionName, pageOpt, actWord, moneyShown } from '../roles.js';
 import { gateWork } from '../licence-state.js'; // the working boxes and paid records a free role reaches (the build spec [S-3])
@@ -481,6 +482,7 @@ function draw(root) {
           label: filtered ? (shown.length === 1 ? 'Save this one as a contact' : `Save these ${shown.length} as contacts`) : 'Save everyone as contacts',
           sub: 'A contacts file (.vcf) your phone or computer can import' }], { name: 'More people tools', fk: 'pp-more' }),
         h('button', { class: 'btn primary', type: 'button', id: 'pp-add', 'aria-label': 'Add a person', onclick: add }, '+ Add'))),
+    documentsLine(),
     (all.length > 3 || S.q) && h('input', { class: 'search', id: 'pp-search', type: 'search', placeholder: 'Search name, role, instrument, act…', value: S.q, 'aria-label': 'Search people', autocomplete: 'off',
       oninput: e => { S.q = e.target.value; again(); } }),
     all.length > 0 && h('div', { class: 'chips pp-groups', role: 'group', 'aria-label': 'Show a group' },
