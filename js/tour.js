@@ -2,7 +2,7 @@
 // A step can carry a form (its body) that is saved on Next, so a walkthrough can set things up as well as point.
 import { h, nodes } from './util.js';
 import { db, update, canChangeQuietly } from './store.js';
-import { role, roleChosen, menuSections, offMenu, sectionName, moneyShown, startSection } from './roles.js';
+import { role, roleChosen, menuSections, offMenu, sectionName, moneyShown, startSection, NAMES } from './roles.js';
 import { closedWords } from './licence-state.js';
 import { mine, currencySelect, picked, applyMine } from './money-currency.js';
 
@@ -42,7 +42,6 @@ export const STOP_TEXT = {
   insurance: 'Your policies and what they cover, next to the backline they insure.',
   card: 'Your contact card as a big QR code: someone scans it with their phone camera to save your number and email. Share it, save it as a file or show it big.',
 };
-export const NAMES = { bookings: 'Bookings', acts: 'Acts', people: 'People', songs: 'Songs', sessions: 'Studio log', backline: 'Backline', venues: 'Venues', money: 'Money', merch: 'Merch', tools: 'Tools', insurance: 'Insurance', card: 'My card', settings: 'Settings' };
 const MAX_STOPS = 5; // the tour stays about a minute: the first sections on the menu
 // Which section menu is in use (Menu → Text size, theme & section menu). js/a11y.js imports this module, so it is read from what a11y.js
 // leaves on the page (data-menu: the choice in use, also when storage could not keep it), else from storage.
@@ -65,7 +64,7 @@ export function welcomeSteps({ skip = [] } = {}) {
   return [
     { title: 'Welcome to Tourbook', text: r.welcome || 'The booking deck for producers and bands: shows, studio sessions, acts, people, backline, venues, setlists and money, plus tools for the night. This takes about a minute. Tap Skip any time.' },
     profileStep,
-    { go: stopsOn[0] || 'settings', target: ['.deck'], title: 'Your sections are tracks',
+    { go: startSection(r) || 'settings', target: ['.deck'], title: 'Your sections are tracks',
       get text() {
         const kind = menuKind(), rest = bonus.length ? '; the rest are bonus tracks' : '', too = bonus.length ? ', bonus tracks too' : '';
         // The record and the cassette have two sides; the digital player has one list.
@@ -74,7 +73,7 @@ export function welcomeSteps({ skip = [] } = {}) {
           : kind === 'digital' ? `${count} Swipe the bar or tap ⏮ ⏭ to change section; the row under it has every track one tap away, and the list button opens the track list${too}. Prefer a record player or a tape deck? Menu → Text size, theme & section menu.`
             : `${count} Swipe the record or tap ⏮ ⏭ to change section; tap the record to see them all on the sleeve${too}. Prefer a tape deck or a digital player? Menu → Text size, theme & section menu.`;
       } },
-    ...(searchStep ? [{ ...searchStep, go: stopsOn[0] || 'settings' }] : []),
+    ...(searchStep ? [{ ...searchStep, go: startSection(r) || 'settings' }] : []),
     ...stops.map(id => ({ go: id, target: ['.page-head'], title: sectionName(id, NAMES[id]), text: own.get(id) || STOP_TEXT[id] })),
     { go: 'settings', target: ['.page-head'], title: 'Settings',
       get text() {

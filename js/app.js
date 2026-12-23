@@ -1,4 +1,4 @@
-import { h, toast } from './util.js';
+import { h, toast, byName } from './util.js';
 import { createDeck } from './deck.js';
 import * as store from './store.js';
 import { applyPrefs, openDisplaySettings } from './a11y.js';
@@ -91,8 +91,8 @@ let tabs = buildTabs();
 // The bonus tracks, each with its licence mark ("30 days free", "🔒 Licence"; null while licences are off). The label
 // itself never changes: the mark is drawn beside it (js/deck.js).
 const extras = () => offMenu().map(tabOf).filter(Boolean).map(t => ({ ...t, mark: sectionMark(t.id) }));
-// Every section, the role's menu first (the tutorials' chooser lists them all).
-window.tourbookPages = () => [...tabs.filter(t => !t.bonus).map(t => tabOf(t.id)), ...extras()].map(t => ({ id: t.id, label: t.label, icon: t.icon, page: t.page || null }));
+// Every section by name (the tutorials' chooser lists them all).
+window.tourbookPages = () => byName([...tabs.filter(t => !t.bonus).map(t => tabOf(t.id)), ...extras()], t => t.label).map(t => ({ id: t.id, label: t.label, icon: t.icon, page: t.page || null }));
 const pageOf = x => { const t = tabOf(x.id); return t.page ? Promise.resolve(t.page) : (t.loading || (t.loading = t.load().then(p => { t.page = p; return p; }).catch(e => { t.loading = null; throw e; }))); };
 const page = document.getElementById('page');
 let current = -1;

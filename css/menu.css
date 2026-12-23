@@ -46,8 +46,6 @@ button.menu-status::after { content: '›'; flex: none; align-self: center; marg
 
 /* The rows: icon, bold name, a muted line. */
 .menu-list { flex: none; display: grid; gap: 8px; }
-.menu-extra { display: grid; gap: 8px; }
-.menu-extra[hidden] { display: none; }
 .menu-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: max(60px, var(--hit)); padding: 10px 14px; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); font: inherit; text-align: start; cursor: pointer; touch-action: manipulation; }
 .menu-row[hidden] { display: none; }
 .menu-row:hover { border-color: var(--accent); }

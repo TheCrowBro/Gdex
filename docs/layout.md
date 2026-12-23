@@ -17,3 +17,6 @@ how every Tourbook page and every new tool does. `tests/specs/x00-calm.cjs` chec
 8. **A form asks for what it needs first.** At most five fields in view; the others in a closed fold.
 9. **An empty tool says what it is for in one sentence**, with one button to start.
 10. **Words are plain and few.** A label is one to three words, a line is one sentence, and it says what happens.
+11. **Every menu is in alphabetical order**, by the names on screen (the owner, 23 December 2026): the section menu, its bonus
+   tracks, ☰ Menu, every ⋯ More, Settings and the Tools tabs (`byName` in js/util.js; nobody sorts by hand). A choice with an
+   order of its own keeps it: a booking's status, tabs of a page, the roles, forms.

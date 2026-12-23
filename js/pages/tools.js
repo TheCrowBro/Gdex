@@ -4,7 +4,7 @@
 // (live audio is never redrawn away by a data change); it listens to the store itself for the few things that show
 // data (songs' tempos, venues' noise limits, tonight's show), and its cleanup stops every sound, microphone, timer,
 // wake lock and listener when you leave.
-import { h } from '../util.js';
+import { h, byName } from '../util.js';
 import { subscribe } from '../store.js';
 import { stopAll, nudgeAudio } from '../audio.js';
 import { isField, letSleep } from '../tools-ui.js';
@@ -17,13 +17,13 @@ import { sectionName, pageOpt } from '../roles.js';
 
 // called: the tool in a sentence ("Tourbook opens tap tempo…"). tab: the name on its tab, where it differs from the label: a
 // soft hyphen lets "Metronome" break onto two lines on a narrow tab ("Metro-" / "nome") instead of being cut off.
-const TOOLS = [
+const TOOLS = byName([
   { id: 'tuner', label: 'Tuner', called: 'the tuner', icon: '🎸', make: tuner, steps: TUNER_STEPS },
   { id: 'metronome', label: 'Metronome', tab: 'Metro\u00ADnome', called: 'the metronome', icon: '🥁', make: metronome, steps: METRONOME_STEPS },
   { id: 'tempo', label: 'Tempo', called: 'tap tempo', icon: '👆', make: tempo, steps: TEMPO_STEPS },
   { id: 'meter', label: 'Meter', called: 'the sound level meter', icon: '🔊', make: meter, steps: METER_STEPS },
   { id: 'timer', label: 'Set timer', called: 'the set timer', icon: '⏱️', make: setTimer, steps: TIMER_STEPS },
-];
+], t => t.label);
 // Picks are kept under tourbook-tool-pick. The build before roles wrote tourbook-tool each time Tools was drawn, so that key
 // says only what was on screen, not what was picked: it is never read, so the role's first tool still applies there.
 const TOOL_KEY = 'tourbook-tool-pick';

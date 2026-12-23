@@ -2,7 +2,7 @@
 // its main button (+ New, + Add). Tourbook's own (Vdex has one of the same shape; the two share no code).
 //
 // moreButton(items, { name, fk }) → a ghost button, or null when no item is shown. items: { ico, label, sub (one line on
-// what it does), onclick, id, show } (falsy items and those with show: false are left out). name is the button's
+// what it does), onclick, id, show } (falsy items and those with show: false are left out). The menu lists them by name. name is the button's
 // accessible name and the menu's ("More booking tools"); fk is the button's data-fk, so a sheet a tool opens gives the
 // focus back to the button drawn again in its place after a redraw.
 //
@@ -12,7 +12,7 @@
 // Escape, Tab, a page change or a redraw (its button gone), and when a sheet or a walkthrough opens over it. Keyboard:
 // Enter or ↓ on More opens it on its first item; ↑ ↓ Home End move; every key in the menu is the menu's (← → do not
 // turn the section menu under it). closeMore() closes whichever is open (the ☰ menu and the search call it).
-import { h } from './util.js';
+import { h, byName } from './util.js';
 
 let open = null, made = 0;
 
@@ -83,7 +83,7 @@ function openMenu(btn, list, name) {
 }
 
 export function moreButton(items, { name = 'More tools', fk = null } = {}) {
-  const list = (items || []).filter(it => it && it.show !== false);
+  const list = byName((items || []).filter(it => it && it.show !== false), it => it.label);
   if (!list.length) return null;
   const btn = h('button', { class: 'btn ghost more-btn', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': name, 'data-fk': fk,
     onclick: () => openMenu(btn, list, name),

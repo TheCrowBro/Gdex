@@ -84,6 +84,11 @@ const closers = new WeakMap(); // each open sheet's close
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select,textarea,[tabindex]:not([tabindex="-1"])';
 
 // Modal bottom sheet: traps focus, restores it on close, hides the page from assistive tech while open.
+// Every menu is in alphabetical order (the owner, 23 December 2026: docs/layout.md 11), by the names on screen; capitals,
+// accents and punctuation do not count. byName(list, x => x.label) returns a sorted copy.
+const names = new Intl.Collator('en', { sensitivity: 'base', ignorePunctuation: true, numeric: true });
+export const byName = (list, name = x => x) => [...list].sort((a, b) => names.compare(String(name(a) || ''), String(name(b) || '')));
+
 export function sheet(title, body, { onClose, dismissOnBackdrop = true } = {}) {
   const opener = document.activeElement;
   // If a redraw replaces the opener while the sheet is open, its stand-in (same data-fk) gets the focus back.

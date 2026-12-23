@@ -6,7 +6,7 @@
 // in one go.
 // A role without money (scout, audiophile: moneyShown() false) has no Quotes & invoices section, and its details
 // are not said to go on quotes and invoices; the section comes back with a role that uses money.
-import { h, toast, announce, safeUrl, telUrl, nodes } from '../util.js';
+import { h, toast, announce, safeUrl, telUrl, nodes, byName } from '../util.js';
 import * as store from '../store.js';
 import { db, update } from '../store.js';
 import { fmtMoney } from '../model.js';
@@ -510,7 +510,7 @@ export const settings = {
     root.append(
       h('div', { class: 'page-head' }, h('h1', null, 'Settings')),
       feedbackCard(),
-      h('div', { class: 'se-list' }, Object.values(sec).filter(Boolean).map(s => s.el)));
+      h('div', { class: 'se-list' }, byName(Object.values(sec).filter(Boolean), s => s.el.querySelector('.twirl-name').textContent).map(s => s.el)));
     return () => {
       done.forEach(f => { try { f(); } catch { /* already gone */ } });
       if (window.logiPage && window.logiPage() !== 'settings') { S.erase = ''; S.behind = null; leave(); } // leaving Settings disarms the erase button, and its time is noted
@@ -519,7 +519,7 @@ export const settings = {
   tutorial: () => [
     { title: 'Settings', text: 'Everything that isn’t a booking or a record. Tap a section to open it; each one says where it stands on its closed line.', target: ['#page .page-head'] },
     { title: 'Feedback and what’s new', text: 'Something not working, or an idea? Report a problem or send feedback… writes us an email with your Tourbook version already in it. What’s new lists the latest changes.', target: ['#se-fb'] },
-    ...SECTIONS.filter(([id]) => (id !== 'billing' || moneyShown()) && (id !== 'sample' || sampleCount() > 0)).map(([id, title, text]) => ({ title: typeof title === 'function' ? title() : title, text: typeof text === 'function' ? text() : text, target: [`#se-${id} > summary`] })),
+    ...byName(SECTIONS, ([, title]) => (typeof title === 'function' ? title() : title)).filter(([id]) => (id !== 'billing' || moneyShown()) && (id !== 'sample' || sampleCount() > 0)).map(([id, title, text]) => ({ title: typeof title === 'function' ? title() : title, text: typeof text === 'function' ? text() : text, target: [`#se-${id} > summary`] })),
   ],
 };
 

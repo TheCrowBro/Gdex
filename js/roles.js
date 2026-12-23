@@ -3,13 +3,18 @@
 // Tourbook opens), its own words for a few of them, the kind of booking + New starts with, and which boxes a booking's page
 // shows. Changing role never deletes or hides data: a section that is not on a role's menu is a bonus track on the
 // sleeve, and any link to it opens it. The choice is kept on this device (like the display settings), under tourbook-role.
+import { byName } from './util.js';
+
 const KEY = 'tourbook-role';
+// Each section's own name; a role may have its own word for a few (names, below).
+export const NAMES = { bookings: 'Bookings', acts: 'Acts', people: 'People', songs: 'Songs', sessions: 'Studio log', backline: 'Backline', venues: 'Venues', money: 'Money', merch: 'Merch', tools: 'Tools', insurance: 'Insurance', card: 'My card', settings: 'Settings' };
+export const nameIn = (r, id) => (r.names && r.names[id]) || NAMES[id] || id;
 export const SECTIONS = ['bookings', 'acts', 'people', 'songs', 'sessions', 'backline', 'venues', 'money', 'merch', 'tools', 'insurance', 'card', 'settings'];
 
 // Each role, in the shape the app reads (docs/developers.md → Roles):
 //   label, icon, blurb   its card in the first-run question and Settings → Your role; sub: a line under the name (optional).
-//   sections   the menu in order (My card and then Settings are always added, last); start: the section Tourbook opens on, every time. For
-//              every role that is 'bookings', the calendar, and it is the first track on the menu.
+//   sections   what is on the menu, which lists them by name (My card and Settings are always added); start: the section
+//              Tourbook opens on, every time. For every role that is 'bookings', the calendar.
 //   names      a section's name for this role ({ acts: 'Roster' }): on the menu, as the page's heading, in the tour.
 //              Only Bookings and Acts are ever renamed, and never inside documents that go to other people.
 //   what       fills "What you do" in the welcome tour when it is empty ('' leaves it empty).
@@ -139,8 +144,9 @@ const ALL = [...ROLES, EVERYTHING];
 
 const read = () => { try { const v = localStorage.getItem(KEY); return ALL.some(r => r.id === v) ? v : ''; } catch { return ''; } };
 let current = read();
-// The menu always ends with My card and Settings (every role has both), has no unknown or repeated ids, and keeps the start section on it.
-const clean = r => { const seen = new Set(); const list = (r.sections || []).filter(id => sectionAvailable(id, r) && id !== 'settings' && id !== 'card' && !seen.has(id) && seen.add(id)); return [...list, 'card', 'settings']; };
+// The menu is in alphabetical order by the role's own names (docs/layout.md 11), with My card and Settings on it (every role
+// has both) and no unknown or repeated ids. Tourbook still opens on the role's start section, wherever it is on the menu.
+const clean = r => { const seen = new Set(); const list = (r.sections || []).filter(id => sectionAvailable(id, r) && id !== 'settings' && id !== 'card' && !seen.has(id) && seen.add(id)); return byName([...list, 'card', 'settings'], id => nameIn(r, id)); };
 
 // A section the role has at all, on its menu or as a bonus track: Merch only for a role that sells merch (merch not false).
 export const sectionAvailable = (id, r = role()) => SECTIONS.includes(id) && (id !== 'merch' || (r || EVERYTHING).merch !== false);
@@ -149,7 +155,7 @@ export const roleId = () => current || 'all';
 export const role = () => ALL.find(r => r.id === roleId()) || EVERYTHING;
 export const roleOf = id => ALL.find(r => r.id === id) || null;
 export const menuSections = (r = role()) => clean(r);
-export const offMenu = (r = role()) => SECTIONS.filter(id => sectionAvailable(id, r) && !clean(r).includes(id));
+export const offMenu = (r = role()) => byName(SECTIONS.filter(id => sectionAvailable(id, r) && !clean(r).includes(id)), id => nameIn(r, id));
 export const startSection = (r = role()) => (clean(r).includes(r.start) ? r.start : clean(r)[0]);
 export const sectionName = (id, fallback) => role().names[id] || fallback;
 // One act in the role's words, for labels like "Artist" on the booking form: 'artist', 'band' or 'act'.

@@ -1,16 +1,14 @@
 // "Who's using Tourbook?": the first-run question (askRole) and Settings → Your role (rolePanel). Each choice shows the
 // menu it gives; choosing changes the menu at once (js/roles.js, js/app.js) and nothing in the data.
 import { h, nodes, sheet, toast, announce } from './util.js';
-import { ROLES, EVERYTHING, roleId, roleChosen, roleOf, setRole, menuSections, offMenu, sectionName, roleNeedsLicence } from './roles.js';
+import { ROLES, EVERYTHING, roleId, roleChosen, roleOf, setRole, menuSections, offMenu, sectionName, roleNeedsLicence, NAMES, nameIn } from './roles.js';
 import { haptic, menuWords } from './a11y.js';
 // The licence (decisions §9): which roles are free, which need a licence, and the free days left. All of it says nothing
 // while licences are off.
 import { LICENCE_EVENT, licenceOn, mayPickRole, roleBadge, closedWords } from './licence-state.js';
 import { termsDue, askTerms } from './terms.js';
 
-const NAMES = { bookings: 'Bookings', acts: 'Acts', people: 'People', songs: 'Songs', sessions: 'Studio log', backline: 'Backline', venues: 'Venues', money: 'Money', merch: 'Merch', tools: 'Tools', insurance: 'Insurance', card: 'My card', settings: 'Settings' };
-const nameIn = (r, id) => (r.names && r.names[id]) || NAMES[id] || id;
-// The role's menu as words: "Bookings · Studio log · Songs …" (My card and Settings, last on every menu, are left out).
+// The role's menu as words: "Bookings · Studio log · Songs …" (My card and Settings, on every menu, are left out).
 export const menuText = r => menuSections(r).filter(id => id !== 'settings' && id !== 'card').map(id => nameIn(r, id)).join(' · ');
 // The cards, in the order both lists show them: Jack of Trades (every section) at the top, then the six roles in their
 // own order (the owner, 15 Nov 2026).

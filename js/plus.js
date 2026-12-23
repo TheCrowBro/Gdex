@@ -3,7 +3,7 @@
 // own More; plusSteps(place) is its walkthrough's one step about them. Each tool's code is fetched when it is opened.
 //   { n, place, id, ico, label, sub, roles (the roles that have it: a layout, not the licence), file, fn, when(ctx), ready }
 // ready: false keeps a tool that is not built yet off every menu. ctx: what the page passes (a booking's page: the booking).
-import { h, toast } from './util.js';
+import { h, toast, byName } from './util.js';
 import { roleId, moneyShown, merchOn } from './roles.js';
 import { gateWork } from './licence-state.js';
 import { db } from './store.js';
@@ -36,11 +36,11 @@ export function runPlus(id, ctx) {
   if (p.roles === WORK) return gateWork(go);
   return go();
 }
-// The rows for a page's More (js/more-menu.js), in the list's order.
+// The rows for a page's More (js/more-menu.js, which puts them in order by name).
 export const plusItems = (place, ctx) => PLUS.filter(p => shown(p, place, ctx)).map(p => ({ ico: p.ico, label: p.label, sub: p.sub, id: p.id, onclick: () => runPlus(p.id, ctx) }));
 // The page's walkthrough step about them, or nothing: [ { title, text, target } ].
 export function plusSteps(place, target, ctx) {
-  const list = PLUS.filter(p => shown(p, place, ctx));
+  const list = byName(PLUS.filter(p => shown(p, place, ctx)), p => p.label);
   return list.length ? [{ title: list.length === 1 ? list[0].label : 'More tools', text: `Under More: ${list.map(p => `${p.label} (${p.sub.charAt(0).toLowerCase()}${p.sub.slice(1)})`).join('; ')}.`, target: [target] }] : [];
 }
 // One line that shows only when something is due (docs/layout.md): a page draws it under its head, and nothing otherwise.

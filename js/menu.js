@@ -6,9 +6,8 @@
 // features add (setExtraRows, below).
 //
 // Rows other features add (Send feedback, What's new): js/app.js lists them in MENU_ROWS and hands them over with
-// setExtraRows([{ id, ico, name, sub, run }]) before each open. They are drawn in #menuExtra, between Backups and
-// Settings, in the order given; run() is called after the menu has closed, like every row.
-import { h } from './util.js';
+// setExtraRows([{ id, ico, name, sub, run }]) before each open. All the rows, these included, are in alphabetical order; run() is called after the menu has closed, like every row.
+import { h, byName } from './util.js';
 import { VERSION, BUILD } from './version.js';
 import { backupStatus, onBackupChange } from './backup.js';
 
@@ -17,17 +16,18 @@ let open = false, wasInert = false, offBackup = null, watch = null;
 export const isOpen = () => open;
 
 /* ------------------------------- the rows other features add ------------------------------- */
-let extra = [], drawnExtra = '';
+let extra = [], drawnExtra = null;
 export function setExtraRows(rows) { extra = (rows || []).filter(r => r && r.id && r.name && typeof r.run === 'function'); }
 function drawExtra() {
-  const slot = document.getElementById('menuExtra');
+  const box = panel.querySelector('.menu-list');
   const key = extra.map(r => r.id + '|' + r.name + '|' + (r.sub || '')).join('\n');
-  if (!slot || key === drawnExtra) return;
+  if (!box || (drawnExtra !== null && key === drawnExtra)) return;
   drawnExtra = key;
-  slot.replaceChildren(...extra.map(r => h('button', { id: r.id, class: 'menu-row', type: 'button', onclick: () => r.run() },
+  box.querySelectorAll('[data-extra]').forEach(el => el.remove());
+  const rows = [...box.querySelectorAll('.menu-row'), ...extra.map(r => h('button', { id: r.id, class: 'menu-row', type: 'button', 'data-extra': '', onclick: () => r.run() },
     h('span', { class: 'menu-ico', 'aria-hidden': 'true' }, r.ico || ''),
-    h('span', { class: 'menu-text' }, h('span', { class: 'menu-name' }, r.name), r.sub && h('span', { class: 'menu-sub' }, r.sub)))));
-  slot.hidden = !extra.length;
+    h('span', { class: 'menu-text' }, h('span', { class: 'menu-name' }, r.name), r.sub && h('span', { class: 'menu-sub' }, r.sub))))];
+  box.append(...byName(rows, el => el.querySelector('.menu-name').textContent));
 }
 
 /* ------------------------------- the status at the top ------------------------------- */

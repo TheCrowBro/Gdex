@@ -57,13 +57,12 @@
     <div class="menu-head"><h2 id="menuTitle">Menu</h2><button id="menuClose" class="icon-btn" type="button" aria-label="Close menu">✕</button></div>
     <div id="menuStatus" class="menu-status" data-state="off"></div>
     <div class="menu-list">
-    <button id="helpBtn" class="menu-row" type="button"><span class="menu-ico" aria-hidden="true">?</span><span class="menu-text"><span class="menu-name">Tutorial for this page</span><span class="menu-sub">A short walkthrough of what is on screen</span></span></button>
-    <button id="installBtn" class="menu-row" type="button" hidden><span class="menu-ico" aria-hidden="true">⤓</span><span class="menu-text"><span class="menu-name">Install Tourbook</span><span class="menu-sub">On your home screen or desktop, and offline</span></span></button>
-    <button id="displayBtn" class="menu-row" type="button"><span class="menu-ico" aria-hidden="true">Aa</span><span class="menu-text"><span class="menu-name">Text size, theme &amp; section menu</span><span class="menu-sub">Display and accessibility</span></span></button>
+    <!-- By name; js/menu.js adds the rows other features have (js/app.js MENU_ROWS), in their places. -->
     <button id="cloudBtn" class="menu-row" type="button"><span class="menu-ico" aria-hidden="true">☁</span><span class="menu-text"><span class="menu-name">Backups &amp; Google Drive</span><span id="cloudLabel" class="menu-sub">Save a backup or connect Google Drive</span></span></button>
-    <!-- Rows other features add (Send feedback, What's new) are drawn here: js/app.js MENU_ROWS, js/menu.js setExtraRows. -->
-    <div id="menuExtra" class="menu-extra" hidden></div>
+    <button id="installBtn" class="menu-row" type="button" hidden><span class="menu-ico" aria-hidden="true">⤓</span><span class="menu-text"><span class="menu-name">Install Tourbook</span><span class="menu-sub">On your home screen or desktop, and offline</span></span></button>
     <button id="menuSettings" class="menu-row" type="button"><span class="menu-ico" aria-hidden="true">⚙️</span><span class="menu-text"><span class="menu-name">Settings</span><span class="menu-sub">Your details, role, backups and more</span></span></button>
+    <button id="displayBtn" class="menu-row" type="button"><span class="menu-ico" aria-hidden="true">Aa</span><span class="menu-text"><span class="menu-name">Text size, theme &amp; section menu</span><span class="menu-sub">Display and accessibility</span></span></button>
+    <button id="helpBtn" class="menu-row" type="button"><span class="menu-ico" aria-hidden="true">?</span><span class="menu-text"><span class="menu-name">Tutorial for this page</span><span class="menu-sub">A short walkthrough of what is on screen</span></span></button>
     </div>
     <p id="menuVersion" class="menu-foot"></p>
   </div>
