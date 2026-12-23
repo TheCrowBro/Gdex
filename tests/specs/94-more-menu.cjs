@@ -90,7 +90,7 @@ const openMore = async (page, scope = '#page') => { await page.click(`${scope} .
   /* ---------------- People ---------------- */
   await go(page, 'people');
   const ppMore = await moreNames(page);
-  ok('People: title · More · + Add, More named "More people tools", its tools in alphabetical order', (await page.getAttribute('#page .page-head .more-btn', 'aria-label')) === 'More people tools' && ppMore.join() === 'Documents,Import contacts,Save everyone as contacts,Who’s away', ppMore.join());
+  ok('People: title · More · + Add, More named "More people tools", its tools in alphabetical order', (await page.getAttribute('#page .page-head .more-btn', 'aria-label')) === 'More people tools' && ppMore.join() === 'Documents,Import contacts,Save everyone as contacts,Stand-ins,Who’s away', ppMore.join());
   ok('the old Save as contacts button at the foot is gone', (await page.locator('#page .pp-foot').count()) === 0);
 
   /* ---------------- flipped above, and a narrow phone with extra-large text ---------------- */
