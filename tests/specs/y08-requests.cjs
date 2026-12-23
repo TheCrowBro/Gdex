@@ -34,7 +34,7 @@ const LEG = process.env.TOURBOOK_LICENCE === 'on' ? 'on' : 'off', shots = proces
   await add('harbour lights');
   let r = await reqs();
   ok('a typed title is matched to the song in Songs', r.length === 1 && r[0].kind === 'must' && r[0].songId === 's-song1' && r[0].title === 'Harbour Lights' && !!r[0].id, JSON.stringify(r));
-  ok('it says the song is in the set already', /In the set/.test(await page.locator('.rq-row').innerText()) && /All they asked for is in the set/.test(await text()), await text());
+  ok('it says the song is in the set already', /In the set/.test(await page.locator('.rq-row').innerText()) && /Every song they asked for is in the set/.test(await text()), await text());
   ok('the box is empty again and has the focus', (await page.inputValue('#rq-song')) === '' && await page.evaluate(() => document.activeElement.id === 'rq-song'));
   await add('Harbour Lights');
   ok('the same song is not added twice', (await reqs()).length === 1);
@@ -124,7 +124,10 @@ const LEG = process.env.TOURBOOK_LICENCE === 'on' ? 'on' : 'off', shots = proces
   await page.setViewportSize({ width: 320, height: 900 }); await page.evaluate(() => { document.documentElement.dataset.text = 'xlarge'; }); await box(); await openIt(); await kind('moment');
   const wide = await page.evaluate(() => { const s = document.querySelector('.sheet-body'); return [s.scrollWidth - s.clientWidth, document.documentElement.scrollWidth - innerWidth, [...document.querySelectorAll('.rq button, .rq input')].filter(e => e.offsetWidth && !e.closest('.cb-list')).filter(e => { const q = e.getBoundingClientRect(); return q.right > innerWidth || q.height < 40; }).map(e => e.id || e.className)]; });
   ok('320 px, Extra large: nothing off the side, everything big enough to tap', wide[0] <= 0 && wide[1] <= 0 && !wide[2].length, JSON.stringify(wide));
+  ok('320 px: no list’s name is cut in the middle of a word', await page.evaluate(() => { const b = document.querySelector('.rq [data-kind=moment]'), r = document.createRange(); r.selectNodeContents(b); return r.getClientRects().length === 1 && b.scrollWidth <= b.clientWidth; }));
+  ok('none in the set yet', /Nothing they asked for is in the set yet/.test(await text()));
   await shot('320');
+  await page.locator('.rq-open').first().click(); await sleep(300); await shot('320-edit'); await page.keyboard.press('Escape'); await sleep(200);
   await page.evaluate(() => window.__s.remove('bookings', 's-show1')); await sleep(400);
   ok('the show deleted: its open sheet closes', !(await page.locator('.rq').count()));
 

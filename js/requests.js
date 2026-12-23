@@ -109,7 +109,7 @@ function answer(b, all) {
   if (!setOf(b)) return 'No setlist on this show yet.';
   const want = all.filter(x => x.kind !== 'dont' && x.title), n = want.filter(x => inSet(x, b)).length;
   if (!want.length) return all.some(x => x.kind === 'dont' && inSet(x, b)) ? '' : 'Nothing they asked you not to play is in the set.';
-  return n === want.length ? 'All they asked for is in the set.' : `${n} of ${plural(want.length, 'song')} they asked for ${n === 1 ? 'is' : 'are'} in the set.`;
+  return n === want.length ? 'Every song they asked for is in the set.' : !n ? 'Nothing they asked for is in the set yet.' : `${n} of ${plural(want.length, 'song')} they asked for ${n === 1 ? 'is' : 'are'} in the set.`;
 }
 function row(b, x) {
   const there = inSet(x, b), name = x.kind === 'moment' ? x.moment || 'Moment' : x.title, dont = x.kind === 'dont';
