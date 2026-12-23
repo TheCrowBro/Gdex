@@ -6,6 +6,7 @@ import { db, byId, patch } from '../store.js';
 import { setlistLength, fmtDur, fmtMin, actName, markCheck, venueOf, bookingTitle } from '../model.js';
 import { openSetlist, newSetlist, printSetlist, stageView, setlistPlan, shortKey, fitNote, tickShows, hasSongs, setClock, plural } from '../setlist.js';
 import { moreButton } from '../more-menu.js';
+import { lastPlayedLine, copyOfSet } from '../last-played.js';
 
 const byName = (a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base', numeric: true });
 const what = b => (b.kind === 'show' ? 'show' : b.kind === 'rehearsal' ? 'rehearsal' : 'booking');
@@ -27,12 +28,14 @@ function detach(b) {
   if (b.kind === 'show') markCheck(b.id, 'show-setlist', false);
   toast(`Setlist taken off this ${what(b)}${list ? `. “${list.name || 'Setlist'}” is still under Songs.` : ''}`);
 }
-// A new setlist named after the night ("The Lantern Rooms · Fri, Nov 16"), for the booking's act, opened in the editor.
-function createFor(b) {
+// A new setlist named after the night ("The Lantern Rooms · Fri, Nov 16"), for the booking's act, opened in the editor;
+// from: another setlist to start as a copy of (js/last-played.js).
+function createFor(b, from = null) {
   const name = [venueOf(b).name, b.date && fmtShort(b.date)].filter(Boolean).join(' · ') || `${bookingTitle(b)} setlist`;
-  const rec = newSetlist({ actId: (b.actId && byId('acts', b.actId) ? b.actId : ''), name });
+  const rec = newSetlist({ ...(from ? copyOfSet(from) : {}), actId: (b.actId && byId('acts', b.actId) ? b.actId : ''), name });
   if (!rec) return; // refused by the licence (read-only): nothing was stored, and the licence's sheet says so
   patch('bookings', b.id, { setlistId: rec.id });
+  if (from) tickShows(rec.id);
   openSetlist(rec.id, { target: slotOf(b) || undefined, bookingId: b.id });
 }
 
@@ -66,6 +69,7 @@ export default {
           ? `Pick one of your setlists, or start a new one from your songs${slot ? ` for the ${fmtMin(slot)} set` : ''}.`
           : `No setlists yet. Start one for this ${what(b)} from your songs${slot ? `, and fit it to the ${fmtMin(slot)} set` : ''}.`),
         db.setlists.length > 0 && chooser(b, null),
+        lastPlayedLine(b, from => createFor(b, from)),
         h('div', { class: 'actions' }, h('button', { class: 'btn primary', type: 'button', 'data-fk': 'sg-blk-main-' + b.id, onclick: () => createFor(b) }, `+ New setlist for this ${what(b)}`)));
     }
     const p = setlistPlan(list), fit = fitNote(p.sec, slot), clock = isShow ? setClock(b, p.sec) : null;
@@ -92,6 +96,7 @@ export default {
       clock && h('p', { class: 'small ' + (clock.late ? 'warn' : 'muted') }, `On at ${clock.on}, off about ${clock.off}${clock.late ? `: past the ${clock.curfew} curfew` : clock.curfew ? ` · curfew ${clock.curfew}` : ''}`),
       p.missing > 0 && h('p', { class: 'small muted' }, `${plural(p.missing, 'item')} ${p.missing === 1 ? 'has' : 'have'} no length yet, so the real running time is longer.`),
       rows.length ? h('ol', { class: 'sg-mini', 'aria-label': `${list.name || 'Setlist'}, in playing order` }, rows) : h('p', { class: 'small muted' }, 'Nothing in it yet: tap Edit to add songs.'),
+      lastPlayedLine(b),
       h('div', { class: 'actions' },
         h('button', { class: 'btn primary small', type: 'button', 'data-fk': 'sg-blk-main-' + b.id, onclick: () => openSetlist(list.id, { target: slot || undefined, bookingId: b.id }) }, '✎ Edit'),
         rows.length > 0 && h('button', { class: 'btn ghost small', type: 'button', 'data-fk': 'sg-blk-stage-' + b.id, onclick: () => stageView(list.id, { bookingId: b.id }) }, '🎤 Stage view'),

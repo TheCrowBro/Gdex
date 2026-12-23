@@ -2349,6 +2349,12 @@ Their lines in `js/plus.js` are numbered 31 to 60. New lists: `docs` (when docum
 <!-- end b03 -->
 
 <!-- b04 last played here -->
+**Last played here** (`js/last-played.js`). One quiet line in a show’s Setlist box (`lastPlayedLine`, called by `js/blocks/setlist.js`),
+only when the act has played the same venue before with songs in its setlist: “Last here 3 May: 9 of these songs”. It stores nothing.
+`lastPlayed(b)` answers `{ show, list }` or null: the latest past show before this one, not cancelled and not a hold or an offer (they
+never happened, as `waitingShows` reads them), at the same venue record, or at the same name when either venue was only typed. The
+setlist is read as it is now, so changes made to it since show. The sheet lists that set in order, ticks the songs in this show’s set
+(by song, or by title when a song was deleted), and with no setlist yet copies it under new ids (`copyOfSet`) into a new setlist.
 
 <!-- end b04 -->
 
