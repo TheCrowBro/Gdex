@@ -4,6 +4,7 @@
 //   chordsIn(text)              → the chords found, in order (['Am7', 'D/F#'])
 //   transpose(text, n, { key }) → the text with its chords n semitones up; words, labels and tab are left as they are
 //   moveKey(key, n), keyName(key) → a stored key ('G major') moved, and its short name ('Am')
+//   shownRows(song)            → its lines as shown on this device, for Stage view (js/lyrics-scroll.js)
 //   chordFold(song, sub)        → the inside of the song sheet's fold; sub: the closed box's one line, kept up to date
 import { h, toast } from './util.js';
 import { byId, patch } from './store.js';
@@ -159,6 +160,12 @@ function keep(s, k, c) {
   const next = Object.fromEntries(Object.entries(all()).filter(([id]) => id !== s.id && byId('songs', id)));
   if (mod(k) || c) next[s.id] = { k: mod(k), c, from: markOf(s) };
   try { if (Object.keys(next).length) localStorage.setItem(STORE, JSON.stringify(next)); else localStorage.removeItem(STORE); kept = null; } catch { kept = next; }
+}
+
+// The song's lines as this device shows them, for Stage view's words: { rows: [{ line, chords, own }], key: 'Am', capo }.
+export function shownRows(s) {
+  const { k, c } = viewOf(s);
+  return { rows: read(transpose(s.lyrics, k - c, { key: s.key })), key: keyName(moveKey(s.key, k)), capo: c };
 }
 
 /* ------------------------------- the fold ------------------------------- */

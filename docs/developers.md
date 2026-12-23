@@ -2337,6 +2337,20 @@ Their lines in `js/plus.js` are numbered 31 to 60. New lists: `docs` (when docum
 `loans` (gear lent and borrowed). The rest is kept on the record it belongs to, and `store.remove` clears a deleted record from each.
 
 <!-- b01 scrolling lyrics -->
+### 01. Scrolling lyrics (`js/lyrics-scroll.js`)
+
+`lyricsControl(getSong)` is Stage view's Lyrics button, beside Click and told the same way (`stage-song`, `stage-close`). It is
+hidden for a song with no words. On, a panel (`.sl`) lies over the song's title and the two tap areas; the next song and
+the arrows stay under it. It stays on from song to song: another item starts from the top by itself, and a song without words
+shows its title as before. `getSong()` also gives `item` (the setlist row, so the same song twice starts again), `dur` and `note`.
+
+- **The words** come from `shownRows(song)` in `js/chords.js`: the lines in the key and capo this device shows. A line of chords
+  and the line under it are one row, so each chord stays over its word when the line wraps; `[Am]` in the words stays there.
+- **The time**: `t` is seconds into the song at speed 1, and the scroll is `t / length` of the way, so the last line arrives as the
+  song ends. The setlist's own length counts first, then the song's; with neither, 4 seconds a sung line (1 to 7 minutes), shown with ~.
+- **`song.scroll`** is the speed, 0.3 to 3 (1 = as timed; anything else reads as 1), written by − and +. A hand on the words
+  moves `t` with them.
+- Reduced motion (`data-motion=off`) starts paused and moves a whole line at a time. Spec `y01`.
 
 <!-- end b01 -->
 
