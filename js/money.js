@@ -19,7 +19,7 @@ import { clockHours, plannedHours } from './clock.js';
 import { sheetTutorial } from './tour.js';
 import { printElement, docPage, saveFile, fileName } from './print.js';
 import { shareBase } from './version.js';
-import { KINDS, calc, renderDoc, docText, docTitle, statusLabel, fmtDoc, docAmount, dateText, qtyText, isPaidDoc } from './money-doc.js';
+import { KINDS, calc, renderDoc, docText, docTitle, statusLabel, fmtDoc, docAmount, dateText, qtyText, isPaidDoc, planOf, planNow, dueOf, askFor } from './money-doc.js';
 import { codeFor } from './money-pay.js';
 import { mine, mineFields, docCur, docFields, codeNeeded, sameCur, currencySelect, myCurrencySelect, picked, curLabel } from './money-currency.js';
 export { KINDS, statusLabel, calc, qtyText };
@@ -53,8 +53,8 @@ export function docOf(b, kind) {
   return { ...d, lines: Array.isArray(d.lines) ? d.lines : [], payments: Array.isArray(d.payments) ? d.payments : [] };
 }
 export function docTotals(doc) { const t = calc(doc || {}); return { net: t.net, tax: t.tax, total: t.total, paid: t.paid, due: t.due }; }
-// An invoice that was sent, is past its due date, and still has money due.
-export function isOverdue(b) { const inv = docOf(b, 'invoice'); return !!(inv && inv.status === 'sent' && inv.due && inv.due < todayISO() && docTotals(inv).due > 0.005); }
+// An invoice that was sent, is past its due date (with a payment plan, the next unpaid part's), and still has money due.
+export function isOverdue(b) { const inv = docOf(b, 'invoice'); return !!(inv && inv.status === 'sent' && dueOf(inv) && dueOf(inv) < todayISO() && docTotals(inv).due > 0.005); }
 export const isPaid = doc => !!doc && isPaidDoc({ ...doc, kind: 'invoice' });
 
 // Every number on any document, so a number typed by hand is never used twice.
@@ -218,13 +218,13 @@ const methodOptions = () => {
 };
 export function recordPayment(bookingId) {
   const b = byId('bookings', bookingId), doc = docOf(b, 'invoice'); if (!doc) return;
-  const t = calc(doc), opts = methodOptions(), sym = docCur(doc).sym, money = n => fmtMoney(n, sym);
+  const t = calc(doc), now = planNow(doc), opts = methodOptions(), sym = docCur(doc).sym, money = n => fmtMoney(n, sym);
   openForm({
     title: 'Record a payment', saveLabel: 'Record',
-    values: { date: todayISO(), amount: t.due > 0 ? r2(t.due) : '', method: opts[0] },
+    values: { date: todayISO(), amount: t.due > 0 ? r2(askFor(doc)) : '', method: opts[0] },
     fields: [
       { key: 'date', label: 'Date received', type: 'date', required: true },
-      { key: 'amount', label: `Amount (${sym})`, type: 'number', min: 0, step: '0.01', required: true, hint: t.due > 0 ? `${money(t.due)} still due on ${doc.number}.` : 'Nothing is due on this invoice.' },
+      { key: 'amount', label: `Amount (${sym})`, type: 'number', min: 0, step: '0.01', required: true, hint: t.due > 0 ? `${money(t.due)} still due on ${doc.number}${now ? (now.many ? `, ${money(now.amount)} of it now` : `, ${money(now.amount)} of it for part ${now.n} of ${now.of}`) : ''}.` : 'Nothing is due on this invoice.' },
       { key: 'method', label: 'How it was paid', type: 'select', options: opts },
     ],
     onSave: v => {
@@ -270,6 +270,7 @@ export function snapshot(b, kind) {
     payments: kind === 'invoice' ? doc.payments.map(({ date, amount, method }) => ({ date: date || '', amount: num(amount), method: method || '' })) : [],
     currency: cur.sym, code: cur.code || codeFor(cur.sym), showCode: codeNeeded(doc), own: sameCur(cur, mine()), email: p.email || '',
     pay: kind === 'invoice' ? payInfo(bl) : {},
+    ...(kind === 'invoice' && planOf(doc) ? { plan: planOf(doc).parts.map(({ due, amount }) => ({ due, amount })) } : {}),
   };
 }
 const current = id => byId('bookings', id);
@@ -313,10 +314,11 @@ export function mailtoFor(bookingId, kind, url = '') {
   // An overdue invoice gets a polite reminder instead of the first letter.
   const remind = kind === 'invoice' && isOverdue(b);
   const money = n => docAmount(n, snap); // in the document's currency, with its code when a client abroad needs it
-  const subject = remind ? `Reminder: invoice ${doc.number} – ${money(t.due)} due` : `${K.label} ${doc.number} – ${snap.title}`;
+  const now = kind === 'invoice' ? planNow(doc) : null, due = dueOf(doc); // with a payment plan, the letter asks for the part due now
+  const subject = remind ? `Reminder: invoice ${doc.number} – ${money(askFor(doc))} due` : `${K.label} ${doc.number} – ${snap.title}`;
   const intro = remind
-    ? `Hi${first ? ' ' + first : ''},\n\nA friendly reminder that invoice ${doc.number} for ${snap.title} was due on ${dateText(doc.due)}, and ${money(t.due)} is still open.`
-    : `Hi${first ? ' ' + first : ''},\n\nHere is ${K.label.toLowerCase()} ${doc.number} for ${snap.title}: ${money(t.total)}${kind === 'invoice' && t.paid > 0 && t.due > 0 ? `, with ${money(t.due)} still due` : ''}${doc.due && !(kind === 'invoice' && t.due <= 0) ? `, ${K.dueLabel.toLowerCase()} ${dateText(doc.due)}` : ''}.`;
+    ? `Hi${first ? ' ' + first : ''},\n\nA friendly reminder that ${now ? `part ${now.n} of ${now.of} of ` : ''}invoice ${doc.number} for ${snap.title} was due on ${dateText(due)}, and ${money(askFor(doc))} is ${now ? 'due now' : 'still open'}.`
+    : `Hi${first ? ' ' + first : ''},\n\nHere is ${K.label.toLowerCase()} ${doc.number} for ${snap.title}: ${money(t.total)}${kind === 'invoice' && t.paid > 0 && t.due > 0 ? `, with ${money(t.due)} still due` : ''}${due && !(kind === 'invoice' && t.due <= 0) ? `, ${now ? `in ${now.of} parts. Part ${now.n}, ${money(now.amount)}, is due` : K.dueLabel.toLowerCase()} ${dateText(due)}` : ''}.`;
   const text = docText(snap);
   const link = url ? `\n\nSee it${kind === 'invoice' && t.due > 0 ? ' and pay' : ''} here:\n${url}` : '';
   const body = `${intro}${link}${!url || url.length + text.length < 1800 ? '\n\n' + text : ''}\n\nThanks${sign ? ',\n' + sign : ''}`;
@@ -333,7 +335,7 @@ export async function openShareSheet(bookingId, kind) {
   qrSvg(url, { cellSize: 2 }).then(svg => { qrBox.innerHTML = svg; }).catch(() => { qrBox.replaceWith(h('p', { class: 'small muted' }, 'This document is too long for a QR code. Send the link instead.')); });
   const email = contactEmail(b);
   sheet('Link for the client', h('div', { class: 'stack mn-share' },
-    h('p', { class: 'small muted' }, `The whole ${K.label.toLowerCase()} is inside this link, so nothing is stored online. Anyone with the link can read it, so send it only to your client.${kind === 'invoice' && calc(doc).due > 0 ? ' It opens with Pay buttons for the balance.' : ''}`),
+    h('p', { class: 'small muted' }, `The whole ${K.label.toLowerCase()} is inside this link, so nothing is stored online. Anyone with the link can read it, so send it only to your client.${kind === 'invoice' && calc(doc).due > 0 ? ' It opens with Pay buttons for ' + (planNow(doc) ? 'the part due now.' : 'the balance.') : ''}`),
     area,
     h('div', { class: 'actions' },
       h('button', { class: 'btn primary', type: 'button', id: 'mn-link-copy', onclick: copy }, '📋 Copy link'),
@@ -358,7 +360,7 @@ export function openEditor(bookingId, kind) {
   const number = h('input', { id: 'mn-ed-number', type: 'text', value: doc.number || '', required: true, autocomplete: 'off', spellcheck: false });
   const status = h('select', { id: 'mn-ed-status' }, K.statuses.map(([v, l]) => h('option', { value: v, selected: v === (doc.status || 'draft') }, l)));
   const issued = h('input', { id: 'mn-ed-issued', type: 'date', value: doc.issued || '' });
-  const due = h('input', { id: 'mn-ed-due', type: 'date', value: doc.due || '' });
+  const due = h('input', { id: 'mn-ed-due', type: 'date', value: doc.due || '', disabled: kind === 'invoice' && !!planOf(doc) }); // a payment plan has its own dates
   const taxName = h('input', { id: 'mn-ed-taxname', type: 'text', value: doc.taxName || billing().taxName || 'Tax', placeholder: 'VAT, GST, sales tax…', autocomplete: 'off' });
   const taxRate = h('input', { id: 'mn-ed-taxrate', type: 'number', min: 0, max: 100, step: 'any', inputMode: 'decimal', value: doc.taxRate ?? '' });
   // Its currency, from the same list as yours (for work abroad): the prices, the totals, the Pay buttons and the bank QR
@@ -426,7 +428,7 @@ export function openEditor(bookingId, kind) {
     if (saveDoc(bookingId, kind, next)) toast(reopened ? `${K.label} ${nb} saved. No longer paid in full: ${money(open)} due.` : `${K.label} ${nb} saved`);
   };
   const box = h('form', { class: 'stack mn-editor', novalidate: true, onsubmit: e => { e.preventDefault(); save(); } },
-    h('div', { class: 'mn-pair' }, field('mn-ed-number', `${K.label} number`, number), field('mn-ed-status', 'Status', status), field('mn-ed-issued', 'Date', issued), field('mn-ed-due', K.dueLabel, due)),
+    h('div', { class: 'mn-pair' }, field('mn-ed-number', `${K.label} number`, number), field('mn-ed-status', 'Status', status), field('mn-ed-issued', 'Date', issued), field('mn-ed-due', K.dueLabel, due.disabled ? [due, h('small', { class: 'muted' }, 'Its payment plan sets the dates.')] : due)),
     h('div', { class: 'field wide mn-ed-cur' }, h('label', { for: 'mn-ed-currency' }, 'Currency'), curSel, h('small', { class: 'muted' }, `Yours is ${curLabel(mine())}. For work abroad, pick the client’s: the prices, Pay buttons and bank QR code follow it.`)),
     h('h4', { class: 'mn-ed-head' }, 'Lines'),
     unitList, linesBox,

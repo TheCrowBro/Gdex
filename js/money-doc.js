@@ -1,7 +1,7 @@
 // The quote or invoice document itself, drawn from a self-contained snapshot: the app's preview, the printout, the
 // saved web page, the email text and the client's page (invoice.html) all come from here, so the client sees exactly
 // what the app shows. calc() is the one money formula for documents. Pure: nothing here touches the store.
-import { h, symText } from './util.js';
+import { h, symText, todayISO } from './util.js';
 import { payButtons, bankLines, bankQr, codeFor } from './money-pay.js';
 
 // The two kinds of document, their statuses ([id, label]) and the label of their second date.
@@ -36,10 +36,37 @@ export function calc(doc = {}) {
   const due = doc.status === 'void' ? 0 : Math.max(0, r2(total - paid));
   return { lines, net, rate, tax, total, received, paid, due };
 }
+// A payment plan (doc.plan, js/payment-plan.js), read safely: { parts: [{ n, due, amount, paid, left }], of, planned, fits },
+// or null with none. The parts always add up to the total: when it changed since (fits is false), the last part takes the
+// difference. What has been paid fills them in order.
+export function planOf(doc = {}) {
+  const raw = (Array.isArray(doc.plan) ? doc.plan : []).filter(p => p && typeof p === 'object' && dateText(p.due) && num(p.amount) > 0).slice(0, 12).sort((a, b) => a.due.localeCompare(b.due));
+  const { total, paid } = calc(doc);
+  if (raw.length < 2 || !(total > 0)) return null;
+  const planned = r2(raw.reduce((s, p) => s + num(p.amount), 0));
+  let open = total, got = paid;
+  const parts = raw.map((p, i) => {
+    const amount = i === raw.length - 1 ? open : Math.min(open, r2(p.amount)), had = Math.max(0, Math.min(amount, got));
+    open = r2(open - amount); got = r2(got - had);
+    return { n: i + 1, due: p.due, amount, paid: r2(had), left: r2(amount - had) };
+  });
+  return { parts, of: parts.length, planned, fits: Math.abs(planned - total) < 0.005 };
+}
+// What the plan asks for now: the next unpaid part, or every part past its date together: { n, of, due, amount, late,
+// many }. null with no plan, and once nothing is owed.
+export function planNow(doc, today = todayISO()) {
+  const plan = doc && doc.status !== 'void' && doc.status !== 'paid' ? planOf(doc) : null, open = plan ? plan.parts.filter(p => p.left > 0) : [];
+  if (!open.length) return null;
+  const late = open.filter(p => p.due < today), next = open[0];
+  return { n: next.n, of: plan.of, due: next.due, amount: late.length ? r2(late.reduce((s, p) => s + p.left, 0)) : next.left, late: late.length > 0, many: late.length > 1 };
+}
+// The day money is next due on a document, and how much then (the whole balance with no plan).
+export const dueOf = doc => { const now = planNow(doc); return now ? now.due : (doc && doc.due) || ''; };
+export const askFor = doc => { const now = planNow(doc); return now ? now.amount : calc(doc).due; };
 export const isPaidDoc = snap => snap.kind === 'invoice' && snap.status !== 'void' && (snap.status === 'paid' || (calc(snap).total > 0 && calc(snap).due <= 0));
 export const docTitle = snap => `${KINDS[snap.kind].label} ${snap.number}${snap.title ? ' – ' + snap.title : ''}`;
 // own: the document is in the sender's own currency (a link from before always was), so a payment page set up in it fits.
-const payCtx = snap => ({ amount: calc(snap).due, code: snap.code || codeFor(snap.currency), reference: snap.number, own: snap.own !== false });
+const payCtx = snap => ({ amount: askFor(snap), code: snap.code || codeFor(snap.currency), reference: snap.number, own: snap.own !== false });
 
 // "How to pay": Pay buttons for the balance, bank details with a QR, the person's own note, the reference to quote.
 // opts.qr(text) → Promise<svg markup>; opts.pending collects those promises (printing waits for them).
@@ -62,8 +89,19 @@ function paySection(snap, opts) {
     }
   }
   if (note) kids.push(h('p', { class: 'cs-pre' }, note));
-  if (t.due > 0) kids.push(h('p', { class: 'pay-ref' }, `Balance due ${docAmount(t.due, snap)}${snap.due ? ' by ' + dateText(snap.due) : ''} · please quote ${snap.number} as the reference.`));
+  const now = planNow(snap);
+  if (t.due > 0) kids.push(h('p', { class: 'pay-ref' }, `${now ? (now.many ? 'Due now' : `Part ${now.n} of ${now.of}:`) : 'Balance due'} ${docAmount(askFor(snap), snap)}${dueOf(snap) && !(now && now.many) ? ' by ' + dateText(dueOf(snap)) : ''} · please quote ${snap.number} as the reference.`));
   return h('section', { class: 'cs-sec pay-sec' }, h('h4', null, 'How to pay'), ...kids);
+}
+
+// The payment plan on the document: each part with its date, and what has come in for it. Nothing once it is paid.
+const partsLeft = snap => (snap.kind === 'invoice' && planNow(snap) ? planOf(snap).parts.filter(p => p.amount > 0) : []);
+const partPaid = (p, m) => (p.left <= 0 ? 'paid' : p.paid > 0 ? `${m(p.paid)} paid` : '');
+function planSection(snap, m) {
+  const parts = partsLeft(snap);
+  return parts.length ? h('section', { class: 'cs-sec plan-sec' }, h('h4', null, 'Payment plan'), h('table', null,
+    h('thead', null, h('tr', null, h('th', null, 'Part'), h('th', null, 'Due'), h('th', { class: 'num' }, 'Amount'))),
+    h('tbody', null, parts.map(p => h('tr', null, h('td', null, String(p.n)), h('td', null, [dateText(p.due), partPaid(p, m)].filter(Boolean).join(' · ')), h('td', { class: 'num' }, m(p.amount))))))) : null;
 }
 
 export function renderDoc(snap, opts = {}) {
@@ -73,7 +111,7 @@ export function renderDoc(snap, opts = {}) {
   return h('article', { class: 'cs-doc money-doc' },
     h('header', { class: 'cs-head' },
       h('div', null, h('div', { class: 'cs-brand' }, (snap.from || [])[0] || 'Tourbook'), h('div', { class: 'cs-kicker' }, K.label.toUpperCase())),
-      h('div', { class: 'cs-when' }, h('b', null, snap.number), snap.issued && h('div', null, dateText(snap.issued)), snap.due && h('div', null, `${K.dueLabel} ${dateText(snap.due)}`))),
+      h('div', { class: 'cs-when' }, h('b', null, snap.number), snap.issued && h('div', null, dateText(snap.issued)), dueOf(snap) && h('div', null, `${K.dueLabel} ${dateText(dueOf(snap))}`))),
     h('div', { class: 'money-parties' },
       h('div', null, h('h4', null, 'From'), ...(snap.from || []).map(l => h('div', null, l))),
       h('div', null, h('h4', null, isInv ? 'Bill to' : 'For'), ...(to.length ? to : ['—']).map(l => h('div', null, l)))),
@@ -87,6 +125,7 @@ export function renderDoc(snap, opts = {}) {
       kv('Total' + codeTag(snap), m(t.total), 'total'),
       isInv ? (snap.payments || []).map(p => kv(['Paid', p.date && dateText(p.date), p.method].filter(Boolean).join(' · '), '-' + m(p.amount))) : null,
       isInv && t.paid > 0 && snap.status !== 'void' && kv('Balance due' + codeTag(snap), m(t.due), 'total')),
+    planSection(snap, m),
     snap.notes && h('section', { class: 'cs-sec' }, h('h4', null, 'Notes'), h('p', { class: 'cs-pre' }, snap.notes)),
     paySection(snap, opts),
     h('footer', { class: 'cs-foot' }, [...(snap.from || []).slice(0, 2), `${K.label} ${snap.number}`, 'Made with Tourbook'].join(' · ')));
@@ -102,7 +141,7 @@ export function docText(snap) {
     snap.when || null,
     `From: ${(snap.from || []).join(' · ')}`,
     (snap.to || []).length ? `${isInv ? 'Bill to' : 'For'}: ${snap.to.join(' · ')}` : null,
-    [snap.issued && `Date: ${dateText(snap.issued)}`, snap.due && `${K.dueLabel}: ${dateText(snap.due)}`].filter(Boolean).join(' · ') || null,
+    [snap.issued && `Date: ${dateText(snap.issued)}`, dueOf(snap) && `${K.dueLabel}: ${dateText(dueOf(snap))}`].filter(Boolean).join(' · ') || null,
     '',
     ...t.lines.map(l => `${l.desc || '—'}: ${qtyText(l.qty, l.unit)}${l.price === '' || l.price == null ? '' : ' × ' + m(l.price)} = ${m(l.amount)}`),
     '',
@@ -111,6 +150,7 @@ export function docText(snap) {
     `Total${codeTag(snap)}: ${m(t.total)}`,
     ...(isInv ? (snap.payments || []).map(p => `Paid${p.date ? ' ' + dateText(p.date) : ''}${p.method ? ' (' + p.method + ')' : ''}: ${m(p.amount)}`) : []),
     isInv && t.paid > 0 && snap.status !== 'void' ? `Balance due${codeTag(snap)}: ${m(t.due)}` : null,
+    ...partsLeft(snap).map((p, i) => `${i ? '' : '\nPayment plan:\n'}Part ${p.n}, due ${dateText(p.due)}: ${m(p.amount)}${partPaid(p, m) && ` (${partPaid(p, m)})`}`),
     snap.status === 'void' && isInv ? '\nThis invoice is void: nothing is owed.' : null,
     isPaidDoc(snap) ? '\nPaid, thank you.' : null,
     snap.notes ? '\n' + snap.notes : null,
@@ -148,5 +188,6 @@ export function cleanSnapshot(raw) {
     currency: str(raw.currency, 6) || '$', code: /^[A-Z]{3}$/.test(raw.code || '') ? raw.code : '', showCode: raw.showCode === true, own: raw.own !== false,
     email: /^[^\s@<>"]+@[^\s@<>"]+$/.test(str(raw.email, 200)) ? str(raw.email, 200) : '',
     pay,
+    ...(kind === 'invoice' && Array.isArray(raw.plan) ? { plan: raw.plan.slice(0, 12).filter(p => p && typeof p === 'object').map(p => ({ due: iso(p.due), amount: Number(fin(p.amount)) || 0 })) } : {}),
   };
 }

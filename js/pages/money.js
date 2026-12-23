@@ -9,7 +9,8 @@ import { db, update } from '../store.js';
 import { fmtMoney, bookingIncome, incomeInvoice, settle, bookingTitle, actName, venueOf, kindLabel, statusLabel, dealSummary, markCheck } from '../model.js';
 import { mine, docCur, docMoney, sums, sumsText, sumText, sameCur } from '../money-currency.js';
 import { docOf, docTotals, isOverdue, isPaid } from '../money.js';
-import { dateText } from '../money-doc.js';
+import { dateText, dueOf, askFor, planNow } from '../money-doc.js';
+import { partText } from '../payment-plan.js';
 import { csv, saveFile } from '../print.js';
 import { openBooking, newBooking } from './bookings.js';
 import { isSettled } from '../blocks/settlement.js';
@@ -70,7 +71,7 @@ export function invoiceSheet(list) {
   const rows = [['Number', 'Date', 'Due', 'Booking', 'Client', 'Status', 'Net', 'Tax', 'Total', 'Paid', 'Still due', 'Paid on', 'Currency']];
   for (const { b, inv } of list.slice().sort((a, c) => String(a.inv.number).localeCompare(String(c.inv.number)))) {
     const t = docTotals(inv), paidOn = inv.paidAt ? new Date(inv.paidAt) : null, c = docCur(inv);
-    rows.push([tx(inv.number), inv.issued || '', inv.due || '', tx(bookingTitle(b)), tx((b.contact && b.contact.name) || b.client || actName(b.actId) || ''), inv.status || '', money2(t.net), money2(t.tax), money2(t.total), money2(t.paid), money2(t.due), paidOn && !isNaN(paidOn) && inv.status === 'paid' ? `${paidOn.getFullYear()}-${String(paidOn.getMonth() + 1).padStart(2, '0')}-${String(paidOn.getDate()).padStart(2, '0')}` : '', tx(c.code || c.sym)]);
+    rows.push([tx(inv.number), inv.issued || '', dueOf(inv), tx(bookingTitle(b)), tx((b.contact && b.contact.name) || b.client || actName(b.actId) || ''), inv.status || '', money2(t.net), money2(t.tax), money2(t.total), money2(t.paid), money2(t.due), paidOn && !isNaN(paidOn) && inv.status === 'paid' ? `${paidOn.getFullYear()}-${String(paidOn.getMonth() + 1).padStart(2, '0')}-${String(paidOn.getDate()).padStart(2, '0')}` : '', tx(c.code || c.sym)]);
   }
   return rows;
 }
@@ -118,7 +119,7 @@ function render(root) {
   // What is owed now, whatever year the invoice is from (the same invoices as the list below): last December's
   // unpaid invoice is still owed in January.
   const unpaid = sumBy(invoices.filter(x => x.inv.status === 'sent'), x => docTotals(x.inv).due, invCur).list();
-  const overdueList = sumBy(invoices.filter(x => isOverdue(x.b)), x => docTotals(x.inv).due, invCur).list(), overdue = overdueList.some(e => e.amount > 0);
+  const overdueList = sumBy(invoices.filter(x => isOverdue(x.b)), x => askFor(x.inv), invCur).list(), overdue = overdueList.some(e => e.amount > 0);
   const stat = (v, l, cls = '', id = '') => h('div', { class: 'stat ' + cls, id: id || null }, h('b', null, v), h('span', null, l));
 
   // Deposits still to come in: shows ahead with a deposit not yet received (every year: it is a to-do list).
@@ -132,7 +133,7 @@ function render(root) {
   // Unpaid invoices: overdue first, then the others by due date, then drafts not sent yet.
   const rank = x => (isOverdue(x.b) ? 0 : x.inv.status === 'sent' ? 1 : 2);
   const unpaidList = invoices.filter(x => (x.inv.status === 'sent' || x.inv.status === 'draft') && !isPaid(x.inv) && docTotals(x.inv).due > 0)
-    .sort((a, b) => rank(a) - rank(b) || (a.inv.due || '9').localeCompare(b.inv.due || '9'));
+    .sort((a, b) => rank(a) - rank(b) || (dueOf(a.inv) || '9').localeCompare(dueOf(b.inv) || '9'));
   // The year's settled shows, latest first.
   const settled = yearB.filter(hasSettlement).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   // Income by month: earned (done or settled) and booked ahead (confirmed or advanced). The bars are in your currency;
@@ -199,7 +200,7 @@ function render(root) {
     section('mn-unpaid', 'Unpaid invoices', unpaidList.length ? h('div', { class: 'list' }, ...unpaidList.map(({ b, inv }) => {
       const t = docTotals(inv), over = isOverdue(b), money = n => docMoney(n, inv); // in its own currency, with its code where '$' could be yours
       return tap(b, h('div', { class: 'card-row' },
-        h('div', null, h('strong', null, `${inv.number} · ${bookingTitle(b)}`), h('div', { class: 'muted small' }, [inv.status === 'draft' ? 'not sent yet' : inv.due ? `due ${dateText(inv.due)}` : 'no due date', t.paid > 0 && `${money(t.paid)} paid`].filter(Boolean).join(' · '))),
+        h('div', null, h('strong', null, `${inv.number} · ${bookingTitle(b)}`), h('div', { class: 'muted small' }, [inv.status === 'draft' ? 'not sent yet' : planNow(inv) ? partText(inv, money) : inv.due ? `due ${dateText(inv.due)}` : 'no due date', t.paid > 0 && `${money(t.paid)} paid`].filter(Boolean).join(' · '))),
         h('div', { class: 'mn-amt' }, h('b', { class: over ? 'mn-late' : '' }, money(t.due)), h('span', { class: 'pill ' + (over ? 'mn-over' : inv.status === 'draft' ? 'st-hold' : 'st-offer') }, over ? 'Overdue' : inv.status === 'draft' ? 'Draft' : 'Sent'))));
     })) : h('p', { class: 'muted small' }, invoices.length ? 'Nothing owed to you. Every invoice is paid.' : 'No invoices yet. Open a show or a session and make one in its Quote & invoice box.')),
 
