@@ -100,7 +100,7 @@ function editLoan(id) {
       if ((!rec.gearId && !rec.what) || (!rec.personId && !rec.who)) return toast('A loan needs an item and a name.');
       if (upsert('loans', rec)) toast('Saved');
     },
-    confirmDelete: 'Delete this loan? This can’t be undone.',
+    confirmDelete: 'Delete this loan?',
     onDelete: stored ? () => { if (remove('loans', r.id) !== false) toast('Deleted'); } : null,
   });
 }

@@ -80,7 +80,7 @@ function editDocument(rec = {}) {
       const r = { ...(stored ? byId('docs', rec.id) || {} : {}), ...(stored ? { id: rec.id } : {}), personId: v.personId, kind: v.kind, name: v.name, country: v.country, expires: v.expires, notes: v.notes };
       if (upsert('docs', r)) toast(`${whose(r)} ${isOut(r) ? 'has run out' : 'runs out ' + fmtSpan(r.expires)}`);
     },
-    confirmDelete: 'Delete this document’s date? This can’t be undone.',
+    confirmDelete: 'Delete this document’s date?',
     onDelete: stored ? () => { if (remove('docs', rec.id) !== false) toast('Deleted'); } : null,
   });
 }

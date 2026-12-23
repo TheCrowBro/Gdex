@@ -200,7 +200,7 @@ function detach(d, list, id, gone) {
     if (list === 'venues') d.bookings.forEach(b => { if (b.venueId === id) { b.venueId = ''; b.venueName = b.venueName || (gone && gone.name) || ''; b.address = b.address || (gone && gone.address) || ''; touch(b); } });
     if (list === 'songs') {
       // A setlist keeps the song's title and length as its own, so the set still reads and times right.
-      d.setlists.forEach(s => { let hit = false; (s.items || []).forEach(it => { if (it.songId === id) { it.songId = ''; it.fromSong = true; it.title = it.title || (gone && gone.title) || ''; if (!(Number(it.duration) > 0) && gone && Number(gone.duration) > 0) it.duration = Number(gone.duration); hit = true; } }); if (hit) touch(s); });
+      d.setlists.forEach(s => { let hit = false; (Array.isArray(s.items) ? s.items : []).forEach(it => { if (it && it.songId === id) { it.songId = ''; it.fromSong = true; it.title = it.title || (gone && gone.title) || ''; if (!(Number(it.duration) > 0) && gone && Number(gone.duration) > 0) it.duration = Number(gone.duration); hit = true; } }); if (hit) touch(s); });
       d.bookings.forEach(b => { if ((b.songIds || []).includes(id)) { b.songIds = without(b.songIds, id); touch(b); } });
       d.logs.forEach(l => { if (l.songId === id) { l.songId = ''; touch(l); } (l.takes || []).forEach(t => { if (t.songId === id) t.songId = ''; }); });
     }
