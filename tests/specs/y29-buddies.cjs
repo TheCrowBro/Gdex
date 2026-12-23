@@ -83,7 +83,7 @@ const LEG = process.env.TOURBOOK_LICENCE === 'on' ? 'on' : 'off', SHOTS = proces
   await topSheet(page).locator('.sheet-head .icon-btn').last().click(); await sleep(250);
   ok('two currencies side by side, never added', (await title()) === 'Gig buddies' && (await answer()) === 'Jo owes you £25 GBP and €20 EUR', await answer());
   ok('one main button, no more to say yet', (await page.locator('.bd .btn.primary').count()) === 1 && !(await page.locator('#bd-most').count()));
-  await page.evaluate(d => import('./js/store.js').then(s => { for (let i = 1; i <= 6; i++) s.upsert('bookings', { id: 'o' + i, kind: 'show', status: 'done', title: `Night ${i}`, venueId: 'v1', date: d.slice(0, 8) + String(i < 6 ? i : 5).padStart(2, '0'), buddies: [{ id: 'z', personId: 'p1', name: 'x' }] }); }), await iso(-70)); await sleep(300);
+  await page.evaluate(d => import('./js/store.js').then(s => { for (let i = 1; i <= 6; i++) s.upsert('bookings', { id: 'o' + i, kind: 'show', status: 'done', title: `Night ${i}`, venueId: 'v1', date: d.slice(0, 8) + String(i < 6 ? i : 5).padStart(2, '0'), buddies: [{ id: 'z', personId: 'p1', name: 'Sam Ortiz' }] }); }), await iso(-70)); await sleep(300);
   ok('the most frequent: two bands on one night are one gig', (await page.textContent('#bd-most')) === 'Seen 6 gigs with Sam Ortiz', await page.textContent('#bd-most'));
   ok('five gigs, then Show all', (await page.locator('.bd-gigs .ws-row').count()) === 5 && (await page.textContent('#bd-all-gigs')) === 'Show all (8)'); await shot('all');
   await page.locator('.bd-owed summary').click(); await sleep(200); ok('open: each gig to tick', (await page.locator('.bd-owed input').count()) === 2); await shot('owed');
