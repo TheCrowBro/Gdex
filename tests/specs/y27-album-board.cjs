@@ -98,6 +98,7 @@ const shots = process.env.SHOTS || '';
   ok('…', (await page.locator('[data-stage=mixing] .ab-song').count()) === 12 && await page.evaluate(() => !!document.activeElement.closest('.ab-song')));
   await page.setViewportSize({ width: 320, height: 700 }); await page.evaluate(() => { document.documentElement.dataset.text = 'xlarge'; }); await page.click('[data-fk=ab-next-l0]'); await sleep(300);
   ok('320 px, extra-large text: it fits, and every control is big enough to tap', await page.evaluate(() => { const b = [...document.querySelectorAll('.sheet-body')].pop(); return document.documentElement.scrollWidth <= innerWidth + 1 && b.scrollWidth <= b.clientWidth + 1 && [...b.querySelectorAll('button, select')].every(x => { const r = x.getBoundingClientRect(); return !r.height || (r.height >= 43 && r.width >= 43); }); }));
+  ok('…Undo on one line', await page.evaluate(() => document.querySelector('[data-fk=ab-undo]').getBoundingClientRect().height < 70));
   await shot('small'); await shut();
   await page.setViewportSize({ width: 420, height: 900 }); await page.evaluate(() => { delete document.documentElement.dataset.text; });
   for (const x of ['producer', 'band', 'scout']) { await role(x); await go(page, 'songs'); ok(`${x}: ${x === 'scout' ? 'not there' : 'under More'}`, (await moreNames(page)).includes('Album board') === (x !== 'scout')); }

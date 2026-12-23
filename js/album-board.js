@@ -86,8 +86,9 @@ function openNotes(songs) {
 export function openAlbumBoard(ctx) {
   let chosen = ctx && ctx.releaseId ? 'r:' + ctx.releaseId : '', moved = null; // moved: the last move, for Undo
   const full = new Set(), open = new Set();
-  const fold = (id, attrs, ico, name, sub, body) => h('details', { class: 'twirl', ...attrs, open: open.has(id), ontoggle: e => { if (e.target.open) open.add(id); else open.delete(id); } },
-    h('summary', { 'data-fk': 'ab-fold-' + id }, h('span', { class: 'twirl-ico', 'aria-hidden': 'true' }, ico), h('span', null, h('span', { class: 'twirl-name' }, name), sub && h('span', { class: 'twirl-sub' }, sub))), h('div', { class: 'twirl-body' }, body));
+  // Noted at the tap: the toggle event comes later, and a redraw before it would shut the fold again.
+  const fold = (id, attrs, ico, name, sub, body) => h('details', { class: 'twirl', ...attrs, open: open.has(id) },
+    h('summary', { 'data-fk': 'ab-fold-' + id, onclick: () => { if (!open.delete(id)) open.add(id); } }, h('span', { class: 'twirl-ico', 'aria-hidden': 'true' }, ico), h('span', null, h('span', { class: 'twirl-name' }, name), sub && h('span', { class: 'twirl-sub' }, sub))), h('div', { class: 'twirl-body' }, body));
 
   liveSheet(TITLE, sheet => {
     if (!db.songs.length) return null;
