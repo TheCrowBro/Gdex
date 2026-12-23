@@ -23,7 +23,7 @@ A day sheet for a rehearsal, ready to share as a link, email to the band, print 
 The Money page, with what was earned and booked ahead in 2026, deposits due and invoices.
 
 09-tools.jpg
-The Tools page, with a tuner, metronome, tempo finder, sound meter and set timer.
+The Tools page, with a sound meter, metronome, set timer, tempo finder and tuner.
 
 10-yours-and-in-sync.jpg
 The Backups sheet, from the ☰ menu, to connect Google Drive, save a backup, or keep a copy in a file.
@@ -32,7 +32,7 @@ The Backups sheet, from the ☰ menu, to connect Google Drive, save a backup, or
 A show's Merch box: tap a size or Sell one as each sale is made, with the stock left under each button and the last sale ready to undo.
 
 12-tickets.jpg
-An Audiophile's gig with a ticket added as a picture, and buttons to take a photo or add a file.
+An Audiophile's gig with a ticket added as a picture, buttons to take a photo or add a file, and a Who’s coming? link.
 
 13-tours.jpg
 A tour for The Night Owls: five shows over seven days with the fees agreed, and the estimated distance, drive time and days off between shows.
