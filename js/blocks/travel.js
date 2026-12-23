@@ -11,6 +11,7 @@ import { googleUrl } from '../map.js';
 import { addDays } from '../bookings-kit.js';
 import { saveBooking, copyText, plural } from '../show-common.js';
 import { TRAVEL_WORDS, timeSpan, routeOf } from '../daysheet-doc.js';
+import { roomsLine, openRooms } from '../rooming.js';
 
 const ICONS = { van: '🚐', flight: '✈️', train: '🚆', ferry: '⛴️', other: '🧭' };
 const str = v => (typeof v === 'string' ? v.trim() : typeof v === 'number' && Number.isFinite(v) ? String(v) : '');
@@ -26,7 +27,7 @@ export const travelOf = b => inOrder(rows(b && b.travel).map(x => ({ ...cleaned(
 export const staysOf = b => inOrder(rows(b && b.stay).map(x => ({ ...cleaned(x, ['name', 'address', 'ref', 'phone', 'rooms', 'notes']), checkIn: day(x.checkIn), checkOut: day(x.checkOut) })), x => x.checkIn || '9999');
 
 const put = (b, list, rec) => saveBooking(b.id, x => { const l = rows(x[list]); x[list] = l.some(r => r.id === rec.id) ? l.map(r => (r.id === rec.id ? { ...r, ...rec } : r)) : [...l, rec]; });
-const drop = (b, list, id) => canChange() && saveBooking(b.id, x => { x[list] = rows(x[list]).filter(r => r.id !== id); });
+const drop = (b, list, id) => canChange() && saveBooking(b.id, x => { x[list] = rows(x[list]).filter(r => r.id !== id); if (list === 'stay' && Array.isArray(x.rooms)) x.rooms = x.rooms.filter(r => !r || r.stayId !== id); });
 const nextDay = d => (day(d) ? addDays(d, 1) : '');
 
 // The fields asked for later: moved into a closed fold whose line says what is filled in. An answer the browser refuses
@@ -117,8 +118,9 @@ export default {
     return h('div', { class: 'stack tv-box' },
       (t.length > 0 || s.length > 0) && h('div', null,
         t.map(x => row(ICONS[x.kind], x.id, routeOf(x) || TRAVEL_WORDS[x.kind], [routeOf(x) && TRAVEL_WORDS[x.kind], x.date && fmtShort(x.date), timeSpan(x)].filter(Boolean).join(' · '), x.ref, () => editTravel(b, x))),
-        s.map(x => row('🏨', x.id, x.name || 'Hotel', nights(x), x.ref, () => editStay(b, x), x.address && h('div', { class: 'tv-links small' },
-          h('a', { href: googleUrl({ address: x.address }), target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${x.address}. Opens the map` }, '📍 ' + x.address.replace(/\s*\n+\s*/g, ', ')))))),
+        s.map(x => row('🏨', x.id, x.name || 'Hotel', nights(x), x.ref, () => editStay(b, x), h('div', { class: 'tv-links small' },
+          x.address && h('a', { href: googleUrl({ address: x.address }), target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${x.address}. Opens the map` }, '📍 ' + x.address.replace(/\s*\n+\s*/g, ', ')),
+          h('button', { type: 'button', class: 'btn ghost small tv-rooms', 'data-fk': 'tv-rooms-' + x.id, onclick: () => openRooms(b.id, x.id) }, roomsLine(b, x.id)))))),
       noted && h('p', { class: 'small prewrap' }, `Accommodation: ${noted}`),
       !t.length && !s.length && !noted && h('p', { class: 'muted small' }, 'How everyone gets there and where they sleep. It goes on the day sheet too.'),
       h('div', { class: 'actions' },
@@ -127,6 +129,7 @@ export default {
   },
   tutorial: [
     { title: 'Travel & hotels', text: 'Each journey and hotel, in order. Tap one to change it, its reference to copy it, an address for the map.', target: ['#blk-travel'] },
+    { title: 'Rooms', text: 'Put everyone in a room, and copy or print the list for the hotel.', target: ['.tv-rooms'] },
     { title: 'On the day sheet', text: 'They go on the band’s day sheet. References stay off it unless you tick them there; your notes never go on.', target: ['#tv-add-travel'] },
   ],
 };

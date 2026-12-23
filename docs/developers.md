@@ -2374,6 +2374,17 @@ Their lines in `js/plus.js` are numbered 31 to 60. New lists: `docs` (when docum
 
 <!-- b10 rooming list -->
 
+**Rooming list** (`js/rooming.js`; Rooms on a hotel's row in the Travel & hotels box, `js/blocks/travel.js`). `booking.rooms` holds
+`{ id, stayId, name, type: 'single' | 'twin' | 'double' | 'other', people: [personId], note }`; `stayId` is the hotel's id in
+`booking.stay`, and deleting the hotel deletes its rooms.
+
+* `openRooms(bookingId, stayId)`: who has no room yet, the rooms, and under More the list for the hotel as text or printed.
+* `roomsLine(b, stayId)`: the row's words, "4 rooms · 1 person without", or "Rooms" while there are none.
+* Everything goes by the night. Someone in another hotel of the booking has a bed that night; someone in two rooms on one night is
+  warned. A hotel with no check-in shares its nights with no other. Hotels on other bookings are not looked at.
+* The hotel's list carries names and room types only: never the note, the room's number, the reference or a price. A room of type
+  "other" is called by its name (Family suite). `tests/specs/y10-rooming.cjs`.
+
 <!-- end b10 -->
 
 <!-- b11 care details -->

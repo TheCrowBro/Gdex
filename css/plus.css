@@ -431,6 +431,8 @@ body.sv-open { overflow: hidden; }
 /* end b09 */
 
 /* b10 rooming list */
+.tv-links .tv-rooms { display: block; width: fit-content; max-width: 100%; margin: 2px 0 6px; white-space: normal; text-align: start; }
+.rm-of { margin: 0; } .rm .warn { margin: 0; }
 
 /* end b10 */
 
