@@ -2358,6 +2358,20 @@ Their lines in `js/plus.js` are numbered 31 to 60. New lists: `docs` (when docum
 
 <!-- b06 song readiness -->
 
+**Song readiness** (`js/readiness.js`; Songs → More). `song.ready` is `{ personId: 0|1|2 }`: not yet, nearly, knows it. Anything
+else, or no key, is "not marked"; only the act's members now are counted, so a mark left by someone who has gone does no harm.
+`openReadiness()` opens on the act of the next show (else the one with the most songs): how many songs everyone knows, the others
+least ready first (by the marks added up), the ready ones folded. The Next show's set chip shows only while a coming show of the act
+has songs in its setlist, and takes that setlist's songs, whoever's they are. A tapped song has the three choices for each member;
+Next song follows the list as it was when tapped.
+
+| Export | What it gives |
+| --- | --- |
+| `readyOf(song, act)` | `{ state, who }`. act: the act or its id, else the song's own. `state`: null when nobody is marked, else the lowest mark with no mark counting as 0 (2: everyone knows it). `who`: `[{ id, name, level }]`, those who don't know it yet, least ready first; `level` is null for someone not marked, 0 for someone marked Not yet |
+| `knownBy(song)` | The song sheet's fact Known by: "Everyone", "2 of 4", or '' until a member is marked |
+
+`tests/specs/y06-readiness.cjs`.
+
 <!-- end b06 -->
 
 <!-- b07 songbook -->
