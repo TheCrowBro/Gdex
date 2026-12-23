@@ -2479,6 +2479,24 @@ your currency each time it is saved. `tourBudget(tour)` puts it against the tour
 <!-- end b19 -->
 
 <!-- b20 tax pack -->
+### Tax pack (`js/tax-pack.js`, `openTaxPack({ year })`, Money → ⋯ More)
+
+One `.zip` for a tax year: `summary.html`, `invoices.csv`, `shows.csv`, `costs.csv`, `mileage.csv`, `merch-sales.csv`,
+`commission.csv` and `receipts/` (the files' own bytes, named by the booking's day and what the cost was). A file with no
+rows is left out.
+
+* The rows are the pages' own, exported for it: `invoiceSheet(list)` and `showSheet(shows)` (`js/pages/money.js`),
+  `costSheet(list)` with `costsIn(year, inYear)` (`js/costs.js`) and `tripSheet(list)` (`js/mileage.js`). In the pack, a
+  cost's row also names its receipt files. A merch sale made at a show counts on the show's day, as in the show's own row.
+* The commission goes in when `js/commission.js` exports `commissionRows(year)`: rows, headings first, one heading `Date` or
+  `Show date`. A tax year that does not start on 1 January takes the rows of both calendar years that fall in it.
+* `db.billing.taxYear` is `'01-01'`, `'04-01'`, `'04-06'` or `'07-01'` (none: 1 January). `taxYear(year)` gives `{ from, to, name,
+  file, has(iso) }`. Billing merges whole, the newer winning, so picking the day in billing never filled in here moves
+  `updatedAt` by 1 only: another device's bank details still win.
+* `zip([{ name, data }])` writes a stored (not compressed) zip with UTF-8 names; `crc32(bytes)`.
+* The summary has a column per currency and no profit line. "Paid to you on invoices" goes by the day of each payment; the ones on
+  another year's invoices are listed, since they are in no spreadsheet. A receipt not on this device is left out and said.
+* `tests/specs/y20-tax-pack.cjs` opens the file with the computer's `unzip`.
 
 <!-- end b20 -->
 

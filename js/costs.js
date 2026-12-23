@@ -23,19 +23,24 @@ const tx = v => { const s = v == null ? '' : String(v); return /^[=+\-@\t\r]/.te
 const yearOf = b => { const m = /^(\d{4})-\d{2}-\d{2}$/.exec(String((b && b.date) || '')); return m ? Number(m[1]) : 0; };
 const nightLines = b => (b.kind === 'show' && b.settlement && Array.isArray(b.settlement.costs) ? b.settlement.costs : []).filter(c => c && typeof c === 'object' && num(c.amount));
 // Every cost of a year: [{ b, c, night }], by booking, the newest first. night: from the settlement, which keeps no receipts.
-export function costsIn(year) {
-  return db.bookings.filter(b => yearOf(b) === year).sort((a, b) => b.date.localeCompare(a.date))
+// inYear(booking): another stretch than the calendar year (js/tax-pack.js).
+export function costsIn(year, inYear = b => yearOf(b) === year) {
+  return db.bookings.filter(b => b && inYear(b)).sort((a, b) => b.date.localeCompare(a.date))
     .flatMap(b => [...costLines(b).map(c => ({ b, c, night: false })), ...nightLines(b).map(c => ({ b, c, night: true }))]);
 }
-const noReceipt = x => !x.night && num(x.c.amount) > 0 && !receiptsOf(x.c).length;
+export const noReceipt = x => !x.night && num(x.c.amount) > 0 && !receiptsOf(x.c).length;
 const catOf = x => (x.night ? NIGHT : String(x.c.cat || 'Other'));
 const group = (list, key) => { const m = new Map(); list.forEach(x => { const k = key(x); m.set(k, [...(m.get(k) || []), x]); }); return [...m]; };
 
-async function saveCsv(year) {
+// The spreadsheet's rows, one a cost in the list's order, the headings first (also for the tax pack).
+export function costSheet(list) {
   const cur = mine(), rows = [['Date', 'Booking', 'Category', 'What it is', 'Amount', 'Currency', 'Receipt']];
-  const list = costsIn(year).reverse();
   for (const x of list) rows.push([x.b.date, tx(bookingTitle(x.b)), tx(catOf(x)), tx(x.c.desc), r2(num(x.c.amount)).toFixed(2), tx(cur.code || cur.sym), receiptsOf(x.night ? null : x.c).length ? 'yes' : 'no']);
-  if (await saveFile('\ufeff' + csv(rows), `tourbook-costs-${year}.csv`, 'text/csv')) toast(`${plural(list.length, 'cost')} exported`);
+  return rows;
+}
+async function saveCsv(year) {
+  const list = costsIn(year).reverse();
+  if (await saveFile('\ufeff' + csv(costSheet(list)), `tourbook-costs-${year}.csv`, 'text/csv')) toast(`${plural(list.length, 'cost')} exported`);
 }
 // Every receipt of the year on one document: the pictures with their date, booking and amount. A PDF cannot be drawn on
 // a page, so it is named; so is one whose picture has not reached this device.

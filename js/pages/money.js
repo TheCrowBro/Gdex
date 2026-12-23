@@ -29,18 +29,18 @@ const sum = (list, f) => r2(list.reduce((t, x) => t + (Number(f(x)) || 0), 0));
 // The same, one sum per currency: cur(x) is each one's currency.
 const sumBy = (list, f, cur) => list.reduce((t, x) => t.add(cur(x), f(x)), sums());
 // What a booking brings in is in its invoice's currency when it is read from the invoice, else in yours.
-const incomeCur = b => { const inv = incomeInvoice(b); return inv ? docCur(inv) : mine(); };
+export const incomeCur = b => { const inv = incomeInvoice(b); return inv ? docCur(inv) : mine(); };
 const invCur = x => docCur(x.inv);
 // Sums as a stat's value: one line per currency.
 const sumsNode = list => (list.length === 1 ? sumsText(list) : list.map(e => h('span', { class: 'mn-cur-line' }, sumText(e))));
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-const isDone = b => b.status === 'done' || b.status === 'settled';
-const isAhead = b => b.status === 'confirmed' || b.status === 'advanced';
+export const isDone = b => b.status === 'done' || b.status === 'settled';
+export const isAhead = b => b.status === 'confirmed' || b.status === 'advanced';
 const costsOf = b => (b.kind === 'show' ? settle(b).costs : (Array.isArray(b.budget) ? b.budget : []).reduce((t, c) => t + num(c && c.amount), 0));
 // A show whose night has been counted (tickets, or money received) or that is marked settled. One counted but not yet
 // marked settled is still listed, tagged 'not marked settled', so its figures are not mistaken for final.
 const hasSettlement = b => b.kind === 'show' && b.status !== 'cancelled' && !!b.settlement && (num(b.settlement.tickets) > 0 || isSettled(b) || (b.settlement.received !== '' && b.settlement.received != null));
-const invDate = (b, inv) => inv.issued || b.date || '';
+export const invDate = (b, inv) => inv.issued || b.date || '';
 const tap = (b, ...kids) => h('button', { class: 'card tap mn-row', type: 'button', 'data-fk': 'mn-b-' + b.id, onclick: () => openBooking(b.id) }, ...kids);
 // Text a spreadsheet must not run as a formula.
 const tx = v => { const s = v == null ? '' : String(v); return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; };
@@ -57,12 +57,30 @@ const actEarned = a => (ownEarned() || !a.id ? 'earned' : `the ${actWord()} earn
 
 // Money received in a year on an invoice: each payment by its date, and the rest of an invoice marked paid in full
 // on the day it was marked.
-function paidInYear(inv, Y) {
-  const t = docTotals(inv), inY = d => String(d || '').startsWith(Y);
+export function paidInYear(inv, Y, inY = d => String(d || '').startsWith(Y)) { // inY: another stretch than the calendar year
+  const t = docTotals(inv);
   let got = inv.payments.filter(p => inY(p.date)).reduce((a, p) => a + num(p.amount), 0);
   const rest = t.paid - inv.payments.reduce((a, p) => a + num(p.amount), 0);
   if (inv.status === 'paid' && rest > 0.005) { const when = inv.paidAt ? new Date(inv.paidAt) : null; const iso = when && !isNaN(when) ? `${when.getFullYear()}-${String(when.getMonth() + 1).padStart(2, '0')}-${String(when.getDate()).padStart(2, '0')}` : inv.issued; if (inY(iso)) got += rest; }
   return r2(got);
+}
+
+// The spreadsheets' rows, the headings first (also for the tax pack, js/tax-pack.js): invoices, [{ b, inv }], and shows.
+export function invoiceSheet(list) {
+  const rows = [['Number', 'Date', 'Due', 'Booking', 'Client', 'Status', 'Net', 'Tax', 'Total', 'Paid', 'Still due', 'Paid on', 'Currency']];
+  for (const { b, inv } of list.slice().sort((a, c) => String(a.inv.number).localeCompare(String(c.inv.number)))) {
+    const t = docTotals(inv), paidOn = inv.paidAt ? new Date(inv.paidAt) : null, c = docCur(inv);
+    rows.push([tx(inv.number), inv.issued || '', inv.due || '', tx(bookingTitle(b)), tx((b.contact && b.contact.name) || b.client || actName(b.actId) || ''), inv.status || '', money2(t.net), money2(t.tax), money2(t.total), money2(t.paid), money2(t.due), paidOn && !isNaN(paidOn) && inv.status === 'paid' ? `${paidOn.getFullYear()}-${String(paidOn.getMonth() + 1).padStart(2, '0')}-${String(paidOn.getDate()).padStart(2, '0')}` : '', tx(c.code || c.sym)]);
+  }
+  return rows;
+}
+export function showSheet(shows) {
+  const rows = [['Date', 'Act', 'Venue', 'Status', 'Deal', 'Tickets', 'Ticket price', 'Gross', 'Fee', 'Merch', 'Costs', 'Profit', 'Received on the night', 'Settled', 'Fee currency']];
+  for (const b of shows) {
+    const s = settle(b), has = hasSettlement(b), c = has ? mine() : incomeCur(b); // a fee not settled yet may be an invoice's, abroad
+    rows.push([b.date || '', tx(actName(b.actId) || b.client || ''), tx(venueOf(b).name), statusLabel(b.status), tx(dealSummary(b.deal)), has ? s.tickets : '', money2(s.price), has ? money2(s.gross) : '', money2(has ? s.fee : bookingIncome(b)), has ? money2(s.merch) : '', money2(s.costs), has ? money2(s.profit) : '', s.received == null ? '' : money2(s.received), isSettled(b) ? 'yes' : 'no', tx(c.code || c.sym)]);
+  }
+  return rows;
 }
 
 function yearRange() {
@@ -144,22 +162,12 @@ function render(root) {
 
   const exportInvoices = async () => {
     if (!yearInv.length) return toast(`No invoices dated ${Y}.`);
-    const rows = [['Number', 'Date', 'Due', 'Booking', 'Client', 'Status', 'Net', 'Tax', 'Total', 'Paid', 'Still due', 'Paid on', 'Currency']];
-    for (const { b, inv } of yearInv.slice().sort((a, c) => String(a.inv.number).localeCompare(String(c.inv.number)))) {
-      const t = docTotals(inv), paidOn = inv.paidAt ? new Date(inv.paidAt) : null, c = docCur(inv);
-      rows.push([tx(inv.number), inv.issued || '', inv.due || '', tx(bookingTitle(b)), tx((b.contact && b.contact.name) || b.client || actName(b.actId) || ''), inv.status || '', money2(t.net), money2(t.tax), money2(t.total), money2(t.paid), money2(t.due), paidOn && !isNaN(paidOn) && inv.status === 'paid' ? `${paidOn.getFullYear()}-${String(paidOn.getMonth() + 1).padStart(2, '0')}-${String(paidOn.getDate()).padStart(2, '0')}` : '', tx(c.code || c.sym)]);
-    }
-    if (await saveFile('﻿' + csv(rows), `tourbook-invoices-${Y}.csv`, 'text/csv')) toast(`${plural(yearInv.length, 'invoice')} exported`);
+    if (await saveFile('﻿' + csv(invoiceSheet(yearInv)), `tourbook-invoices-${Y}.csv`, 'text/csv')) toast(`${plural(yearInv.length, 'invoice')} exported`);
   };
   const exportShows = async () => {
     const shows = yearB.filter(b => b.kind === 'show').sort((a, b) => (a.date || '').localeCompare(b.date || ''));
     if (!shows.length) return toast(`No shows in ${Y}.`);
-    const rows = [['Date', 'Act', 'Venue', 'Status', 'Deal', 'Tickets', 'Ticket price', 'Gross', 'Fee', 'Merch', 'Costs', 'Profit', 'Received on the night', 'Settled', 'Fee currency']];
-    for (const b of shows) {
-      const s = settle(b), has = hasSettlement(b), c = has ? mine() : incomeCur(b); // a fee not settled yet may be an invoice's, abroad
-      rows.push([b.date || '', tx(actName(b.actId) || b.client || ''), tx(venueOf(b).name), statusLabel(b.status), tx(dealSummary(b.deal)), has ? s.tickets : '', money2(s.price), has ? money2(s.gross) : '', money2(has ? s.fee : bookingIncome(b)), has ? money2(s.merch) : '', money2(s.costs), has ? money2(s.profit) : '', s.received == null ? '' : money2(s.received), isSettled(b) ? 'yes' : 'no', tx(c.code || c.sym)]);
-    }
-    if (await saveFile('﻿' + csv(rows), `tourbook-shows-${Y}.csv`, 'text/csv')) toast(`${plural(shows.length, 'show')} exported`);
+    if (await saveFile('﻿' + csv(showSheet(shows)), `tourbook-shows-${Y}.csv`, 'text/csv')) toast(`${plural(shows.length, 'show')} exported`);
   };
 
   // The accountant's spreadsheets for the year, under ⋯ More in the head.
