@@ -2421,6 +2421,19 @@ Their lines in `js/plus.js` are numbered 31 to 60. New lists: `docs` (when docum
 <!-- end b21 -->
 
 <!-- b22 ticket sales -->
+### Ticket sales (`js/ticket-sales.js`, `openTicketSales({ id })`, Deal & fee → ⋯ More, shows only)
+
+`booking.sales = [{ id, date, sold }]`: one running total a day; adding again on the same day replaces that day's.
+
+* `salesOf(b)`: the counts that can be read, one a day, oldest first. `salesLine(b)`: "142 of 300 sold" for the closed Deal box,
+  or '' with no counts, or once `settlement.tickets` holds the night's own count.
+* The room is `deal.capacity`, else the venue's. With neither, no percentage.
+* `forecast(list, date, room)`: the last count plus the tickets a day of its last week, for the days left, rounded and never over the
+  room. Nothing with one count, after the show, when the count went down or when it is sold out. The page always says "about".
+* A door, versus or plus deal says what it pays at the last count: `dealPays(deal, sold × ticketPrice)`.
+* The line to copy names the show, the count and its day, never the deal.
+* Without a deal the box has More only when counts are kept (the deal was removed). A cancelled show has the tool only with counts.
+* `tests/specs/y22-ticket-sales.cjs`.
 
 <!-- end b22 -->
 
