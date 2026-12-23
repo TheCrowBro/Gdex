@@ -14,6 +14,7 @@ import { printElement, docPage, saveFile, fileName } from './print.js';
 import { pack } from './link-pack.js';
 import { shareBase } from './version.js';
 import { travelOf, staysOf } from './blocks/travel.js';
+import { sheetSun, isOutdoor } from './sun.js';
 import { sheetTutorial } from './tour.js';
 import { cleanDaySheet, toLink, nightOrder, renderDaySheet, daySheetTextFrom, dsDocCss, EMAIL, TIME_LABELS } from './daysheet-doc.js';
 
@@ -105,7 +106,7 @@ export function daySheetData(b, inc = choices()) {
     title: bookingTitle(b), act: (a => (a && !bookingTitle(b).includes(a) ? a : ''))(actName(b.actId) || str(b.client)),
     from: { name: str(p.name), business: str(p.business), phone: str(p.phone), email: str(p.email) },
     date: str(b.date), endDate: str(b.endDate), slot: kind === 'show' && num(b.setLength) > 0 ? fmtMin(b.setLength) : '',
-    times: dayTimes(b),
+    times: dayTimes(b), sun: sheetSun(b),
     place: { name: str(place.name), address: str(place.address), geo: place.geo || null, loadIn: str(venue && venue.loadIn), parking: str(b.parking) || str(venue && venue.parking),
       stage: str(venue && venue.stage), pa: str(venue && venue.pa), noise: venue && num(venue.noiseLimit) > 0 ? `${Math.round(num(venue.noiseLimit))} dB` : '' },
     running: nightOrder((Array.isArray(b.runningOrder) ? b.runningOrder : []).filter(r => r && typeof r === 'object').map(r => ({ time: hhmm(r.time), act: str(r.act), len: num(r.length) > 0 ? fmtMin(r.length) : '', ours: !!r.ours })), 'time'),
@@ -149,7 +150,8 @@ export const daySheetHtml = (b, inc = choices()) => docPage(`Day sheet – ${boo
 // itself changed, not the deal or the settlement.
 const hash = s => { let x = 0x811c9dc5; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 0x01000193); } return (x >>> 0).toString(36); };
 const sigOfData = d => hash(JSON.stringify({ ...d, made: 0 }));
-export const sigOf = b => sigOfData(daySheetData(b, ALL));
+// The sunset follows from the day and the place, and depends on this device's clock, so only being outdoors counts.
+export const sigOf = b => { const { sun, ...d } = daySheetData(b, ALL); return sigOfData(isOutdoor(b) && d.place.geo ? { ...d, outdoor: 1 } : d); };
 const record = b => (b && b.daySheet && typeof b.daySheet === 'object' ? b.daySheet : {});
 export const sentAt = b => num(record(b).sentAt);
 // 'none' | 'sent' | 'changed'. A show counts as sent when its checklist line is ticked (also by hand).
