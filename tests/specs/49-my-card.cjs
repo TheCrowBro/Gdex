@@ -1,5 +1,5 @@
 // My card (js/pages/card.js, the owner's item 14): the contact card as a big QR code on a main page of its own, on
-// every role's menu (the Audiophile and Everything too) just before Settings; the name and details under the code;
+// every role's menu (the Audiophile and Everything too), in its alphabetical place; the name and details under the code;
 // Share (the device's share sheet: the .vcf file, or the card as text where files cannot be shared; no button where
 // there is no share), Save as a file (.vcf), Edit your details (the form Settings uses); what to add when there is no
 // card yet; Show big (the code alone on a plain white screen, as large as fits, the screen kept on, closed by a tap,
@@ -38,6 +38,8 @@ const stubs = () => {
     window.__locks++; window.__lastLock = lock; return lock;
   } } });
 };
+// Every menu is in alphabetical order by the names on screen (docs/layout.md 11), My card with the rest.
+const inOrder = names => names.length > 1 && JSON.stringify(names) === JSON.stringify([...names].sort((a, b) => (a.toLowerCase() < b.toLowerCase() ? -1 : a.toLowerCase() > b.toLowerCase() ? 1 : 0)));
 const setProfile = (page, p) => page.evaluate(x => import('./js/store.js').then(s => s.update(d => { d.profile = { ...d.profile, ...x, updatedAt: Date.now() }; })), p);
 const setRole = (page, id) => page.evaluate(r => import('./js/roles.js').then(m => m.setRole(r)), id);
 const text = (page, sel) => page.locator(sel).first().innerText().catch(() => '');
@@ -69,11 +71,11 @@ async function tourTitles(page) {
   const origin = new URL(page.url()).origin;
   page.on('request', r => { if (!r.url().startsWith(origin) && !/^(data|blob):/.test(r.url())) away.push(r.url()); });
 
-  /* ---------------- on every menu, just before Settings ---------------- */
-  const menus = await page.evaluate(() => import('./js/roles.js').then(m => Object.fromEntries([...m.ROLES, m.EVERYTHING].map(r => [r.id, { menu: m.menuSections(r), off: m.offMenu(r) }]))));
-  ok('every role has My card on its menu, just before Settings, and never as a bonus track (Audiophile and Everything too)', Object.keys(WHO).every(id => menus[id] && menus[id].menu.slice(-2).join() === 'card,settings' && !menus[id].off.includes('card')) && Object.keys(menus).length === 7, JSON.stringify(Object.fromEntries(Object.entries(menus).map(([k, v]) => [k, v.menu.slice(-3).join()]))));
+  /* ---------------- on every menu, in its alphabetical place ---------------- */
+  const menus = await page.evaluate(() => import('./js/roles.js').then(m => Object.fromEntries([...m.ROLES, m.EVERYTHING].map(r => [r.id, { menu: m.menuSections(r), names: m.menuSections(r).map(id => m.nameIn(r, id)), off: m.offMenu(r) }]))));
+  ok('every role has My card on its menu, in its alphabetical place, and never as a bonus track (Audiophile and Everything too)', Object.keys(WHO).every(id => menus[id] && menus[id].menu.filter(x => x === 'card').length === 1 && menus[id].names[menus[id].menu.indexOf('card')] === 'My card' && inOrder(menus[id].names) && menus[id].menu.includes('settings') && !menus[id].off.includes('card')) && Object.keys(menus).length === 7, JSON.stringify(Object.fromEntries(Object.entries(menus).map(([k, v]) => [k, v.names.join()]))));
   const pages = await page.evaluate(() => window.tourbookPages().map(p => `${p.id}:${p.label}:${p.icon}`));
-  ok('Everything: My card is the twelfth of thirteen sections, with the card icon', pages.length === 13 && pages[11] === 'card:My card:🪪' && pages[12].startsWith('settings:'), pages.join(' | '));
+  ok('Everything: My card is the seventh of thirteen sections, with the card icon', pages.length === 13 && pages[6] === 'card:My card:🪪' && pages[8].startsWith('settings:') && inOrder(pages.map(p => p.split(':')[1])), pages.join(' | '));
 
   /* ---------------- no details yet: what to add, and Edit your details ---------------- */
   await toCard(page);
@@ -105,7 +107,7 @@ async function tourTitles(page) {
   ok('…then each way to reach you, as a screen reader hears it', JSON.stringify(lines) === JSON.stringify(['📞Phone: +1 555 0141', '✉️Email: maya@example.com', '🌐Website: nightowls.example.com', '📍Based in: Harbourtown', '📮Postal address: 12 Quay Street\nHarbourtown HT1 2AB']), JSON.stringify(lines));
   ok('screen readers: the code is an image named for whose card it is; the icons are hidden; the details are a list', (await page.getAttribute('.cd-qr', 'role')) === 'img' && (await page.getAttribute('.cd-qr', 'aria-label')) === 'QR code: the contact card of Maya Brooks' && (await page.$$eval('.cd-ico', is => is.every(i => i.getAttribute('aria-hidden') === 'true'))) && (await page.getAttribute('.cd-lines', 'aria-label')) === 'On the card');
   ok('the buttons: Show big and Edit your details on the page', (await page.$$eval('.cd-actions .btn', bs => bs.map(b => `${b.id}:${b.textContent}`).join())) === 'cd-big:⛶ Show big,cd-edit:✎ Edit your details' && (await page.getAttribute('#cd-big', 'aria-haspopup')) === 'dialog');
-  ok('…and Share and Save .vcf under More in the head', JSON.stringify(await moreNames(page)) === JSON.stringify(['Share', 'Save .vcf']) && (await page.getAttribute('#page .page-head .more-btn', 'aria-label')) === 'More card tools');
+  ok('…and Save .vcf and Share under More in the head', JSON.stringify(await moreNames(page)) === JSON.stringify(['Save .vcf', 'Share']) && (await page.getAttribute('#page .page-head .more-btn', 'aria-label')) === 'More card tools');
   ok('the note says nothing is sent anywhere, and where else the card is', (await text(page, '.cd-note')) === 'Everything under the code is in it. Nothing is sent anywhere: a phone reads it off your screen. Same card as in Settings → Your details.');
   // A change made anywhere (Settings, a backup) redraws the card.
   await setProfile(page, { phone: '+1 555 0199' }); await until(async () => (await page.$$eval('.cd-lines li', ls => ls[0].textContent)) === '📞Phone: +1 555 0199');
@@ -231,12 +233,12 @@ async function tourTitles(page) {
     const sleeve = await page.$$eval('.dk-sleeve .dk-sides .dk-track', ts => ts.map(t => `${t.dataset.section}:${t.querySelector('.dk-track-name').textContent}`));
     const bonus = await page.$$eval('.dk-sleeve .dk-bonus .dk-track', ts => ts.map(t => t.dataset.section));
     await page.keyboard.press('Escape'); await page.waitForSelector('.dk-sleeve', { state: 'detached' });
-    ok(`${id}: My card on the sleeve, just before Settings, not a bonus track`, sleeve.slice(-2).join() === 'card:My card,settings:Settings' && !bonus.includes('card'), sleeve.join(','));
+    ok(`${id}: My card on the sleeve, in its alphabetical place, not a bonus track`, sleeve.filter(x => x === 'card:My card').length === 1 && sleeve.includes('settings:Settings') && inOrder(sleeve.map(x => x.split(':')[1])) && !bonus.includes('card'), sleeve.join(','));
     ok(`${id}: the page stays My card, telling who to show it to`, (await page.evaluate(() => window.logiPage())) === 'card' && (await text(page, '#page h1')) === 'My card' && (await text(page, '.cd-lead')) === lead(WHO[id]), await text(page, '.cd-lead'));
   }
   // The welcome tour counts My card among the tracks and never calls it a bonus track.
   const tourWords = await page.evaluate(() => Promise.all([import('./js/tour.js'), import('./js/roles.js')]).then(([t, r]) => { r.setRole('audiophile'); const s = t.welcomeSteps(); return { tracks: s.find(x => x.title === 'Your sections are tracks').text, last: s[s.length - 1].text, n: r.menuSections().length }; }));
-  ok('the welcome tour counts My card among the audiophile’s tracks, and not among the bonus tracks', tourWords.n === 6 && /^6 tracks: 3 on Side A, 3 on Side B; the rest are bonus tracks\./.test(tourWords.tracks) && /Not on your menu: People, Songs, Studio log, Backline, Money and Insurance\./.test(tourWords.last) && !/My card/.test(tourWords.last), `${tourWords.tracks} | ${tourWords.last}`);
+  ok('the welcome tour counts My card among the audiophile’s tracks, and not among the bonus tracks', tourWords.n === 6 && /^6 tracks: 3 on Side A, 3 on Side B; the rest are bonus tracks\./.test(tourWords.tracks) && /Not on your menu: Backline, Insurance, Money, People, Songs and Studio log\./.test(tourWords.last) && !/My card/.test(tourWords.last), `${tourWords.tracks} | ${tourWords.last}`);
   await sleep(400);
   // The audiophile with no details yet: the empty card in the role's words.
   await setProfile(page, CLEAR); await sleep(300);

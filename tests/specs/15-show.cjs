@@ -224,7 +224,7 @@ const money = (page, n) => page.evaluate(v => import('./js/model.js').then(m => 
   await sh.locator('button[type=submit]').click();
   ok('guests: the edit sheet changes the +1s', await storeHas(page, 's-show1', b => b.guestList.find(g => g.name === 'Sam (photographer)').plus === 1));
   const gNames = await moreNames(page, '#blk-guests'), gIn = (await booking(page, 's-show1')).guestList.some(g => g.in);
-  ok('guests: + Add stays on the box; More holds Print door list, Copy as text and (with anyone ticked in) Untick everyone', (await page.locator('#blk-guests #sh-g-add').count()) === 1 && JSON.stringify(gNames) === JSON.stringify(['Print door list', 'Copy as text', ...(gIn ? ['Untick everyone'] : [])]), JSON.stringify(gNames));
+  ok('guests: + Add stays on the box; More holds Copy as text, Print door list and (with anyone ticked in) Untick everyone', (await page.locator('#blk-guests #sh-g-add').count()) === 1 && JSON.stringify(gNames) === JSON.stringify(['Copy as text', 'Print door list', ...(gIn ? ['Untick everyone'] : [])]), JSON.stringify(gNames));
   await moreTool(page, 'Copy as text', '#blk-guests');
   await sleep(100);
   const gl = await page.evaluate(() => window.__copied || '');
@@ -297,7 +297,7 @@ const money = (page, n) => page.evaluate(v => import('./js/model.js').then(m => 
   const r1 = await page.evaluate(() => Promise.all([import('./js/store.js'), import('./js/model.js')]).then(([s, m]) => m.settle(s.byId('bookings', 's-past')).payouts.map(p => m.fmtMoney(p.amount))));
   const amts2 = await page.$$eval('#blk-settlement .sh-pay-amt', a => a.map(x => x.textContent));
   ok('settle: Maya’s double share is twice the others', amts2.join(' ') === r1.join(' ') && r1[0] === '$769.04' && r1[1] === '$384.52', amts2.join(' '));
-  ok('settle: "Equal shares again" appears under More, after Print, Save and Copy text', JSON.stringify(await moreNames(page, '#blk-settlement')) === JSON.stringify(['Print', 'Save', 'Copy text', 'Equal shares again']));
+  ok('settle: "Equal shares again" appears under More, with Copy text, Print and Save', JSON.stringify(await moreNames(page, '#blk-settlement')) === JSON.stringify(['Copy text', 'Equal shares again', 'Print', 'Save']));
   await page.locator('#sh-st-tickets').fill('250');
   await page.locator('#sh-st-tickets').press('Tab');
   ok('settle: a new ticket count is stored', await storeHas(page, 's-past', b => b.settlement.tickets === 250));

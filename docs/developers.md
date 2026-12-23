@@ -104,7 +104,7 @@ Set `ELECTRON_SKIP_BINARY_DOWNLOAD=1` before `npm ci` unless you need the deskto
 | `merch` | Merch | `pages/merch.js` | The merch taken to shows: items with prices, clothing by size, Sell (one tap a sale) and Stock; one inventory per act for a producer and a manager. Not the Audiophile's ("Merch" below). |
 | `tools` | Tools | `pages/tools.js` | Tuner, metronome + tap tempo, delay/reverb times, sound level meter, set timer. |
 | `insurance` | Insurance | `pages/insurance.js` | Policies (instruments, public liability…), renewals, cover vs backline value. |
-| `card` | My card | `pages/card.js` | The person's contact card as a big QR code, their name and details under it; Show big and Edit your details; Share and Save .vcf under More. On every role's menu, just before Settings. |
+| `card` | My card | `pages/card.js` | The person's contact card as a big QR code, their name and details under it; Show big and Edit your details; Share and Save .vcf under More. On every role's menu. |
 | `settings` | Settings | `pages/settings.js` | Profile (with the way to My card), money settings, backups, display, tour, erase. |
 
 Navigate in code with `window.logiGo('venues')` (string ids only; resolves once drawn). `window.logiPage()` is the
@@ -141,9 +141,9 @@ A role is data (`ROLES` in `js/roles.js`; not to be confused with `model.js`'s `
 play): `label`, `icon` and `blurb` (its card in the question and in Settings → Your role), `sub` (a sub name, only Jack
 of Trades has one: Master of None, drawn under the name on its card as `.rp-sub`, and read with the name by a screen
 reader, "Jack of Trades, Master of None", through a comma only it gets, `.rp-comma.sr-only`, which takes no room on
-the line, so it never pushes "Trades" down), `sections` (the menu in order; My card and then Settings are always added
-last, by `menuSections`, whatever the list says, so neither is ever a bonus track), `start` (`bookings` for every role,
-and its first track: **Tourbook opens on the calendar on every page load**, in every role and in Jack of Trades, whatever
+the line, so it never pushes "Trades" down), `sections` (what is on the menu; `menuSections` adds My card and Settings, so
+neither is ever a bonus track, and lists them all by the role's own names, `nameIn`), `start` (`bookings` for every role,
+wherever it is on the menu: **Tourbook opens on the calendar on every page load**, in every role and in Jack of Trades, whatever
 was open last.
 `startSection()` is the one source for where a start opens; the old `tourbook-tab` key is no longer read or written, and is
 removed at boot. Explicit jumps still go where they say: `logiGo`, `openBooking`, `openAct`, a tour step, the first-run
@@ -1441,7 +1441,7 @@ button drawn again after a redraw.
   item (`More backline tools`: 🖨 Inventory, ⤓ CSV), People while anyone is shown (`More people tools`: ⤓ Save everyone
   as contacts, or Save these N / this one), and a booking's page beside ✎ Edit (`More show tools`, `More gig tools`,
   `More session tools`, `More rehearsal tools`, `More booking tools`; fk `bk-page-more`: ⧉ Duplicate, 📆 Add to
-  calendar, Google Maps, Apple Maps, a saved map link, 🎭 Open the act, 📍 Venue details, 🗑 Delete… last; "The booking
+  calendar, Google Maps, Apple Maps, a saved map link, 🎭 Open the act, 📍 Venue details, 🗑 Delete…, in order by name; "The booking
   page" below). Walkthrough steps for these tools say "Under More" and light the button.
 * Specs: `moreTool(page, name, scope = '#page')` (`tests/helpers.cjs`) scrolls More into view, waits 300 ms, opens it
   and clicks the row with that name; `moreNames(page, scope)` lists the rows' names. `94-more-menu` checks the rest.
@@ -1494,11 +1494,12 @@ markup is in `index.html`; `js/menu.js` is fetched on the first tap and exports 
   buttons had, so `js/app.js`, `js/install.js`, `js/backup.js` and Settings → About wire them as before: `#helpBtn`
   Tutorial for this page, `#installBtn` Install Tourbook (hidden when it cannot install), `#displayBtn` Text size, theme
   & section menu, `#cloudBtn` Backups & Google Drive with `#cloudLabel` as its line (Synced, Saving…, Sign in, Not
-  synced…, its ☁ coloured by `data-state`); then `#menuExtra`, then `#menuSettings` Settings. A version line
+  synced…, its ☁ coloured by `data-state`), `#menuSettings` Settings, and the rows other features add, all in
+  alphabetical order. A version line
   (`#menuVersion`) is at the foot.
 * **Rows other features add** (Send feedback, What's new): list them in `MENU_ROWS` in `js/app.js` as `{ id, ico, name,
-  sub, run }`; `openMenu` hands them to `setExtraRows` each time, and they are drawn in `#menuExtra` between Backups
-  and Settings, in that order. `run()` is called after the menu has closed, like every row.
+  sub, run }`; `openMenu` hands them to `setExtraRows` each time, and they take their places by name among
+  the rest (`[data-extra]`). `run()` is called after the menu has closed, like every row.
 * **The dot on ☰** (`data-dot` amber or red, `.menu-dot`), painted by `js/backup.js` on every backup or data change:
   amber when Google Drive or the file copy needs the person, the last backup is 14 days old or more, or there has never
   been one in the 14 days since the first booking of the person's own; red (with a !) when a save failed. ☰'s name says
@@ -1706,7 +1707,7 @@ or card split, no discounts).
 ### My card (`js/pages/card.js`, `css/card.css`)
 
 The person's contact card as a main page, in every role: the section `card`, which `menuSections` puts on every menu
-just before Settings (Jack of Trades has it as the twelfth of thirteen tracks; a scout's menu is seven and an audiophile's six
+(Jack of Trades has it as the seventh of thirteen tracks; a scout's menu is seven and an audiophile's six
 tracks). No role renames it, and it is not searched (the search box shows on it, as on every page; `searchKinds()` has
 no kind for it). The card is Settings' own: `vcard()`, `hasCard()`, `qrFor()`, `saveCard()` and `editProfile()` from
 `pages/settings.js`, so My card, the .vcf in Settings and the QR code always agree.

@@ -1,5 +1,5 @@
 // A booking's page in Vdex's tidied shape (phase 2, rd-booking): the head ‹ date · ⋯ More · ✎ Edit with the page's
-// less-used tools under More (Duplicate, Add to calendar, the maps, the act, the venue, Delete… last), no floating row of
+// less-used tools under More (Duplicate, Add to calendar, the maps, the act, the venue, Delete…, in alphabetical order), no floating row of
 // buttons; one 🧭 Directions in the header; the house rules as a one-line fold; the boxes under quiet headings in the
 // role's group order (none for a scout or an Audiophile); open folds remembered on this device per kind
 // (tourbook-bk-open), the role's first-open boxes only while nothing is saved, and Erase removing it; the delete sheet
@@ -23,7 +23,7 @@ const steps = page => page.evaluate(() => import('./js/pages/bookings.js').then(
   ok('no floating row of buttons under the header', (await page.locator('.bk-actions, .bk-delete').count()) === 0);
   ok('More is named for a show', (await page.getAttribute('.bk-page .more-btn', 'aria-label')) === 'More show tools' && (await page.getAttribute('.bk-page .more-btn', 'data-fk')) === 'bk-page-more');
   const names = await moreNames(page, '.bk-page > .page-head');
-  ok('More holds the show’s tools, Delete… last', JSON.stringify(names) === JSON.stringify(['Duplicate', 'Add to calendar', 'Repeat…', 'Load-out', 'Open in maps', 'Delete…']), names.join(', '));
+  ok('More holds the show’s tools, in alphabetical order', JSON.stringify(names) === JSON.stringify(['Add to calendar', 'Delete…', 'Duplicate', 'Load-out', 'Open in maps', 'Repeat…']), names.join(', '));
   ok('one 🧭 Directions in the header, and no other map buttons on the page', (await page.locator('.bk-hero a', { hasText: 'Directions' }).count()) === 1
     && (await page.locator('.bk-page a', { hasText: /Google Maps|Apple Maps/ }).count()) === 0);
   await moreTool(page, 'Duplicate', '.bk-page > .page-head');

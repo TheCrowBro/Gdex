@@ -1,7 +1,10 @@
 // Pages give the key information and are not overwhelming (the owner, 22 December 2026; docs/layout.md): what can be counted.
 // Every page, for every role: one filled button at most in its head, at most 8 rows under More, each with a line saying
-// what it does, no name twice; and no more controls in the first screen than the page had before the thirty tools.
+// what it does, no name twice, in alphabetical order; and no more controls in the first screen than the page had before the thirty tools.
 const { open, ok, sleep, go, toMonth } = require('../helpers.cjs');
+// Every menu is in alphabetical order by the names on screen (docs/layout.md 11).
+const ABC = new Intl.Collator('en', { sensitivity: 'base', ignorePunctuation: true, numeric: true });
+const sorted = names => names.every((n, i) => !i || ABC.compare(names[i - 1], n) <= 0);
 const ROLES = ['all', 'producer', 'manager', 'band', 'solo', 'scout', 'audiophile'];
 // Controls in the first 900 px as Jack of Trades with the sample, the calendar's own squares aside (measured on 02c2c94).
 const FIRST = { acts: 3, people: 21, songs: 6, sessions: 2, backline: 13, venues: 11, money: 5, merch: 10, tools: 9, insurance: 4 };
@@ -22,10 +25,12 @@ const FIRST = { acts: 3, people: 21, songs: 6, sessions: 2, backline: 13, venues
   for (const role of ROLES) {
     await page.evaluate(r => import('./js/roles.js').then(m => m.setRole(r)), role); await sleep(250);
     const pages = await page.evaluate(() => import('./js/roles.js').then(m => m.menuSections().filter(id => id !== 'settings' && id !== 'card')));
-    const bad = [];
+    const bad = [], unsorted = []; let menus = 0;
     for (const id of [...pages, 'booking']) {
       if (id === 'booking') { await page.evaluate(() => import('./js/pages/bookings.js').then(m => m.openBooking('s-show1'))); await sleep(350); } else await go(page, id);
       await page.evaluate(() => scrollTo(0, 0)); const n = await look('#page'), r = await rows(), names = r.map(x => x.name);
+      if (names.length > 1) menus++;
+      if (!sorted(names)) unsorted.push(`${id}: ${names.join(', ')}`);
       if (n.primary > 1) bad.push(`${id}: ${n.primary} main buttons`);
       if (r.length > 8) bad.push(`${id}: ${r.length} rows under More`);
       if (new Set(names).size !== names.length) bad.push(`${id}: a name twice under More`);
@@ -33,6 +38,7 @@ const FIRST = { acts: 3, people: 21, songs: 6, sessions: 2, backline: 13, venues
       if (role === 'all' && FIRST[id] && n.first > FIRST[id] + 1) bad.push(`${id}: ${n.first} controls in the first screen, was ${FIRST[id]}`); // + 1: More, or one line that says something is due
     }
     ok(`${role}: every page calm (one main button, a short More, no more to look at than before)`, !bad.length, bad.join('; '));
+    ok(`${role}: every ⋯ More lists its rows in alphabetical order`, menus > 0 && !unsorted.length, unsorted.join('; ') || `${menus} menus of two rows or more`);
   }
   // Every reminder due at once on Bookings: one group, with no gap between them.
   await page.evaluate(() => Promise.all([import('./js/roles.js'), import('./js/store.js'), import('./js/util.js')]).then(([r, s, u]) => {

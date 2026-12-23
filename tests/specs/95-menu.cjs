@@ -4,6 +4,9 @@
 // looks at 320 px with extra-large text. The search itself is 46-search's.
 const { open, ok, sleep, go, menuRow } = require('../helpers.cjs');
 
+// Every menu is in alphabetical order by the names on screen (docs/layout.md 11).
+const ABC = new Intl.Collator('en', { sensitivity: 'base', ignorePunctuation: true, numeric: true });
+const sorted = names => names.every((n, i) => !i || ABC.compare(names[i - 1], n) <= 0);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const isOpen = page => page.evaluate(() => !document.getElementById('menuBack').hidden);
 const focusId = page => page.evaluate(() => { const a = document.activeElement; return !a || a === document.body ? 'BODY' : a.id || a.className; });
@@ -28,11 +31,12 @@ const openMenu = async page => { await page.click('#menuBtn'); await page.waitFo
       cloudLine: !!document.querySelector('#cloudBtn #cloudLabel.menu-sub'), foot: document.getElementById('menuVersion').textContent, status: document.getElementById('menuStatus').dataset.state, statusTag: document.getElementById('menuStatus').tagName }; });
   ok('☰ opens a modal dialog called Menu, the page behind inert, ☰ expanded', m.role === 'dialog' && m.modal === 'true' && m.title === 'Menu' && m.inert && m.expanded === 'true', JSON.stringify(m));
   ok('a panel from the inline end, min(340 px, 88vw) wide and full height', m.w === Math.min(340, Math.round(0.88 * m.inner[0])) && m.right === m.inner[0] && m.h === m.inner[1], JSON.stringify(m));
-  ok('its rows keep the old ids, in order: tutorial, Install, display, backups, feedback, What’s new, then Settings', same(m.rows.map(r => r[0]), ['helpBtn', 'installBtn', 'displayBtn', 'cloudBtn', 'feedbackBtn', 'whatsNewBtn', 'menuSettings'])
-    && same(m.rows.map(r => r[2]), ['Tutorial for this page', 'Install Tourbook', 'Text size, theme & section menu', 'Backups & Google Drive', 'Send feedback', 'What’s new', 'Settings']), JSON.stringify(m.rows));
+  ok('its rows keep the old ids, in alphabetical order: backups, Install, feedback, Settings, display, tutorial, What’s new', same(m.rows.map(r => r[0]), ['cloudBtn', 'installBtn', 'feedbackBtn', 'menuSettings', 'displayBtn', 'helpBtn', 'whatsNewBtn'])
+    && same(m.rows.map(r => r[2]), ['Backups & Google Drive', 'Install Tourbook', 'Send feedback', 'Settings', 'Text size, theme & section menu', 'Tutorial for this page', 'What’s new']), JSON.stringify(m.rows));
+  ok('the ☰ rows are in alphabetical order by their names', m.rows.length > 1 && sorted(m.rows.map(r => r[2])), m.rows.map(r => r[2]).join(' | '));
   ok('#cloudLabel is the Backups row’s line, and a version line is at the foot', m.cloudLine && /^Tourbook \d/.test(m.foot), m.foot);
   ok('with only the sample, the status says it is kept on this device (grey, not a button)', m.status === 'off' && m.statusTag === 'DIV' && /Kept on this device/.test(await page.textContent('#menuStatus')), await page.textContent('#menuStatus'));
-  ok('the focus is on the first row', m.focus === 'helpBtn');
+  ok('the focus is on the first row', m.focus === 'cloudBtn', m.focus);
 
   /* ---------------- the keyboard ---------------- */
   await page.keyboard.press('ArrowDown'); const d1 = await focusId(page);
@@ -40,10 +44,10 @@ const openMenu = async page => { await page.click('#menuBtn'); await page.waitFo
   await page.keyboard.press('ArrowDown'); const wrap = await focusId(page);
   await page.keyboard.press('ArrowUp'); const up = await focusId(page);
   await page.keyboard.press('Home'); const home = await focusId(page);
-  ok('↓ ↑ Home End move through ✕ and the rows, wrapping', d1 === (await page.evaluate(() => document.getElementById('installBtn').hidden ? 'displayBtn' : 'installBtn')) && end === 'menuSettings' && wrap === 'menuClose' && up === 'menuSettings' && home === 'menuClose', JSON.stringify({ d1, end, wrap, up, home }));
+  ok('↓ ↑ Home End move through ✕ and the rows, wrapping', d1 === (await page.evaluate(() => document.getElementById('installBtn').hidden ? 'feedbackBtn' : 'installBtn')) && end === 'whatsNewBtn' && wrap === 'menuClose' && up === 'whatsNewBtn' && home === 'menuClose', JSON.stringify({ d1, end, wrap, up, home }));
   await page.keyboard.press('Shift+Tab'); const back = await focusId(page);
   await page.keyboard.press('Tab'); const fwd = await focusId(page);
-  ok('Tab and Shift+Tab stay inside the menu', back === 'menuSettings' && fwd === 'menuClose', JSON.stringify({ back, fwd }));
+  ok('Tab and Shift+Tab stay inside the menu', back === 'whatsNewBtn' && fwd === 'menuClose', JSON.stringify({ back, fwd }));
   await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowLeft'); await sleep(300);
   ok('← → inside it do not turn the section menu behind', (await page.evaluate(() => window.logiPage())) === 'bookings' && await isOpen(page));
   await page.keyboard.press('Escape'); await sleep(150);
@@ -120,8 +124,8 @@ const openMenu = async page => { await page.click('#menuBtn'); await page.waitFo
 
   /* ---------------- rows other features add ---------------- */
   await page.evaluate(() => import('./js/menu.js').then(m => { window.__ran = 0; m.setExtraRows([{ id: 'feedbackBtn', ico: '✉', name: 'Send feedback', sub: 'Report a problem', run: () => { window.__ran++; } }]); m.openMenu(); })); await sleep(200);
-  const extra = await page.evaluate(() => [...document.querySelectorAll('#menu .menu-row:not([hidden])')].map(b => b.id));
-  ok('a row added with setExtraRows sits between Backups and Settings', same(extra.slice(-3), ['cloudBtn', 'feedbackBtn', 'menuSettings']), JSON.stringify(extra));
+  const extra = await page.evaluate(() => [...document.querySelectorAll('#menu .menu-row:not([hidden])')].map(b => [b.id, b.querySelector('.menu-name').textContent]));
+  ok('a row added with setExtraRows sits in its alphabetical place, just before Settings', same(extra.map(r => r[0]).filter(id => id !== 'installBtn'), ['cloudBtn', 'feedbackBtn', 'menuSettings', 'displayBtn', 'helpBtn']) && sorted(extra.map(r => r[1])), JSON.stringify(extra));
   await page.click('#feedbackBtn'); await sleep(200);
   ok('…and choosing it closes the menu, then runs it', !(await isOpen(page)) && (await page.evaluate(() => window.__ran)) === 1);
 
@@ -134,7 +138,7 @@ const openMenu = async page => { await page.click('#menuBtn'); await page.waitFo
     return { w: Math.round(r.width), page: document.documentElement.scrollWidth, sideways: p.scrollWidth > p.clientWidth + 1, rows: rows.every(b => b.getBoundingClientRect().height >= 58 && b.getBoundingClientRect().right <= innerWidth + 0.5), scrolls: p.scrollHeight > p.clientHeight }; });
   ok('320 px, extra-large text and large buttons: the panel is 88% of the screen, rows tall enough, nothing sideways', narrow.w === Math.round(320 * 0.88) && narrow.page <= 320 && !narrow.sideways && narrow.rows, JSON.stringify(narrow));
   await page.keyboard.press('End'); await sleep(100);
-  ok('…the last row reached with the keyboard is in view', await page.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); return document.activeElement.id === 'menuSettings' && r.bottom <= innerHeight + 0.5 && r.top >= 0; }));
+  ok('…the last row reached with the keyboard is in view', await page.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); return document.activeElement.id === 'whatsNewBtn' && r.bottom <= innerHeight + 0.5 && r.top >= 0; }));
   await page.keyboard.press('Escape');
 
   ok('no errors in the console', errors.length === 0, errors.join(' | '));

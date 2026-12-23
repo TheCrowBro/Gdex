@@ -5,6 +5,14 @@
 //   { id, date: 'YYYY-MM-DD', bullets: ['…'], more: ['…'] }
 export const NOTES = [
   {
+    id: 5, date: '2026-12-23',
+    bullets: [
+      'Every menu is now in alphabetical order, so things are easier to find.',
+      'Tourbook still opens on your calendar.',
+    ],
+    more: ['This covers the sections, ☰ Menu, ⋯ More, Settings and Tools.'],
+  },
+  {
     id: 4, date: '2026-12-22',
     bullets: [
       'Clearer, fuller terms of service and privacy policy. Find both under Settings → About.',

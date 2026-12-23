@@ -106,7 +106,7 @@ const splitWords = (page, sel) => page.evaluate(s => {
       await page.reload(); await page.waitForSelector('#deck .dk-next');
       ok('…and after a reload', (await tools(page)) === 'meter');
       await page.focus('#tl-tab-meter'); await page.keyboard.press('ArrowRight'); await sleep(200);
-      ok('the arrow keys on the tools pick a tool too', (await stored(page, 'tourbook-tool-pick')) === 'timer' && await selected(page, 'timer'));
+      ok('the arrow keys on the tools pick a tool too', (await stored(page, 'tourbook-tool-pick')) === 'metronome' && await selected(page, 'metronome'));
       await page.evaluate(() => localStorage.removeItem('tourbook-tool-pick'));
       await page.reload(); await page.waitForSelector('#deck .dk-next');
       ok('with nothing remembered again, the role’s tool is back', (await tools(page)) === 'tempo' && (await stored(page, 'tourbook-tool-pick')) === null);

@@ -9,29 +9,32 @@ const page$ = page => page.evaluate(() => window.logiPage());
   /* ---------------- the record player ---------------- */
   ok('the record player is the default menu', (await page.locator('#deck .dk-record').count()) === 1 && (await page.locator('#deck .dk-cassette, #deck .dk-player').count()) === 0);
   const recordTall = await page.$eval('#deck', el => el.getBoundingClientRect().height);
-  ok('now playing names the section, its track and its count', (await page.textContent('#deck .dk-name')) === 'Bookings' && /^A1 · Side A · \d+ coming up$/.test(await page.textContent('#deck .dk-meta')), await page.textContent('#deck .dk-meta'));
-  ok('the record label shows the track and side, upright', (await page.textContent('#deck .dk-label-id')) === 'A1' && (await page.textContent('#deck .dk-label-side')) === 'SIDE A');
-  ok('⏭ is labelled with where it goes', (await page.getAttribute('#deck .dk-next', 'aria-label')) === 'Next section: Acts');
+  ok('now playing names the section, its track and its count', (await page.textContent('#deck .dk-name')) === 'Bookings' && /^A3 · Side A · \d+ coming up$/.test(await page.textContent('#deck .dk-meta')), await page.textContent('#deck .dk-meta'));
+  ok('the record label shows the track and side, upright', (await page.textContent('#deck .dk-label-id')) === 'A3' && (await page.textContent('#deck .dk-label-side')) === 'SIDE A');
+  ok('⏭ is labelled with where it goes', (await page.getAttribute('#deck .dk-next', 'aria-label')) === 'Next section: Insurance');
   const arm0 = await page.$eval('#deck .dk-arm', el => el.style.transform), disc0 = await page.$eval('#deck .dk-disc', el => el.style.transform);
   await page.click('#deck .dk-next'); await sleep(500);
-  ok('⏭ goes to the next section', (await page$(page)) === 'acts' && (await page.textContent('#deck .dk-name')) === 'Acts' && (await page.textContent('#deck .dk-label-id')) === 'A2');
+  ok('⏭ goes to the next section', (await page$(page)) === 'insurance' && (await page.textContent('#deck .dk-name')) === 'Insurance' && (await page.textContent('#deck .dk-label-id')) === 'A4');
   ok('the tonearm moves in and the record turns a third of a turn', (await page.$eval('#deck .dk-arm', el => el.style.transform)) !== arm0 && (await page.$eval('#deck .dk-disc', el => el.style.transform)) === 'rotate(120deg)' && disc0 === 'rotate(0deg)');
   ok('the label words do not turn (they are outside the turning disc)', (await page.$eval('#deck .dk-label', el => !el.closest('.dk-disc'))));
-  await page.click('#deck .dk-prev'); await page.click('#deck .dk-prev'); await sleep(500);
-  ok('⏮ from the first section wraps round to the last (B6 Settings)', (await page$(page)) === 'settings' && (await page.textContent('#deck .dk-label-id')) === 'B6' && (await page.textContent('#deck .dk-label-side')) === 'SIDE B');
+  for (let k = 0; k < 3; k++) await page.click('#deck .dk-prev'); // back to the first section, Acts
+  await sleep(500);
+  ok('⏮ goes back to the first section (A1 Acts)', (await page$(page)) === 'acts' && (await page.textContent('#deck .dk-label-id')) === 'A1');
+  await page.click('#deck .dk-prev'); await sleep(500);
+  ok('⏮ from the first section wraps round to the last (B6 Venues)', (await page$(page)) === 'venues' && (await page.textContent('#deck .dk-label-id')) === 'B6' && (await page.textContent('#deck .dk-label-side')) === 'SIDE B');
 
   // A swipe across the record changes section; a tap opens the sleeve.
   const box = await page.locator('#deck .dk-record').boundingBox();
   await page.mouse.move(box.x + 120, box.y + 75); await page.mouse.down(); await page.mouse.move(box.x + 60, box.y + 78, { steps: 6 }); await page.mouse.up(); await sleep(500);
-  ok('a swipe to the left on the record goes to the next section (wrapping to Bookings)', (await page$(page)) === 'bookings');
+  ok('a swipe to the left on the record goes to the next section (wrapping to Acts)', (await page$(page)) === 'acts');
   ok('…and does not also open the sleeve', (await page.locator('.sheet[aria-label="The sleeve"]').count()) === 0);
   await page.locator('#deck .dk-record').click(); await page.waitForSelector('.sheet[aria-label="The sleeve"]');
   const tracks = await page.$$eval('.dk-sleeve .dk-track', bs => bs.map(b => b.textContent));
   ok('the sleeve lists all thirteen sections on two sides', tracks.length === 13 && (await page.$$eval('.dk-sleeve .dk-side-head', hs => hs.map(h => h.textContent).join())) === 'Side A,Side B', tracks.join(' | '));
-  ok('…with each one’s count (Acts: 2)', tracks.some(t => t === 'A2Acts2'), tracks[1]);
-  ok('…the current one marked', (await page.getAttribute('.dk-sleeve .dk-track.on', 'aria-current')) === 'true' && /Bookings/.test(await page.textContent('.dk-sleeve .dk-track.on')));
+  ok('…with each one’s count (Acts: 2)', tracks.some(t => t === 'A1Acts2'), tracks[0]);
+  ok('…the current one marked', (await page.getAttribute('.dk-sleeve .dk-track.on', 'aria-current')) === 'true' && /Acts/.test(await page.textContent('.dk-sleeve .dk-track.on')));
   await page.locator('.dk-sleeve .dk-track', { hasText: 'Songs' }).click(); await sleep(600);
-  ok('picking a track goes there and closes the sleeve', (await page$(page)) === 'songs' && (await page.locator('.sheet').count()) === 0 && (await page.textContent('#deck .dk-label-id')) === 'A4');
+  ok('picking a track goes there and closes the sleeve', (await page$(page)) === 'songs' && (await page.locator('.sheet').count()) === 0 && (await page.textContent('#deck .dk-label-id')) === 'B3');
 
   // Arrow keys change section, but not while typing.
   await page.keyboard.press('ArrowRight'); await sleep(500);
@@ -58,17 +61,17 @@ const page$ = page => page.evaluate(() => window.logiPage());
   ok('Display offers the section menu choice', (await page.locator('.sheet .pref', { hasText: 'Section menu' }).count()) === 1);
   await page.locator('.sheet .pref', { hasText: 'Section menu' }).locator('button', { hasText: 'Tape deck' }).click(); await sleep(300);
   ok('choosing Tape deck swaps the record for a cassette at once', (await page.locator('#deck .dk-cassette').count()) === 1 && (await page.locator('#deck .dk-record').count()) === 0);
-  ok('…on the same section', (await page.textContent('#deck .dk-tape-name')) === 'Acts' && (await page.textContent('#deck .dk-tape-id')) === 'A2');
+  ok('…on the same section', (await page.textContent('#deck .dk-tape-name')) === 'Acts' && (await page.textContent('#deck .dk-tape-id')) === 'A1');
   ok('the choice is kept on this device', await page.evaluate(() => JSON.parse(localStorage.getItem('tourbook-prefs')).menu === 'tape'));
   await page.keyboard.press('Escape'); await sleep(300);
   const reel0 = await page.$eval('#deck .dk-reel', el => el.style.transform), packs0 = await page.$$eval('#deck .dk-pack', ps => ps.map(p => p.style.width));
   await page.click('#deck .dk-next'); await sleep(500);
-  ok('⏩ winds on to the next section and the reels turn', (await page$(page)) === 'people' && (await page.$eval('#deck .dk-reel', el => el.style.transform)) !== reel0 && (await page.textContent('#deck .dk-counter-n')) === '094');
+  ok('⏩ winds on to the next section and the reels turn', (await page$(page)) === 'backline' && (await page.$eval('#deck .dk-reel', el => el.style.transform)) !== reel0 && (await page.textContent('#deck .dk-counter-n')) === '047');
   ok('…tape moves from the left spool to the right', await page.$$eval('#deck .dk-pack', (ps, before) => parseFloat(ps[0].style.width) < parseFloat(before[0]) && parseFloat(ps[1].style.width) > parseFloat(before[1]), packs0));
   await page.click('#deck .dk-list'); await page.waitForSelector('.sheet[aria-label="Track list"]');
-  ok('Tracks opens the cassette’s track list', (await page.locator('.dk-jcard .dk-track').count()) === 13 && /People/.test(await page.textContent('.dk-jcard .dk-track.on')));
-  await page.locator('.dk-jcard .dk-track', { hasText: 'Merch' }).click(); await sleep(500);
-  ok('picking Merch goes to Side B', (await page$(page)) === 'merch' && (await page.textContent('#deck .dk-tape-side')) === 'SIDE B');
+  ok('Tracks opens the cassette’s track list', (await page.locator('.dk-jcard .dk-track').count()) === 13 && /Backline/.test(await page.textContent('.dk-jcard .dk-track.on')));
+  await page.locator('.dk-jcard .dk-track', { hasText: 'Songs' }).click(); await sleep(500);
+  ok('picking Songs goes to Side B', (await page$(page)) === 'songs' && (await page.textContent('#deck .dk-tape-side')) === 'SIDE B');
   await page.reload(); await page.waitForSelector('#deck .dk-next');
   ok('after a reload the tape deck is still the menu, and Tourbook opens on the calendar', (await page.locator('#deck .dk-cassette').count()) === 1 && (await page$(page)) === 'bookings');
 
@@ -90,7 +93,7 @@ const page$ = page => page.evaluate(() => window.logiPage());
   await page.mouse.move(r.x + 80, r.y + 75); await sleep(500);
   for (let k = 0; k < 8; k++) { await page.mouse.wheel(0, 60); await sleep(30); }
   await sleep(500);
-  ok('a wheel flick over the record moves one section, not several', (await page$(page)) === 'acts', await page$(page));
+  ok('a wheel flick over the record moves one section, not several', (await page$(page)) === 'insurance', await page$(page));
   // Arrow keys on a tab strip stay with the tabs.
   await page.evaluate(() => window.logiGo('backline')); await sleep(500);
   await page.focus('[role=tab]'); await page.keyboard.press('ArrowRight'); await sleep(400);
@@ -128,7 +131,7 @@ const page$ = page => page.evaluate(() => window.logiPage());
   const focusCut = () => page.evaluate(() => { const a = document.activeElement; if (!a || !a.classList.contains('dk-tab')) return ''; const row = document.querySelector('#deck .dk-tabs').getBoundingClientRect(), t = a.getBoundingClientRect(); return t.left >= row.left - 1 && t.right <= row.right + 1 ? '' : a.dataset.section; });
   // Tab (or Shift+Tab) pressed n times: the tabs the focus landed on that were not wholly in view.
   const tabAlong = async (key, n) => { const cut = []; for (let k = 0; k < n; k++) { await page.keyboard.press(key); const c = await focusCut(); if (c) cut.push(c); } return cut; };
-  const ALL = 'bookings,acts,people,songs,sessions,backline,venues,money,merch,tools,insurance,card,settings';
+  const ALL = 'acts,backline,bookings,insurance,merch,money,card,people,settings,songs,sessions,tools,venues';
 
   await page.evaluate(() => window.logiGo('acts')); await sleep(500);
   await menuRow(page, 'displayBtn'); await page.waitForSelector('[data-pref="menu:digital"]');
@@ -156,9 +159,9 @@ const page$ = page => page.evaluate(() => window.logiPage());
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.keyboard.press('Escape'); await sleep(300);
 
-  ok('the bar names the section, its place among the tracks and its count', (await page.textContent('#deck .dk-eyebrow')) === 'Now playing' && (await page.textContent('#deck .dk-name')) === 'Acts' && /^Track 2 of 13 · \d+ acts$/.test(await page.textContent('#deck .dk-meta')), await page.textContent('#deck .dk-meta'));
-  ok('…and says so to a screen reader', (await page.getAttribute('#deck .dk-now', 'aria-label')) === 'Now playing track 2 of 13, Acts. Open the track list to pick any section', await page.getAttribute('#deck .dk-now', 'aria-label'));
-  ok('⏭ is labelled with where it goes, and ☰ with what it opens', (await page.getAttribute('#deck .dk-next', 'aria-label')) === 'Next section: People' && (await page.getAttribute('#deck .dk-prev', 'aria-label')) === 'Previous section: Bookings' && (await page.getAttribute('#deck .dk-list', 'aria-label')) === 'Track list: every section' && (await page.getAttribute('#deck .dk-list', 'aria-haspopup')) === 'dialog');
+  ok('the bar names the section, its place among the tracks and its count', (await page.textContent('#deck .dk-eyebrow')) === 'Now playing' && (await page.textContent('#deck .dk-name')) === 'Acts' && /^Track 1 of 13 · \d+ acts$/.test(await page.textContent('#deck .dk-meta')), await page.textContent('#deck .dk-meta'));
+  ok('…and says so to a screen reader', (await page.getAttribute('#deck .dk-now', 'aria-label')) === 'Now playing track 1 of 13, Acts. Open the track list to pick any section', await page.getAttribute('#deck .dk-now', 'aria-label'));
+  ok('⏭ is labelled with where it goes, and ☰ with what it opens', (await page.getAttribute('#deck .dk-next', 'aria-label')) === 'Next section: Backline' && (await page.getAttribute('#deck .dk-prev', 'aria-label')) === 'Previous section: Venues' && (await page.getAttribute('#deck .dk-list', 'aria-label')) === 'Track list: every section' && (await page.getAttribute('#deck .dk-list', 'aria-haspopup')) === 'dialog');
   ok('the cover art is the section’s icon; it and the line are hidden from a screen reader', (await page.textContent('#deck .dk-art')) === '🎸' && (await page.getAttribute('#deck .dk-art', 'aria-hidden')) === 'true' && (await page.getAttribute('#deck .dk-progress', 'aria-hidden')) === 'true');
   const artBack = await page.$eval('#deck .dk-art', el => getComputedStyle(el).backgroundImage);
   ok('the art is a gradient with a soft light behind the icon, so a dark icon reads on any theme’s accent', /^radial-gradient\(.*linear-gradient\(/.test(artBack), artBack.slice(0, 120));
@@ -170,41 +173,43 @@ const page$ = page => page.evaluate(() => window.logiPage());
   // ⏭ and ⏮: one section at a time, round the ends; the line shows how far through the menu you are.
   const f0 = await fill();
   await page.click('#deck .dk-next'); await sleep(500);
-  ok('⏭ goes to the next section, and the line grows by one track', (await page$(page)) === 'people' && (await page.textContent('#deck .dk-name')) === 'People' && Math.abs((await fill()) - f0 - 100 / 13) < 0.01 && Math.abs(f0 - 200 / 13) < 0.01, `${f0} → ${await fill()}`);
-  ok('…as drawn: three thirteenths of the bar', await page.evaluate(() => Math.abs(document.querySelector('#deck .dk-fill').getBoundingClientRect().width / document.querySelector('#deck .dk-progress').getBoundingClientRect().width - 3 / 13) < 0.01));
-  ok('…the move is announced with the track’s place', (await live()) === 'People, track 3 of 13', await live());
+  ok('⏭ goes to the next section, and the line grows by one track', (await page$(page)) === 'backline' && (await page.textContent('#deck .dk-name')) === 'Backline' && Math.abs((await fill()) - f0 - 100 / 13) < 0.01 && Math.abs(f0 - 100 / 13) < 0.01, `${f0} → ${await fill()}`);
+  ok('…as drawn: two thirteenths of the bar', await page.evaluate(() => Math.abs(document.querySelector('#deck .dk-fill').getBoundingClientRect().width / document.querySelector('#deck .dk-progress').getBoundingClientRect().width - 2 / 13) < 0.01));
+  ok('…the move is announced with the track’s place', (await live()) === 'Backline, track 2 of 13', await live());
   ok('…and ⏭ keeps the focus', (await focusOn()) === 'dk-next', await focusOn());
-  await page.click('#deck .dk-prev'); await page.click('#deck .dk-prev'); await page.click('#deck .dk-prev'); await sleep(500);
-  ok('⏮ from the first section wraps round to the last: Track 13 of 13, the line full, its tab in view', (await page$(page)) === 'settings' && (await page.textContent('#deck .dk-meta')) === 'Track 13 of 13' && (await fill()) === 100 && await tabInView() && (await rowLeft()) > 0, `${await page.textContent('#deck .dk-meta')} · ${await fill()}`);
+  await page.click('#deck .dk-prev'); await page.click('#deck .dk-prev'); await sleep(500);
+  ok('⏮ from the first section wraps round to the last: Track 13 of 13, the line full, its tab in view', (await page$(page)) === 'venues' && /^Track 13 of 13 · \d+ places$/.test(await page.textContent('#deck .dk-meta')) && (await fill()) === 100 && await tabInView() && (await rowLeft()) > 0, `${await page.textContent('#deck .dk-meta')} · ${await fill()}`);
   await page.click('#deck .dk-next'); await sleep(500);
-  ok('⏭ from the last wraps to the first, and the row is back at its start', (await page$(page)) === 'bookings' && Math.abs((await fill()) - 100 / 13) < 0.01 && (await rowLeft()) === 0 && await tabInView(), `${await fill()} · ${await rowLeft()}`);
+  ok('⏭ from the last wraps to the first, and the row is back at its start', (await page$(page)) === 'acts' && Math.abs((await fill()) - 100 / 13) < 0.01 && (await rowLeft()) === 0 && await tabInView(), `${await fill()} · ${await rowLeft()}`);
 
   // A swipe across the bar changes section; a tap opens the track list.
   const bar = await page.locator('#deck .dk-now').boundingBox();
   await page.mouse.move(bar.x + 150, bar.y + 25); await page.mouse.down(); await page.mouse.move(bar.x + 90, bar.y + 28, { steps: 6 }); await page.mouse.up(); await sleep(500);
-  ok('a swipe to the left on the bar goes to the next section', (await page$(page)) === 'acts');
+  ok('a swipe to the left on the bar goes to the next section', (await page$(page)) === 'backline');
   ok('…and does not also open the track list', (await page.locator('.sheet').count()) === 0);
   await page.locator('#deck .dk-now').click(); await page.waitForSelector('.sheet[aria-label="Track list"]');
   const queue = await page.$$eval('.dk-queue .dk-sides .dk-track', bs => bs.map(b => [b.querySelector('.dk-track-id').textContent, b.dataset.section, b.querySelector('.dk-track-name').textContent]));
   ok('a tap on the bar opens the track list: the thirteen sections numbered 1 to 13 in one list', queue.length === 13 && queue.map(q => q[0]).join() === '1,2,3,4,5,6,7,8,9,10,11,12,13' && queue.map(q => q[1]).join() === ALL && (await page.$$eval('.dk-queue .dk-side-head', hs => hs.map(h => h.textContent).join())) === 'Tracks' && (await page.locator('.dk-queue .dk-sides .dk-side').count()) === 1, JSON.stringify(queue));
   ok('…headed by the deck’s name and how many tracks', (await page.textContent('.dk-queue .dk-jcard-title')) === 'Tourbook, the booking deck' && (await page.textContent('.dk-queue .muted')) === '13 tracks' && (await page.locator('.dk-queue .dk-bonus').count()) === 0, await page.textContent('.dk-queue .muted'));
-  ok('…with each one’s count, and the current one marked and focused', (await page.textContent('.dk-queue .dk-track.on')) === '2Acts3' && (await page.getAttribute('.dk-queue .dk-track.on', 'aria-current')) === 'true' && (await page.locator('.dk-queue .dk-track.on').count()) === 1 && await page.waitForFunction(() => document.activeElement && document.activeElement.matches('.dk-queue .dk-track.on'), null, { timeout: 2000 }).then(() => true, () => false), await page.textContent('.dk-queue .dk-track.on'));
+  ok('…with each one’s count, and the current one marked and focused', (await page.textContent('.dk-queue .dk-track.on')) === '2Backline18' && (await page.getAttribute('.dk-queue .dk-track.on', 'aria-current')) === 'true' && (await page.locator('.dk-queue .dk-track.on').count()) === 1 && await page.waitForFunction(() => document.activeElement && document.activeElement.matches('.dk-queue .dk-track.on'), null, { timeout: 2000 }).then(() => true, () => false), await page.textContent('.dk-queue .dk-track.on'));
   await page.locator('.dk-queue .dk-track', { hasText: 'Songs' }).click(); await sleep(600);
-  ok('picking a track goes there and closes the list', (await page$(page)) === 'songs' && (await page.locator('.sheet').count()) === 0 && /^Track 4 of 13 · /.test(await page.textContent('#deck .dk-meta')));
+  ok('picking a track goes there and closes the list', (await page$(page)) === 'songs' && (await page.locator('.sheet').count()) === 0 && /^Track 10 of 13 · /.test(await page.textContent('#deck .dk-meta')));
 
   // The row of tabs: every track one tap away.
   const tabsNow = await page.$$eval('#deck .dk-tab', bs => bs.map(b => ({ id: b.dataset.section, text: b.textContent, ico: b.firstElementChild.getAttribute('aria-hidden'), label: b.getAttribute('aria-label') })));
   ok('the row under the bar has a tab for each of the thirteen sections, in the menu’s order', tabsNow.map(t => t.id).join() === ALL, tabsNow.map(t => t.id).join());
-  ok('…each with its icon (not read out) and its name', tabsNow.every(t => t.ico === 'true' && t.label === null) && tabsNow[4].text === '🎙️Studio log' && tabsNow[0].text === '📅Bookings', JSON.stringify(tabsNow[4]));
+  ok('…each with its icon (not read out) and its name', tabsNow.every(t => t.ico === 'true' && t.label === null) && tabsNow[10].text === '🎙️Studio log' && tabsNow[2].text === '📅Bookings', JSON.stringify(tabsNow[10]));
   ok('…in a group called “Go to a section”, with no tab or tab-list roles', (await page.getAttribute('#deck .dk-tabs', 'role')) === 'group' && (await page.getAttribute('#deck .dk-tabs', 'aria-label')) === 'Go to a section' && (await page.locator('#deck [role=tab], #deck [role=tablist]').count()) === 0);
   ok('…and only the current tab marked, for the eye and for a screen reader', (await current()) === 'songs:page:true' && (await page.locator('#deck .dk-tab.on').count()) === 1, await current());
   ok('a tab is as tall as any button (44 px or more)', (await page.$$eval('#deck .dk-tab', bs => Math.min(...bs.map(b => b.getBoundingClientRect().height)))) >= 44);
   await page.click('#deck .dk-tab[data-section="people"]'); await sleep(500);
-  ok('a tap on a tab opens its section, marks it and keeps the focus on it', (await page$(page)) === 'people' && (await current()) === 'people:page:true' && (await focusOn()) === 'tab:people' && (await live()) === 'People, track 3 of 13', `${await current()} · ${await focusOn()} · ${await live()}`);
+  ok('a tap on a tab opens its section, marks it and keeps the focus on it', (await page$(page)) === 'people' && (await current()) === 'people:page:true' && (await focusOn()) === 'tab:people' && (await live()) === 'People, track 8 of 13', `${await current()} · ${await focusOn()} · ${await live()}`);
   await page.click('#deck .dk-tab[data-section="settings"]'); await sleep(500);
-  ok('…the last one too, which the row scrolls to', (await page$(page)) === 'settings' && (await current()) === 'settings:page:true' && await tabInView() && (await focusOn()) === 'tab:settings');
-  await page.click('#deck .dk-tab[data-section="settings"]'); await sleep(300);
-  ok('a tap on the current tab changes nothing', (await page$(page)) === 'settings' && (await page.locator('.sheet').count()) === 0);
+  ok('a section with nothing to count says only its place: Settings, Track 9 of 13', (await page$(page)) === 'settings' && (await page.textContent('#deck .dk-meta')) === 'Track 9 of 13', await page.textContent('#deck .dk-meta'));
+  await page.click('#deck .dk-tab[data-section="venues"]'); await sleep(500);
+  ok('…the last one too, which the row scrolls to', (await page$(page)) === 'venues' && (await current()) === 'venues:page:true' && await tabInView() && (await focusOn()) === 'tab:venues');
+  await page.click('#deck .dk-tab[data-section="venues"]'); await sleep(300);
+  ok('a tap on the current tab changes nothing', (await page$(page)) === 'venues' && (await page.locator('.sheet').count()) === 0);
   const opened = [];
   for (const id of ALL.split(',')) {
     await page.click(`#deck .dk-tab[data-section="${id}"]`); await sleep(350);
@@ -217,29 +222,30 @@ const page$ = page => page.evaluate(() => window.logiPage());
   await page.evaluate(() => import('./js/store.js').then(s => s.upsert('acts', { name: 'Row Stays' }))); await sleep(300);
   ok('a change to the data does not rebuild the row or move it under a finger', left40 > 0 && (await rowLeft()) === left40 && (await page.getAttribute('#deck .dk-tab', 'data-kept')) === '1', `${left40} → ${await rowLeft()}`);
   await page.click('#deck .dk-tab[data-section="acts"]'); await sleep(500);
-  ok('the count under the name follows the data (4 acts)', (await page.textContent('#deck .dk-meta')) === 'Track 2 of 13 · 4 acts' && await tabInView(), await page.textContent('#deck .dk-meta'));
+  ok('the count under the name follows the data (4 acts)', (await page.textContent('#deck .dk-meta')) === 'Track 1 of 13 · 4 acts' && await tabInView(), await page.textContent('#deck .dk-meta'));
 
   // The keyboard: Tab reaches the bar, the three keys, then each tab; the arrow keys change section from anywhere.
+  await page.click('#deck .dk-tab[data-section="backline"]'); await sleep(500); // the second section, so ← has one before it
   await page.focus('#deck .dk-now');
   const order = [await focusOn()];
   for (let k = 0; k < 5; k++) { await page.keyboard.press('Tab'); order.push(await focusOn()); }
-  ok('Tab goes from the bar to ⏮, ☰, ⏭, then along the tabs', order.join() === 'dk-now,dk-prev,dk-list,dk-next,tab:bookings,tab:acts', order.join());
+  ok('Tab goes from the bar to ⏮, ☰, ⏭, then along the tabs', order.join() === 'dk-now,dk-prev,dk-list,dk-next,tab:acts,tab:backline', order.join());
   await page.keyboard.press('ArrowLeft'); await sleep(500);
-  ok('← on a tab goes to the section before and takes the focus along the row', (await page$(page)) === 'bookings' && (await focusOn()) === 'tab:bookings' && (await rowLeft()) === 0, `${await focusOn()} · ${await rowLeft()}`);
+  ok('← on a tab goes to the section before and takes the focus along the row', (await page$(page)) === 'acts' && (await focusOn()) === 'tab:acts' && (await rowLeft()) === 0, `${await focusOn()} · ${await rowLeft()}`);
   await page.keyboard.press('ArrowRight'); await sleep(500);
-  ok('→ goes on, the focus with it; the key does not also scroll the row sideways', (await page$(page)) === 'acts' && (await focusOn()) === 'tab:acts' && (await rowLeft()) === 0 && await tabInView(), `${await focusOn()} · ${await rowLeft()}`);
+  ok('→ goes on, the focus with it; the key does not also scroll the row sideways', (await page$(page)) === 'backline' && (await focusOn()) === 'tab:backline' && (await rowLeft()) === 0 && await tabInView(), `${await focusOn()} · ${await rowLeft()}`);
   for (let k = 0; k < 6; k++) await page.keyboard.press('ArrowRight');
   await sleep(500);
-  ok('…as far along as it goes, the focused tab brought into view', (await page$(page)) === 'money' && (await focusOn()) === 'tab:money' && await tabInView() && (await rowLeft()) > 0, `${await page$(page)} · ${await focusOn()}`);
+  ok('…as far along as it goes, the focused tab brought into view', (await page$(page)) === 'people' && (await focusOn()) === 'tab:people' && await tabInView() && (await rowLeft()) > 0, `${await page$(page)} · ${await focusOn()}`);
   await page.keyboard.press('ArrowLeft'); await sleep(500);
-  ok('← goes back, the focus with it', (await page$(page)) === 'venues' && (await focusOn()) === 'tab:venues' && await tabInView());
+  ok('← goes back, the focus with it', (await page$(page)) === 'card' && (await focusOn()) === 'tab:card' && await tabInView());
   await page.focus('#deck .dk-next'); await page.keyboard.press('ArrowRight'); await sleep(500);
-  ok('an arrow key from ⏭ changes section and leaves the focus on ⏭', (await page$(page)) === 'money' && (await focusOn()) === 'dk-next');
+  ok('an arrow key from ⏭ changes section and leaves the focus on ⏭', (await page$(page)) === 'people' && (await focusOn()) === 'dk-next');
   await page.focus('#deck .dk-now'); await page.keyboard.press('ArrowLeft'); await sleep(500);
-  ok('…and from the bar, on the bar', (await page$(page)) === 'venues' && (await focusOn()) === 'dk-now');
+  ok('…and from the bar, on the bar', (await page$(page)) === 'card' && (await focusOn()) === 'dk-now');
   await page.keyboard.press('Enter'); await page.waitForSelector('.sheet[aria-label="Track list"]'); await sleep(150);
   await page.keyboard.press('ArrowRight'); await sleep(300);
-  ok('Enter on the bar opens the track list, and the arrow keys leave the section alone while it is open', (await page.locator('.dk-queue').count()) === 1 && (await page$(page)) === 'venues');
+  ok('Enter on the bar opens the track list, and the arrow keys leave the section alone while it is open', (await page.locator('.dk-queue').count()) === 1 && (await page$(page)) === 'card');
   await page.keyboard.press('Escape'); await page.waitForSelector('.sheet', { state: 'detached' });
   ok('…closing it puts the focus back on the bar', (await focusOn()) === 'dk-now', await focusOn());
   await page.keyboard.press('Space'); await page.waitForSelector('.sheet[aria-label="Track list"]');
@@ -249,7 +255,7 @@ const page$ = page => page.evaluate(() => window.logiPage());
   // (a browser left to itself does not scroll to those), and the section does not change.
   await page.focus('#deck .dk-next');
   const cutOn = await tabAlong('Tab', 13), lastTab = await focusOn(), cutBack = await tabAlong('Shift+Tab', 13);
-  ok('Tab along the row, then Shift+Tab back: each tab it lands on is wholly in view', cutOn.length === 0 && cutBack.length === 0 && lastTab === 'tab:settings' && (await focusOn()) === 'dk-next' && (await page$(page)) === 'venues', `cut off going on: ${cutOn.join() || 'none'}; coming back: ${cutBack.join() || 'none'}`);
+  ok('Tab along the row, then Shift+Tab back: each tab it lands on is wholly in view', cutOn.length === 0 && cutBack.length === 0 && lastTab === 'tab:venues' && (await focusOn()) === 'dk-next' && (await page$(page)) === 'card', `cut off going on: ${cutOn.join() || 'none'}; coming back: ${cutBack.join() || 'none'}`);
   await page.evaluate(() => window.logiGo('songs')); await sleep(500);
   await page.locator('input[type=search]').first().focus(); await page.keyboard.press('ArrowRight'); await sleep(300);
   ok('arrow keys in a search box still move the cursor, not the section', (await page$(page)) === 'songs');
@@ -264,7 +270,7 @@ const page$ = page => page.evaluate(() => window.logiPage());
   await page.mouse.move(r.x + 100, r.y + 25); await sleep(500);
   for (let k = 0; k < 8; k++) { await page.mouse.wheel(0, 60); await sleep(30); }
   await sleep(500);
-  ok('a wheel flick over the bar moves one section, not several', (await page$(page)) === 'acts', await page$(page));
+  ok('a wheel flick over the bar moves one section, not several', (await page$(page)) === 'insurance', await page$(page));
 
   // It tucks away like the other two, stays after a reload, and Settings names it.
   await page.setViewportSize({ width: 420, height: 500 });
@@ -277,7 +283,7 @@ const page$ = page => page.evaluate(() => window.logiPage());
   await page.evaluate(() => window.scrollTo(0, 0)); await page.setViewportSize({ width: 420, height: 900 });
   await page.evaluate(() => window.logiGo('venues')); await sleep(500);
   await page.reload(); await page.waitForSelector('#deck .dk-next');
-  ok('after a reload the digital player is still the menu, and Tourbook opens on the calendar', (await page.locator('#deck .dk-player').count()) === 1 && (await page$(page)) === 'bookings' && (await page.textContent('#deck .dk-name')) === 'Bookings' && (await current()) === 'bookings:page:true' && Math.abs((await fill()) - 100 / 13) < 0.01);
+  ok('after a reload the digital player is still the menu, and Tourbook opens on the calendar', (await page.locator('#deck .dk-player').count()) === 1 && (await page$(page)) === 'bookings' && (await page.textContent('#deck .dk-name')) === 'Bookings' && (await current()) === 'bookings:page:true' && Math.abs((await fill()) - 300 / 13) < 0.01);
   await page.evaluate(() => window.logiGo('settings')); await sleep(500);
   await page.evaluate(() => { document.getElementById('se-display').open = true; });
   await page.click('#se-display [data-pref="menu:record"]'); await sleep(300);
@@ -320,7 +326,7 @@ const page$ = page => page.evaluate(() => window.logiPage());
   ok('320px wide, extra-large: Studio log stays inside the bar, the three keys sit under it, and the tabs scroll inside their row with the current one in view', Object.values(narrow).every(Boolean), JSON.stringify(narrow));
   await page.focus('#deck .dk-next');
   const cutNarrow = [...await tabAlong('Tab', 13), ...await tabAlong('Shift+Tab', 12)];
-  ok('…and each tab the Tab key lands on is wholly in view there too', cutNarrow.length === 0 && (await focusOn()) === 'tab:bookings', `cut off: ${cutNarrow.join() || 'none'}`);
+  ok('…and each tab the Tab key lands on is wholly in view there too', cutNarrow.length === 0 && (await focusOn()) === 'tab:acts', `cut off: ${cutNarrow.join() || 'none'}`);
   // …and where the menu is chosen (Aa), at that size: no choice is broken inside a word (three choices do not fit side by
   // side there, so the row lets one drop to a line of its own), and the sheet does not scroll sideways.
   await menuRow(page, 'displayBtn'); await page.waitForSelector('.sheet [data-pref="menu:digital"]'); await sleep(250);

@@ -15,6 +15,8 @@ const stored = (page, key) => page.evaluate(k => localStorage.getItem(k), key);
 
   /* ------------------------------- the switcher ------------------------------- */
   ok('the tools page shows five tools', (await page.locator('.tl-seg [role=tab]').count()) === 5);
+  const tabIds = await page.$$eval('.tl-seg [role=tab]', els => els.map(e => e.id.replace('tl-tab-', '')));
+  ok('…in alphabetical order: Meter, Metronome, Set timer, Tempo, Tuner', tabIds.join() === 'meter,metronome,timer,tempo,tuner', tabIds.join());
   for (const [id, sel] of [['tuner', '.tl-tuner'], ['metronome', '.tl-lights'], ['tempo', '#tl-tap'], ['meter', '.tl-db'], ['timer', '#tl-clock']]) {
     await tab(page, id);
     const on = await page.getAttribute(`#tl-tab-${id}`, 'aria-selected');
@@ -24,9 +26,11 @@ const stored = (page, key) => page.evaluate(k => localStorage.getItem(k), key);
   await page.focus('#tl-tab-timer');
   await page.keyboard.press('ArrowRight');
   await sleep(200);
-  ok('arrow keys on the switcher move between tools, not sections', (await page.getAttribute('#tl-tab-tuner', 'aria-selected')) === 'true' && (await page.evaluate(() => window.logiPage())) === 'tools');
+  ok('arrow keys on the switcher move between tools, not sections', (await page.getAttribute('#tl-tab-tempo', 'aria-selected')) === 'true' && (await page.evaluate(() => window.logiPage())) === 'tools');
+  await page.keyboard.press('ArrowRight'); await sleep(150); await page.keyboard.press('ArrowRight'); await sleep(200);
+  ok('…and past the last tool, the Tuner, to the first, the Meter', (await page.getAttribute('#tl-tab-meter', 'aria-selected')) === 'true' && (await page.evaluate(() => window.logiPage())) === 'tools');
   await page.keyboard.press('End'); await sleep(150);
-  ok('End jumps to the last tool', (await page.getAttribute('#tl-tab-timer', 'aria-selected')) === 'true');
+  ok('End jumps to the last tool', (await page.getAttribute('#tl-tab-tuner', 'aria-selected')) === 'true');
 
   /* ------------------------------- pitch detection ------------------------------- */
   const pitch = await page.evaluate(async () => {

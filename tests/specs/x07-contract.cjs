@@ -27,7 +27,7 @@ const SHOTS = process.env.SHOTS || '';
   await openIt('s-show1');
   const calm = await page.evaluate(() => { const s = document.querySelector('.sheet'); return { primary: s.querySelectorAll('.btn.primary').length, on: s.querySelector('.seg .on').textContent, folded: !s.querySelector('#ct-terms').open, due: !!s.querySelector('#ct-gaps'), legal: (s.innerText.match(/not legal advice/g) || []).length }; });
   ok('one main button (Print), a draft, its terms folded, nothing said to be blank when all is known', calm.primary === 1 && calm.on === 'Draft' && calm.folded && !calm.due && calm.legal === 1, JSON.stringify(calm));
-  ok('More: save and copy', (await moreNames(page, '.ct')).join('|') === 'Save as web page|Copy text');
+  ok('More: copy and save, in alphabetical order', (await moreNames(page, '.ct')).join('|') === 'Copy text|Save as web page');
   await shot('light');
   const T = await text(), best = await page.evaluate(() => Promise.all([import('./js/store.js'), import('./js/model.js'), import('./js/show-common.js')]).then(([s, m, c]) => c.money(m.dealBest(s.byId('bookings', 's-show1').deal))));
   ok('who: the act and the promoter, with how to reach them', /The Night Owls/.test(T) && /Rosa Lind/.test(T) && /rosa@example\.com/.test(T) && /Represented by Sample Producer, Sample Sound/.test(T), T.slice(0, 400));

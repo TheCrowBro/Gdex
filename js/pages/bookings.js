@@ -684,7 +684,7 @@ function grouped(blocks) {
   return order.map(k => [k, GROUPS.find(g => g[0] === k)[1], blocks.filter(x => x.group === k)]).filter(g => g[2].length);
 }
 
-// ⋯ More beside ✎ Edit (js/more-menu.js): the page's less-used tools, each only when it applies, Delete… last. The
+// ⋯ More beside ✎ Edit (js/more-menu.js): the page's less-used tools, each only when it applies. The
 // licence's gates stay inside each tool (Duplicate and Delete ask it, as they did on the old row of buttons). Press and
 // hold on the header still deletes too.
 const moreName = kind => `More ${kind === 'show' ? showWord() : kind === 'session' ? 'session' : kind === 'rehearsal' ? 'rehearsal' : 'booking'} tools`;
@@ -947,7 +947,7 @@ function bookingSteps(b) {
     scoreable(b) && !actOf(b) && scoresShows() && !typedOnly(b) && { title: 'Score this show', text: `Pick the ${actWord()} you saw, then score the night here. It goes on their card.`, target: ['.bk-score'] },
     scoreable(b) && !actOf(b) && scoresShows() && typedOnly(b) && { title: 'Score this show', text: `Add them to your ${actWord()}s, then score the night here. It goes on their card.`, target: ['.bk-score'] },
     { title: 'Edit', text: 'Change the date, venue, times or contact.', target: ['.bk-edit'] },
-    { title: 'More', text: `Under More: Duplicate makes a copy on another date${moneyShown() ? ' (on hold, without the money)' : ''}, Add to calendar saves a calendar file, then the maps, and Delete… last.`, target: ['.bk-page .more-btn'] },
+    { title: 'More', text: `Under More: Duplicate makes a copy on another date${moneyShown() ? ' (on hold, without the money)' : ''}, Add to calendar saves a calendar file, then the maps, and Delete….`, target: ['.bk-page .more-btn'] },
     ...plusSteps('booking', '.bk-page .more-btn', b),
     { title: 'The boxes', text: pageOpt('bookings', 'groups', null) === false ? 'Everything else about the booking, one box each: tap a box to open it. Boxes you open stay open on this device, on every one like it.'
       : 'Everything else about the booking, one box each, under headings: tap a box to open it. Boxes you open stay open on this device, on every one like it.', target: ['.bk-blocks'] },

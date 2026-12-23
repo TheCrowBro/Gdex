@@ -167,7 +167,7 @@ const sampleIn = async page => { await page.evaluate(() => import('./js/store.js
       ok('free days over, no licence: closing "Who’s using Tourbook?" unpicked leaves the Audiophile (kept as the role), its own things change, no read-only sheet, and a toast says so',
         may === 'locked' && r.id === 'audiophile' && r.chosen === true && r.kept === 'audiophile' && write === true && !sh.some(t => /licen|free days/i.test(t || '')) && tl.some(t => /^Audiophile: free for good, for personal use\./.test(t)),
         JSON.stringify({ may, r, write, sh, tl }));
-      ok('…and nothing in the menu is Jack of Trades’: the Audiophile’s six tracks', JSON.stringify(await page.evaluate(() => import('./js/roles.js').then(m => m.menuSections()))) === JSON.stringify(['bookings', 'acts', 'venues', 'tools', 'card', 'settings']));
+      ok('…and nothing in the menu is Jack of Trades’: the Audiophile’s six tracks', JSON.stringify(await page.evaluate(() => import('./js/roles.js').then(m => m.menuSections()))) === JSON.stringify(['acts', 'bookings', 'card', 'settings', 'tools', 'venues']));
       await ctx.close();
     }
     {

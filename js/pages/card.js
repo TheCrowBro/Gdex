@@ -1,5 +1,5 @@
 // My card: the person's contact card as a big QR code, a main page for every role (the section 'card', which
-// js/roles.js puts on every menu just before Settings). Under the code, their name and the details the code holds; then
+// js/roles.js puts on every menu). Under the code, their name and the details the code holds; then
 // Show big (the code alone on a plain white screen, as large as fits, the screen kept on), Share (the device's own share
 // sheet: the .vcf file, or the card as text where files cannot be shared; left out where the device has no share), Save
 // as a file (.vcf) and Edit your details (the form Settings uses). The card is Settings' own (vcard, hasCard, qrFor,

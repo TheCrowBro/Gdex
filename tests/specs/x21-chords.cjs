@@ -117,7 +117,7 @@ const shots = process.env.SHOTS || '';
   await moreTool(page, 'Print', '.ch-bar'); await page.waitForFunction(() => window.printed);
   const printed = await page.evaluate(() => window.printed);
   ok('Print is what is shown, with its key and capo', printed.includes('Chord test') && printed.includes('Key A · Capo 2') && printed.includes('D/F#'), printed.slice(0, 80));
-  ok('More now saves and goes back too', same(await moreNames(page, '.ch-bar'), ['Print', 'Save in this key', 'Back to the original']));
+  ok('More now saves and goes back too', same(await moreNames(page, '.ch-bar'), ['Back to the original', 'Print', 'Save in this key']));
   await moreTool(page, 'Save in this key', '.ch-bar'); await sleep(400);
   let s = await song(ids[0]); v = await view();
   ok('Save in this key: the song is stored in A', s.key === 'A major' && s.lyrics.includes('A      E/G#   F#m    D') && s.title === 'Chord test' && s.status === 'demo', JSON.stringify(s));

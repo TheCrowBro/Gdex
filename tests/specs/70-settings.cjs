@@ -7,6 +7,10 @@ const { open, ok, sleep, go, BASE, licenceLeg, menuRow } = require('../helpers.c
 const fs = require('fs'), os = require('os'), path = require('path');
 const { chromium } = require('playwright');
 
+// Every menu is in alphabetical order by the names on screen (docs/layout.md 11).
+const ABC = new Intl.Collator('en', { sensitivity: 'base', ignorePunctuation: true, numeric: true });
+const sorted = names => names.every((n, i) => !i || ABC.compare(names[i - 1], n) <= 0);
+
 // Like helpers.open, in a browser profile kept on disk: a file handle stored in IndexedDB only reads back there (in a
 // throwaway profile, headless Chromium closes the page).
 async function openKept({ sample = false, tab = null, init = null } = {}) {
@@ -56,7 +60,10 @@ const sheetOf = title => `.sheet[aria-label="${title}"]`;
   let { browser, page, errors } = await open({ tab: 'settings', init: () => { window.showSaveFilePicker = undefined; } });
   await page.waitForSelector('#se-profile');
   const ids = await page.$$eval('#page details.se-sec', ds => ds.map(d => d.id));
-  ok('eight sections, in order: no Sample data on a new device', ids.join(',') === 'se-role,se-profile,se-billing,se-backups,se-display,se-help,se-about,se-erase', ids.join(','));
+  ok('eight sections, in alphabetical order: no Sample data on a new device', ids.join(',') === 'se-about,se-backups,se-display,se-erase,se-help,se-billing,se-profile,se-role', ids.join(','));
+  const secNames = () => page.$$eval('#page details.se-sec > summary .twirl-name', els => els.map(e => e.textContent));
+  let secs = await secNames();
+  ok('the Settings sections are in alphabetical order by their names', secs.length === 8 && sorted(secs), secs.join(' | '));
   ok('every section has a line saying where it stands', (await page.$$eval('#page .se-sec > summary .se-sub', s => s.filter(x => x.textContent.trim()).length)) === 8);
   // The owner, 15 November 2026: "Remove the sample data setting". Nothing loads the sample: no button, no words, no step.
   const sampleStep = () => run(page, () => import('./js/pages/settings.js').then(m => (m.settings.tutorial().find(x => x.title === 'Sample data') || {}).text || ''));
@@ -123,7 +130,9 @@ const sheetOf = title => `.sheet[aria-label="${title}"]`;
   ok('the sample (the tests’ fixture) fills the database', d.bookings.some(b => b.id === 's-show1') && d.acts.some(a => a.id === 's-owls'));
   ok('the sample does not overwrite your details', d.profile.name === 'Maya Brooks');
   const nSample = Object.values(d).filter(Array.isArray).reduce((n, list) => n + list.filter(r => r && r.sample).length, 0);
-  ok('with sample records on the device, Settings has a Sample data section, between Help and About', (await page.$$eval('#page details.se-sec', ds => ds.map(x => x.id).join(','))) === 'se-role,se-profile,se-billing,se-backups,se-display,se-help,se-sample,se-about,se-erase');
+  ok('with sample records on the device, Settings has a Sample data section, between Quotes & invoices and Your details', (await page.$$eval('#page details.se-sec', ds => ds.map(x => x.id).join(','))) === 'se-about,se-backups,se-display,se-erase,se-help,se-billing,se-sample,se-profile,se-role');
+  secs = await secNames();
+  ok('…and the sections are still in alphabetical order by their names', secs.length === 9 && sorted(secs), secs.join(' | '));
   ok('its line counts the sample records on the device', (await text(page, '#se-sample .se-sub')) === `${nSample} sample records on this device`, await text(page, '#se-sample .se-sub'));
   await openSec(page, 'sample');
   ok('it offers only to remove them, in one go: no way to load the sample again', (await page.locator('#se-sample button').count()) === 1 && (await text(page, '#se-sample-remove')) === 'Remove the sample…' && (await page.locator('#se-sample-load').count()) === 0 && !loadWords.test(await text(page, '#se-sample')), await text(page, '#se-sample'));
@@ -256,7 +265,7 @@ const sheetOf = title => `.sheet[aria-label="${title}"]`;
   ok('removed records are remembered as deleted (a merge won’t bring them back)', ['s-show1', 's-owls', 's-song1'].every(id => d.deleted[id] > 0));
   ok('your details are not the sample’s, so they stay', d.profile.name === 'Maya Brooks');
   ok('once no sample record is left, the Sample data section and its walkthrough step are gone', (await page.locator('#se-sample').count()) === 0 && (await page.locator('#page details.se-sec').count()) === 8 && (await sampleStep()) === '');
-  ok('…and the focus is on the section now in its place, About', (await run(page, () => document.activeElement && document.activeElement.id)) === 'se-about-sum', await run(page, () => document.activeElement && (document.activeElement.id || document.activeElement.tagName)));
+  ok('…and the focus is on the section now in its place, Your details', (await run(page, () => document.activeElement && document.activeElement.id)) === 'se-profile-sum', await run(page, () => document.activeElement && (document.activeElement.id || document.activeElement.tagName)));
 
   // Display & accessibility
   await openSec(page, 'display');

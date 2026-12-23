@@ -61,7 +61,7 @@ const LEG = process.env.TOURBOOK_LICENCE === 'on' ? 'on' : 'off', SHOTS = proces
   ok('a ⭐ on its card', (await page.locator(`.ac-card[data-id="${a.id}"] .ac-wish`).count()) === 1); await shot('card');
   await page.evaluate(id => import('./js/pages/acts.js').then(m => m.openAct(id)), a.id); await sleep(350);
   const H = '.ac-view .page-head';
-  ok('its page: Take off, Delete last', (await moreNames(page, H)).slice(-2).join('|') === 'Take off the wish list|Delete this act', (await moreNames(page, H)).join('|'));
+  ok('its page: Delete and Take off, in order by name', (await moreNames(page, H)).slice(-2).join('|') === 'Delete this act|Take off the wish list', (await moreNames(page, H)).join('|'));
   await moreTool(page, 'Take off the wish list', H); await sleep(400);
   ok('off it: the key is gone, the band stays', (a = await act('Velvet Harbour Lights')) && !('wish' in a) && (await moreNames(page, H)).includes('Add to wish list'));
   await moreTool(page, 'Add to wish list', H); await sleep(400); ok('and on again', !!(await act('Velvet Harbour Lights')).wish && (await toast()) === 'On your wish list');

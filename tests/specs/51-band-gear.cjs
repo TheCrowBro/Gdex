@@ -80,10 +80,10 @@ const seed = page => page.evaluate(extra => import('./js/store.js').then(s => s.
 
   /* ---------------- the menus ---------------- */
   const menus = await page.evaluate(() => import('./js/roles.js').then(m => Object.fromEntries([...m.ROLES, m.EVERYTHING].map(r => [r.id, m.menuSections(r)]))));
-  ok('the producer’s menu has Backline right after Artists, and My card last before Settings', same(menus.producer, ['bookings', 'sessions', 'songs', 'acts', 'backline', 'money', 'merch', 'people', 'venues', 'tools', 'card', 'settings']), menus.producer.join(','));
-  ok('the manager’s menu has Backline right after Roster, and My card last before Settings', same(menus.manager, ['bookings', 'acts', 'backline', 'money', 'merch', 'people', 'venues', 'insurance', 'card', 'settings']), menus.manager.join(','));
-  ok('every other role’s menu is as it was (Merch added, owner list 27 Nov, item 1), My card last before Settings', same(menus.band, ['bookings', 'songs', 'backline', 'tools', 'acts', 'money', 'merch', 'people', 'venues', 'card', 'settings']) && same(menus.solo, ['bookings', 'songs', 'money', 'merch', 'acts', 'venues', 'people', 'tools', 'card', 'settings'])
-    && same(menus.scout, ['bookings', 'acts', 'people', 'venues', 'merch', 'card', 'settings']) && same(menus.audiophile, ['bookings', 'acts', 'venues', 'tools', 'card', 'settings']) && menus.all.length === 13 && same(menus.all.slice(-2), ['card', 'settings']), JSON.stringify(menus));
+  ok('the producer’s menu has Backline, in alphabetical order', same(menus.producer, ['acts', 'backline', 'bookings', 'merch', 'money', 'card', 'people', 'settings', 'songs', 'sessions', 'tools', 'venues']), menus.producer.join(','));
+  ok('the manager’s menu has Backline, in alphabetical order', same(menus.manager, ['backline', 'bookings', 'insurance', 'merch', 'money', 'card', 'people', 'acts', 'settings', 'venues']), menus.manager.join(','));
+  ok('every other role’s menu has the sections it had (Merch added, owner list 27 Nov, item 1), in alphabetical order', same(menus.band, ['backline', 'acts', 'bookings', 'merch', 'money', 'card', 'people', 'settings', 'songs', 'tools', 'venues']) && same(menus.solo, ['bookings', 'merch', 'money', 'acts', 'card', 'people', 'settings', 'songs', 'tools', 'venues'])
+    && same(menus.scout, ['acts', 'merch', 'card', 'people', 'settings', 'bookings', 'venues']) && same(menus.audiophile, ['acts', 'bookings', 'card', 'settings', 'tools', 'venues']) && menus.all.length === 13 && ['card', 'settings'].every(id => menus.all.includes(id)), JSON.stringify(menus));
 
   /* ---------------- a producer, before any item is for a band ---------------- */
   await page.evaluate(() => import('./js/store.js').then(s => s.update(d => { d.gear = d.gear.filter(g => g.id !== 'x-junk'); })));
@@ -93,7 +93,7 @@ const seed = page => page.evaluate(extra => import('./js/store.js').then(s => s.
   ok('…and its last card no longer names Backline among the bonus tracks', /Not on your menu: /.test(tour.last) && !/Backline/.test(tour.last), tour.last);
   await go(page, 'backline');
   await page.waitForSelector('#page .bl-head');
-  ok('Backline is the producer’s fifth track, on Side A', /^A5 · Side A/.test(await page.textContent('#deck .dk-meta')), await page.textContent('#deck .dk-meta'));
+  ok('Backline is the producer’s second track, on Side A', /^A2 · Side A/.test(await page.textContent('#deck .dk-meta')), await page.textContent('#deck .dk-meta'));
   ok('with no item for a band the page is as it was: the categories, no folds', (await page.locator('#page .bl-band').count()) === 0 && (await page.locator('#page .bl-group').count()) === 8 && (await page.locator('#page .bl-card').count()) === 10);
   let st = await steps(page);
   let by = st.find(s => s[0] === 'By artist');
@@ -291,7 +291,7 @@ const seed = page => page.evaluate(extra => import('./js/store.js').then(s => s.
   ok('the manager’s welcome tour counts ten tracks, Backline and My card among them: five on Side A, five on Side B', /^10 tracks: 5 on Side A, 5 on Side B; the rest are bonus tracks\./.test(tour.tracks) && !/Backline/.test(tour.last), tour.tracks);
   await go(page, 'backline');
   await page.waitForSelector('#page .bl-band-head');
-  ok('Backline is the manager’s third track, right after Roster', /^A3 · Side A/.test(await page.textContent('#deck .dk-meta')), await page.textContent('#deck .dk-meta'));
+  ok('Backline is the manager’s first track, on Side A', /^A1 · Side A/.test(await page.textContent('#deck .dk-meta')), await page.textContent('#deck .dk-meta'));
   ok('a manager sees the folds, in their words: Not for an act', same((await heads(page)).map(x => x[0]), ['Sable', 'The Night Owls', 'Not for an act']) && (await spoken(page, '#bl-band-none')) === 'Not for an act, 9 items, total value $5,593, your investment $0', await spoken(page, '#bl-band-none'));
   st = await steps(page);
   ok('…and the walkthrough’s step, By act', st.some(s => s[0] === 'By act' && /Not for an act last/.test(s[1]) && /your investment/.test(s[1])), JSON.stringify(st.map(s => s[0])));

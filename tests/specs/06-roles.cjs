@@ -1,5 +1,5 @@
 // Roles: the first-run question (Jack of Trades first, then producer, manager, band, solo artist, scout, audiophile), each role's
-// section menu (the calendar first, and where Tourbook opens every time, whatever was open last), the welcome tour that
+// section menu (in alphabetical order by the names shown; Tourbook opens on the calendar every time, whatever was open last), the welcome tour that
 // follows it, Settings → Your role to swap, bonus tracks for the sections off the menu (on the sleeve or the track list,
 // as a tab on the digital player, and from any link), the booking boxes a role hides, and that nothing is lost.
 // A device with nothing in it takes its role's start first (04-start): the welcome-tour checks here run on one with a
@@ -8,11 +8,15 @@ const { chromium } = require('playwright');
 const { open, ok, sleep, go, topSheet, BASE, licenceLeg, menuRow } = require('../helpers.cjs');
 
 const roles = page => page.evaluate(() => import('./js/roles.js').then(m => JSON.parse(JSON.stringify({ roles: m.ROLES, all: m.EVERYTHING, menus: Object.fromEntries([...m.ROLES, m.EVERYTHING].map(r => [r.id, m.menuSections(r)])) }))));
+// Every menu is in alphabetical order (docs/layout.md 11). Compared here with a plain sort of the names on screen, not with
+// the app's own byName. An empty list is not a pass.
+const inOrder = names => names.length > 0 && JSON.stringify(names) === JSON.stringify([...names].sort((a, b) => (a.toLowerCase() < b.toLowerCase() ? -1 : a.toLowerCase() > b.toLowerCase() ? 1 : 0)));
+const ALL_IDS = 'acts,backline,bookings,insurance,merch,money,card,people,settings,songs,sessions,tools,venues'; // Jack of Trades: every section, Studio log (sessions) under S and My card (card) under M
 const menuIds = page => page.evaluate(() => [...document.querySelectorAll('.dk-sheet .dk-sides .dk-track')].map(b => b.dataset.section));
 // A device with something on it (one person in People): the welcome tour runs in full. On a device with nothing in it,
 // the role's start comes first (04-start).
 const used = ctx => ctx.addInitScript(() => { try { if (!localStorage.getItem('tourbook-db-v1')) localStorage.setItem('tourbook-db-v1', JSON.stringify({ people: [{ id: 'r-pat', name: 'Pat Example' }] })); } catch (e) { /* ignore */ } });
-const sleeve = async page => { await page.click('#deck .dk-list'); await page.waitForSelector('.dk-sheet'); const ids = await menuIds(page); const bonus = await page.evaluate(() => [...document.querySelectorAll('.dk-sheet .dk-bonus .dk-track')].map(b => b.dataset.section)); await page.keyboard.press('Escape'); await page.waitForSelector('.dk-sheet', { state: 'detached' }); return { ids, bonus }; };
+const sleeve = async page => { await page.click('#deck .dk-list'); await page.waitForSelector('.dk-sheet'); const ids = await menuIds(page); const names = await page.$$eval('.dk-sheet .dk-sides .dk-track-name', els => els.map(e => e.textContent)); const bonus = await page.evaluate(() => [...document.querySelectorAll('.dk-sheet .dk-bonus .dk-track')].map(b => b.dataset.section)); await page.keyboard.press('Escape'); await page.waitForSelector('.dk-sheet', { state: 'detached' }); return { ids, names, bonus }; };
 
 (async () => {
   /* ---------------- the first open ---------------- */
@@ -138,7 +142,7 @@ const sleeve = async page => { await page.click('#deck .dk-list'); await page.wa
     for (let i = 0; i < 16 && await page.locator('.tour-card').count(); i++) { texts.push(`${await page.textContent('#tour-title')}: ${await page.textContent('.tour-card')}`); await page.click('.tour-actions .btn.primary'); await sleep(900); }
     ok(`Jack of Trades${label}: the tour’s Settings card names it`, texts.some(t => /^Settings: .*Your role \(Jack of Trades\)/.test(t)), texts.filter(t => /^Settings/.test(t)).join(' | ').slice(0, 300));
     const s = await sleeve(page);
-    ok(`Jack of Trades${label}: every section on the menu, My card last before Settings, no bonus tracks`, s.ids.length === 13 && s.ids.slice(-2).join() === 'card,settings' && s.bonus.length === 0, s.ids.join(','));
+    ok(`Jack of Trades${label}: every section on the menu in alphabetical order, My card and Settings in their places, no bonus tracks`, s.ids.length === 13 && s.ids.join() === ALL_IDS && s.bonus.length === 0, s.ids.join(','));
     await go(page, 'settings');
     ok(`Jack of Trades${label}: Settings → Your role’s line names it`, /Jack of Trades · 13 sections on the menu/.test(await page.textContent('#se-role summary')), await page.textContent('#se-role summary'));
     await page.evaluate(() => { document.getElementById('se-role').open = true; });
@@ -172,7 +176,7 @@ const sleeve = async page => { await page.click('#deck .dk-list'); await page.wa
     await page.click('#deck .dk-record');
     await page.waitForSelector('.dk-sheet');
     ok('a scout picked at the first-run question opens on the calendar', (await page.evaluate(() => window.logiPage())) === 'bookings' && (await page.locator('.bk-monthview').count()) === 1);
-    ok('the sleeve then lists the scout’s tracks, the calendar first', JSON.stringify(await menuIds(page)) === JSON.stringify(['bookings', 'acts', 'people', 'venues', 'merch', 'card', 'settings']), (await menuIds(page)).join(','));
+    ok('the sleeve then lists the scout’s tracks in alphabetical order, the calendar (Shows) under S', JSON.stringify(await menuIds(page)) === JSON.stringify(['acts', 'merch', 'card', 'people', 'settings', 'bookings', 'venues']), (await menuIds(page)).join(','));
     await page.click('.dk-sheet .dk-bonus [data-section="insurance"]');
     await sleep(700);
     ok('…and Insurance on it opens Insurance', (await page.evaluate(() => window.logiPage())) === 'insurance');
@@ -309,8 +313,8 @@ const sleeve = async page => { await page.click('#deck .dk-list'); await page.wa
     const bonusByKeyboard = async id => { await page.focus('#deck .dk-list'); await page.keyboard.press('Enter'); await page.waitForSelector('.dk-sheet'); await sleep(100); await page.focus(`.dk-sheet .dk-bonus [data-section="${id}"]`); await page.keyboard.press('Enter'); await sleep(600); };
     await page.evaluate(() => import('./js/roles.js').then(m => m.setRole('scout')));
     await sleep(500);
-    ok('a scout has seven tabs, the calendar first, in the role’s words', JSON.stringify(await tabs()) === JSON.stringify(R.menus.scout) && R.menus.scout.length === 7 && (await page.textContent('#deck .dk-tab')) === '📅Shows', (await tabs()).join(','));
-    ok('…and stays on Settings, the seventh of seven tracks', (await at()) === 'settings' && (await page.textContent('#deck .dk-meta')) === 'Track 7 of 7' && (await marked()) === 'settings:page', `${await page.textContent('#deck .dk-meta')} · ${await marked()}`);
+    ok('a scout has seven tabs in alphabetical order, in the role’s words (the calendar is Shows)', JSON.stringify(await tabs()) === JSON.stringify(R.menus.scout) && R.menus.scout.length === 7 && (await tabs()).join() === 'acts,merch,card,people,settings,bookings,venues' && (await page.textContent('#deck .dk-tab')) === '🎸Acts' && (await page.textContent('#deck .dk-tab[data-section="bookings"]')) === '📅Shows', (await tabs()).join(','));
+    ok('…and stays on Settings, the fifth of seven tracks', (await at()) === 'settings' && (await page.textContent('#deck .dk-meta')) === 'Track 5 of 7' && (await marked()) === 'settings:page', `${await page.textContent('#deck .dk-meta')} · ${await marked()}`);
     await page.click('#deck .dk-list');
     await page.waitForSelector('.dk-sheet');
     ok('the track list’s tracks are the role’s menu, numbered 1 to 7, with the rest under Bonus tracks', JSON.stringify(await menuIds(page)) === JSON.stringify(R.menus.scout) && (await page.$$eval('.dk-queue .dk-sides .dk-track-id', xs => xs.map(x => x.textContent).join())) === '1,2,3,4,5,6,7' && (await page.locator('.dk-queue .dk-bonus .dk-track').count()) === 6 && (await page.textContent('.dk-queue .muted')) === '7 tracks · 6 bonus', await page.textContent('.dk-queue .muted'));
@@ -334,7 +338,7 @@ const sleeve = async page => { await page.click('#deck .dk-list'); await page.wa
     ok('keyboard: …and the focus is still on ⏭', await keyOn('dk-next'));
     await bonusByKeyboard('money');
     await page.focus('#deck .dk-prev'); await page.keyboard.press('Enter'); await sleep(600);
-    ok('keyboard: ⏮ off a bonus track goes to the last track and keeps the focus on ⏮', (await at()) === 'settings' && (await tabs()).length === 7 && await keyOn('dk-prev'));
+    ok('keyboard: ⏮ off a bonus track goes to the last track and keeps the focus on ⏮', R.menus.scout[6] === 'venues' && (await at()) === 'venues' && (await tabs()).length === 7 && await keyOn('dk-prev'));
     // From a tab: the focus stays with the section that was picked, or goes to the current tab when its own tab has gone.
     await bonusByKeyboard('songs');
     await page.focus('#deck .dk-tab[data-section="venues"]'); await page.keyboard.press('Enter'); await sleep(600);
@@ -344,7 +348,7 @@ const sleeve = async page => { await page.click('#deck .dk-list'); await page.wa
     ok('keyboard: an arrow key on the bonus tab moves on, and the focus goes to the tab that is now current', (await at()) === R.menus.scout[0] && (await tabs()).length === 7 && (await tabFocus()) === R.menus.scout[0], `${await at()} · ${await tabFocus()}`);
     await bonusByKeyboard('songs');
     await page.focus('#deck .dk-now'); await page.keyboard.press('ArrowLeft'); await sleep(600);
-    ok('keyboard: an arrow key on the bar off a bonus track keeps the focus on the bar', (await at()) === 'settings' && await keyOn('dk-now'));
+    ok('keyboard: an arrow key on the bar off a bonus track keeps the focus on the bar', (await at()) === 'venues' && await keyOn('dk-now'));
     await go(page, 'tools');
     await go(page, 'backline');
     ok('one bonus track gives way to another: still eight tabs, the new one last', (await at()) === 'backline' && JSON.stringify(await tabs()) === JSON.stringify([...R.menus.scout, 'backline']) && (await marked()) === 'backline:page');
@@ -358,7 +362,7 @@ const sleeve = async page => { await page.click('#deck .dk-list'); await page.wa
     await page.reload();
     await page.waitForSelector('#deck .dk-next');
     await sleep(600);
-    ok('with no role (Jack of Trades) there are thirteen tabs and no bonus tracks on the track list', (await tabs()).length === 13 && (await page.textContent('#deck .dk-meta')).startsWith('Track 1 of 13') && (await sleeve(page)).bonus.length === 0);
+    ok('with no role (Jack of Trades) there are thirteen tabs in alphabetical order, open on the calendar, the third, and no bonus tracks on the track list', (await tabs()).join() === ALL_IDS && (await at()) === 'bookings' && (await page.textContent('#deck .dk-meta')).startsWith('Track 3 of 13') && (await sleeve(page)).bonus.length === 0);
     ok('no errors in the console (the digital player and roles)', errors.length === 0, errors.slice(0, 5).join(' | '));
     await browser.close();
   }
@@ -403,7 +407,7 @@ const sleeve = async page => { await page.click('#deck .dk-list'); await page.wa
     ok('it counts the tracks and the sides', /7 tracks: 4 on Side A, 3 on Side B; the rest are bonus tracks/.test(steps[2].text), steps[2].text);
     ok('its stops use the role’s names', steps.some(s => s.title === 'Shows') && !steps.some(s => s.title === 'Bookings'), steps.map(s => s.title).join(' › '));
     ok('the calendar is its first stop (after the search box), and says Tourbook asks after a show', steps[4].title === 'Shows' && /by month, week or day/.test(steps[4].text) && /After a show Tourbook asks if you saw them/.test(steps[4].text), `${steps[4].title}: ${steps[4].text}`);
-    ok('the last card names the bonus tracks and leaves out quotes and invoices', /Not on your menu: Songs, Studio log, Backline, Money, Tools and Insurance/.test(steps[steps.length - 1].text) && !/quotes and invoices/.test(steps[steps.length - 1].text), steps[steps.length - 1].text);
+    ok('the last card names the bonus tracks and leaves out quotes and invoices', /Not on your menu: Backline, Insurance, Money, Songs, Studio log and Tools/.test(steps[steps.length - 1].text) && !/quotes and invoices/.test(steps[steps.length - 1].text), steps[steps.length - 1].text);
     await page.evaluate(() => import('./js/tour.js').then(m => m.startTour()));
     await page.waitForSelector('.tour-card');
     await page.click('.tour-actions .btn.primary');
@@ -448,18 +452,19 @@ const sleeve = async page => { await page.click('#deck .dk-list'); await page.wa
     await browser.close();
   }
 
-  /* ---------------- every role opens on the calendar, its first track, whatever was open last ---------------- */
+  /* ---------------- every role opens on the calendar, wherever it is on the menu, whatever was open last ---------------- */
   {
     const { browser, page, errors } = await open({ sample: true });
-    const starts = await page.evaluate(() => import('./js/roles.js').then(m => [...m.ROLES, m.EVERYTHING].map(r => [r.id, m.startSection(r), m.menuSections(r)[0]])));
-    ok('every role, and Jack of Trades, starts on the calendar and has it as the first track', starts.length === 7 && starts.every(x => x[1] === 'bookings' && x[2] === 'bookings'), JSON.stringify(starts));
+    const starts = await page.evaluate(() => import('./js/roles.js').then(m => [...m.ROLES, m.EVERYTHING].map(r => [r.id, m.startSection(r), m.menuSections(r).map(id => m.nameIn(r, id)), m.menuSections(r).includes('bookings'), m.offMenu(r).map(id => m.nameIn(r, id))])));
+    ok('every role, and Jack of Trades, starts on the calendar and has it on its menu, in alphabetical order', starts.length === 7 && starts.every(x => x[1] === 'bookings' && x[3] && inOrder(x[2])), JSON.stringify(starts));
+    ok('every role’s menu and its bonus tracks are in alphabetical order by the names it shows (Jack of Trades has no bonus tracks)', starts.length === 7 && starts.every(x => inOrder(x[2]) && (x[0] === 'all' ? x[4].length === 0 : inOrder(x[4]))), JSON.stringify(starts.map(x => [x[0], x[2], x[4]])));
     for (const id of ['all', 'producer', 'manager', 'band', 'solo', 'scout', 'audiophile']) {
       // A new visit as this role, with a section saved by an older build as the one open last.
       await page.evaluate(x => { if (x === 'all') localStorage.removeItem('tourbook-role'); else localStorage.setItem('tourbook-role', x); localStorage.setItem('tourbook-tab', 'venues'); }, id);
       await page.reload(); await page.waitForSelector('#deck .dk-next'); await sleep(400);
       const at = await page.evaluate(() => ({ page: window.logiPage(), month: document.querySelectorAll('.bk-monthview').length, today: document.querySelectorAll('.bk-day.today').length, tab: localStorage.getItem('tourbook-tab'), sheets: document.querySelectorAll('.sheet, .tour-card').length }));
-      const first = (await sleeve(page)).ids[0];
-      ok(`${id}: a fresh open is the calendar, on this month with today marked, and the calendar is the first track`, at.page === 'bookings' && at.month === 1 && at.today === 1 && first === 'bookings' && at.sheets === 0, JSON.stringify({ ...at, first }));
+      const menu = await sleeve(page);
+      ok(`${id}: a fresh open is the calendar, on this month with today marked, and the calendar is on the menu, which is in alphabetical order`, at.page === 'bookings' && at.month === 1 && at.today === 1 && menu.ids.includes('bookings') && inOrder(menu.names) && at.sheets === 0, JSON.stringify({ ...at, names: menu.names }));
       ok(`${id}: the section saved by an older build is forgotten`, at.tab === null);
     }
     await page.evaluate(() => window.logiGo('venues')); await sleep(400);
@@ -480,7 +485,8 @@ const sleeve = async page => { await page.click('#deck .dk-list'); await page.wa
   const { browser, page, errors } = await open({ sample: true, tab: 'settings' });
   const R = await roles(page);
   ok('before a role is chosen, every section is on the menu', JSON.stringify((await sleeve(page)).ids) === JSON.stringify(R.menus.all));
-  ok('Your role is the first part of Settings', (await page.$$eval('.se-sec', d => d.map(x => x.dataset.s)))[0] === 'role');
+  const seNames = () => page.$$eval('.se-list .se-sec > summary .twirl-name', els => els.map(e => e.textContent));
+  ok('Your role is a part of Settings, the last: its parts are in alphabetical order', (await page.$$eval('.se-sec', d => d.map(x => x.dataset.s))).join() === 'about,backups,display,erase,help,billing,sample,profile,role' && inOrder(await seNames()), (await seNames()).join(','));
   ok('its line says no role is chosen', /Not chosen/.test(await page.textContent('#se-role summary')));
   await page.click('#se-role summary');
   await page.waitForSelector('#se-role .rp-card');
@@ -503,7 +509,7 @@ const sleeve = async page => { await page.click('#deck .dk-list'); await page.wa
     const s = await sleeve(page);
     ok(`${id}: the menu changes at once, and you stay on Settings`, JSON.stringify(s.ids) === JSON.stringify(R.menus[id]) && (await page.evaluate(() => window.logiPage())) === 'settings', s.ids.join(','));
     ok(`${id}: the rest are bonus tracks (the Audiophile has no Merch at all)`, s.bonus.length + s.ids.length === (id === 'audiophile' ? 12 : 13));
-    ok(`${id}: Settings is last on the menu`, s.ids[s.ids.length - 1] === 'settings');
+    ok(`${id}: the menu is in alphabetical order, Settings and My card in their places`, inOrder(s.names) && s.names[s.ids.indexOf('settings')] === 'Settings' && s.names[s.ids.indexOf('card')] === 'My card', s.names.join(','));
     ok(`${id}: Your role lists its bonus tracks and writes nothing stray under the cards`, (await stray()).length === 0 && (await page.locator('#se-role .rp-bonus').count()) === 1 && !/null|undefined/.test(await page.textContent('#se-role .rp-panel')), (await stray()).join('|'));
   }
   ok('a role without money says where fees went', await page.evaluate(() => import('./js/roles.js').then(m => { m.setRole('scout'); return new Promise(r => setTimeout(() => r(/Fees, deals and settlements are off/.test(document.getElementById('se-role').textContent)), 300)); })));
@@ -515,7 +521,7 @@ const sleeve = async page => { await page.click('#deck .dk-list'); await page.wa
   ok('…nor is it on the page', !/quotes|invoices/i.test(await page.textContent('#se-profile')) && /They go on your day sheets and on your contact card below\./.test(await page.textContent('#se-profile')));
   await page.evaluate(() => import('./js/roles.js').then(m => m.setRole('producer')));
   await sleep(300);
-  ok('a role with money has Quotes & invoices again, third as before', (await page.$$eval('#page details.se-sec', ds => ds.map(d => d.dataset.s)))[2] === 'billing' && /day sheets, quotes and invoices/.test(await page.textContent('#se-profile')));
+  ok('a role with money has Quotes & invoices again, sixth, in its alphabetical place as before', (await page.$$eval('#page details.se-sec', ds => ds.map(d => d.dataset.s)))[5] === 'billing' && inOrder(await seNames()) && /day sheets, quotes and invoices/.test(await page.textContent('#se-profile')));
   ok('the line says the role and its menu', new RegExp(`Producer · ${R.menus.producer.length} sections`).test(await page.textContent('#se-role summary')), await page.textContent('#se-role summary'));
 
   /* a section off the menu, from a link and from the sleeve */
@@ -553,7 +559,7 @@ const sleeve = async page => { await page.click('#deck .dk-list'); await page.wa
   ok('keyboard: ⏭ off a bonus track keeps the focus on ⏭', (await page.evaluate(() => window.logiPage())) === R.menus.audiophile[0] && await keyOn('dk-next'));
   await bonusByKeyboard('money');
   await page.focus('#deck .dk-prev'); await page.keyboard.press('Enter'); await sleep(600);
-  ok('keyboard: ⏮ off a bonus track keeps the focus on ⏮', (await page.evaluate(() => window.logiPage())) === 'settings' && await keyOn('dk-prev'));
+  ok('keyboard: ⏮ off a bonus track goes to the last track and keeps the focus on ⏮', R.menus.audiophile[5] === 'venues' && (await page.evaluate(() => window.logiPage())) === 'venues' && await keyOn('dk-prev'));
   await bonusByKeyboard('songs');
   await page.focus('#deck .dk-list'); await page.keyboard.press('Enter'); await page.waitForSelector('.dk-sheet'); await sleep(100);
   await page.focus('.dk-sheet .dk-sides [data-section="venues"]'); await page.keyboard.press('Enter'); await sleep(600);
@@ -616,7 +622,7 @@ const sleeve = async page => { await page.click('#deck .dk-list'); await page.wa
   ok('Jack of Trades says so as it is picked', (await page.textContent('.toast')).includes('Jack of Trades: the menu is set up for it. Nothing was deleted.'), await page.textContent('.toast'));
   ok('…keeps the focus on its card, checked', (await page.getAttribute('#se-role .rp-card[data-role="all"]', 'aria-checked')) === 'true' && await page.evaluate(() => document.activeElement && document.activeElement.dataset.role === 'all'));
   ok('…and its line names it', /Jack of Trades · 13 sections on the menu/.test(await page.textContent('#se-role summary')), await page.textContent('#se-role summary'));
-  ok('Jack of Trades puts every section back on the menu, My card with them', (await sleeve(page)).ids.length === 13 && (await sleeve(page)).ids.slice(-2).join() === 'card,settings');
+  ok('Jack of Trades puts every section back on the menu, My card with them, in alphabetical order', (await sleeve(page)).ids.length === 13 && (await sleeve(page)).ids.join() === ALL_IDS);
   ok('…kept as \'all\', the id Everything had', (await page.evaluate(() => localStorage.getItem('tourbook-role'))) === 'all');
   ok('no errors in the console', errors.length === 0, errors.slice(0, 5).join(' | '));
   await browser.close();

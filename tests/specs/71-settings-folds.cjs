@@ -39,10 +39,10 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await toSettings();
   ok('a new device: every section closed, nothing stored', same(await opened(), []) && same(await stored(), { open: [], left: null }), JSON.stringify(await stored()));
   await twirl('profile'); await twirl('display');
-  ok('opening sections remembers them', same(await opened(), ['profile', 'display']) && same((await stored()).open, ['display', 'profile']), JSON.stringify(await stored()));
+  ok('opening sections remembers them', same(await opened(), ['display', 'profile']) && same((await stored()).open, ['display', 'profile']), JSON.stringify(await stored()));
   await later(5 * MIN);
   await page.evaluate(() => import('./js/store.js').then(s => s.upsert('songs', { id: 't-fold', title: 'Fold Song' }))); await sleep(300);
-  ok('while you stay on Settings nothing closes: 5 minutes on, and the page drawn again after a change', same(await opened(), ['profile', 'display']) && same((await stored()).open, ['display', 'profile']) && (await stored()).left === null, JSON.stringify(await stored()));
+  ok('while you stay on Settings nothing closes: 5 minutes on, and the page drawn again after a change', same(await opened(), ['display', 'profile']) && same((await stored()).open, ['display', 'profile']) && (await stored()).left === null, JSON.stringify(await stored()));
 
   /* ------------------------------ leaving for another section ------------------------------ */
   await go(page, 'bookings');
@@ -50,7 +50,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   ok('leaving Settings notes the time', Math.abs(left - t) < 2000, String(left - t));
   await later(2 * MIN + 50000);
   await toSettings();
-  ok('back within 3 minutes (2:50): the sections are open as they were', same(await opened(), ['profile', 'display']) && same((await stored()).open, ['display', 'profile']), JSON.stringify(await opened()));
+  ok('back within 3 minutes (2:50): the sections are open as they were', same(await opened(), ['display', 'profile']) && same((await stored()).open, ['display', 'profile']), JSON.stringify(await opened()));
   ok('…and the time noted is let go once Settings shows', (await stored()).left === null);
   await go(page, 'venues');
   await later(3 * MIN);
@@ -93,7 +93,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   ok('closed while on Settings: the time is kept', Number((await stored()).left) > 0 && same((await stored()).open, ['about', 'profile']), JSON.stringify(await stored()));
   await later(MIN);
   await toSettings();
-  ok('opened again a minute later: the sections are open as they were', same(await opened(), ['profile', 'about']));
+  ok('opened again a minute later: the sections are open as they were', same(await opened(), ['about', 'profile']));
   await page.reload(); await page.waitForSelector('#deck .dk-next');
   await later(3 * MIN);
   await toSettings();
@@ -114,7 +114,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const openSection = id => page.evaluate(id => import('./js/pages/settings.js').then(m => m.openSettingsSection(id)), id);
   await twirl('profile'); await twirl('display');
   await go(page, 'bookings'); await later(MIN);
-  ok('openSettingsSection within 3 minutes opens the section and keeps the others', (await openSection('backups')) === true && same(await opened(), ['profile', 'backups', 'display']) && same((await stored()).open, ['backups', 'display', 'profile']), JSON.stringify(await stored()));
+  ok('openSettingsSection within 3 minutes opens the section and keeps the others', (await openSection('backups')) === true && same(await opened(), ['backups', 'display', 'profile']) && same((await stored()).open, ['backups', 'display', 'profile']), JSON.stringify(await stored()));
   ok('…with the focus on its title', (await page.evaluate(() => document.activeElement.id)) === 'se-backups-sum');
   await go(page, 'bookings'); await later(3 * MIN);
   await page.evaluate(() => { // About's open state at each change of the page, from its first draw
@@ -125,7 +125,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   ok('openSettingsSection after 3 minutes opens only the section it is asked for', (await openSection('about')) === true && same(await opened(), ['about']) && same((await stored()).open, ['about']), JSON.stringify([await opened(), await stored()]));
   const drawn = await page.evaluate(() => { window.__obs.disconnect(); return window.__log; });
   ok('…drawn open from its first draw, not closed then opened', drawn[0] === true, JSON.stringify(drawn));
-  ok('…already on Settings, it opens one more and closes nothing', (await openSection('help')) === true && same(await opened(), ['help', 'about']));
+  ok('…already on Settings, it opens one more and closes nothing', (await openSection('help')) === true && same(await opened(), ['about', 'help']));
 
   /* ------------------------------ in the middle of something ------------------------------ */
   // Tourbook in the background to fetch something (the rest of an IBAN from the bank's app, a code from mail): that is
@@ -172,7 +172,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await twirl('profile'); await twirl('billing'); await twirl('display');
   await page.evaluate(() => { document.activeElement.blur(); scrollTo(0, document.documentElement.scrollHeight); }); await sleep(200);
   await away();
-  const w2 = await where('se-profile');
+  const w2 = await where('se-display'); // the first of the three on the page
   ok('…with no focus in a section: the first section that was open is under the section menu and on screen', w2.top >= w2.deck && w2.top < w2.h - 40 && same(await opened(), []), JSON.stringify(w2));
   await page.setViewportSize({ width: 420, height: 900 }); await sleep(200);
 

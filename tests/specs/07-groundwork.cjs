@@ -491,7 +491,7 @@ const sheetNamed = (page, t) => page.locator(`.sheet[aria-label="${t}"]`);
       needs: Object.fromEntries(['', 'all', 'producer', 'manager', 'band', 'solo', 'scout', 'audiophile'].map(id => [id, r.roleNeedsLicence(id)])),
       paid: r.SECTIONS.filter(r.sectionNeedsLicence), unknown: r.sectionNeedsLicence('nowhere'), card: r.sectionNeedsLicence('card'),
     })));
-    ok('FREE_SECTIONS are the Audiophile’s own menu', same(roles.free, roles.menu) && roles.freeRole === 'audiophile', JSON.stringify(roles.menu));
+    ok('FREE_SECTIONS are the Audiophile’s own menu', same([...roles.free].sort(), [...roles.menu].sort()) && roles.freeRole === 'audiophile', JSON.stringify(roles.menu));
     ok('every role but the Audiophile needs a licence: none chosen, Jack of Trades and the other five', Object.entries(roles.needs).every(([id, v]) => v === (id !== 'audiophile')), JSON.stringify(roles.needs));
     ok('My card needs no licence (item 14: free in every role, the free Audiophile too), and it is in FREE_SECTIONS', roles.card === false && roles.free.includes('card'), JSON.stringify(roles.free));
     ok('exactly seven sections need a licence (People, Songs, Studio log, Backline, Money, Merch, Insurance); an unknown one none', same(roles.paid, ['people', 'songs', 'sessions', 'backline', 'money', 'merch', 'insurance']) && roles.unknown === false, JSON.stringify(roles.paid));

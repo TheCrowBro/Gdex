@@ -87,9 +87,9 @@ const printed = async (page, click) => {
   ok('members are stored on the act, in order', JSON.stringify(a.members) === '["s-maya","s-dee"]', JSON.stringify(a.members));
   const membersText = await page.textContent('#ac-members');
   ok('members show with their role', /Maya Brooks/.test(membersText) && /FOH engineer/.test(membersText));
-  ok('the head: More beside ✎ Edit, Delete last', (await page.locator('.ac-view .page-head .more-head > *').evaluateAll(els => els.map(e => e.id || e.className).join('|'))).endsWith('|ac-edit') && (await moreNames(page, '.ac-view .page-head')).slice(-1)[0] === 'Delete this act');
+  ok('the head: More beside ✎ Edit, with Delete in it', (await page.locator('.ac-view .page-head .more-head > *').evaluateAll(els => els.map(e => e.id || e.className).join('|'))).endsWith('|ac-edit') && (await moreNames(page, '.ac-view .page-head')).includes('Delete this act'));
   await page.evaluate(() => { window.__mailto = null; const click = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (/^mailto:/.test(this.href)) { window.__mailto = this.href; return; } return click.call(this); }; });
-  ok('two members with email: Email the band is under More', (await moreNames(page, '.ac-view .page-head'))[0] === 'Email the band');
+  ok('two members with email: Email the band is under More', (await moreNames(page, '.ac-view .page-head')).includes('Email the band'));
   await moreTool(page, 'Email the band', '.ac-view .page-head');
   ok('…and opens an email to them both', /maya@example\.com,dee@example\.com/.test(await page.evaluate(() => window.__mailto || '')), await page.evaluate(() => window.__mailto));
   await page.click('button[aria-label="Take Dee Okafor out of The Test Pilots"]');

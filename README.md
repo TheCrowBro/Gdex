@@ -33,17 +33,17 @@ may rename on GitHub; nothing here depends on the repository's name.
 
 The first time Tourbook opens, it asks who's using it: **Jack of Trades** (Master of None: a bit of all of it), or
 **producer, manager, band, solo artist, scout or audiophile**. Each gets its own menu and pages. Tourbook always opens
-on the calendar, the first track on every menu:
+on the calendar, and every menu is in alphabetical order (with My card and Settings on each):
 
 | Role | Menu (Side A, then Side B) | What changes |
 |---|---|---|
-| 🧰 Jack of Trades (Master of None) | Bookings · Acts · People · Songs · Studio log · Backline · Venues · Money · Merch · Tools · Insurance | Every section on the menu and every box on a booking's page, as Tourbook has always been. Close the question without picking and this is what you get. |
-| 🎛️ Producer | Bookings · Studio log · Songs · Artists · Backline · Money · Merch · People · Venues · Tools | + New starts a studio session; a session opens with the clock and take log; Tools opens on tap tempo; each artist's merch is counted apart. |
-| 💼 Manager | Bookings · Roster · Backline · Money · Merch · People · Venues · Insurance | A show opens with the deal and the advance checklist; new people start as industry contacts; each act's merch is counted apart. |
-| 🥁 Band | Bookings · Songs · Backline · Tools · Bands · Money · Merch · People · Venues | A show opens with the running order and setlist; Songs opens on your setlists. |
-| 🎤 Solo artist | Bookings · Songs · Money · Merch · My act · Venues · People · Tools | A show opens with the deal and setlist; private gigs (weddings, parties) are shows too. |
-| 🔭 Scout | Shows · Acts · People · Venues · Merch | Acts sorted by your latest score; after a show Tourbook asks if you saw them and takes your score; no fees or settlements. |
-| 🎧 Audiophile | Gigs · Bands · Venues · Tools | Bands you've seen, most recent first; after a gig Tourbook asks if you saw them and takes your score; Tools opens on the sound meter; no fees. A gig keeps your tickets: take a photo of a paper ticket or add the e-ticket (a picture or a PDF), and show it full screen at the door. Free, for personal use, not for work. |
+| 🧰 Jack of Trades (Master of None) | Acts · Backline · Bookings · Insurance · Merch · Money · People · Songs · Studio log · Tools · Venues | Every section on the menu and every box on a booking's page, as Tourbook has always been. Close the question without picking and this is what you get. |
+| 🎛️ Producer | Artists · Backline · Bookings · Merch · Money · People · Songs · Studio log · Tools · Venues | + New starts a studio session; a session opens with the clock and take log; Tools opens on tap tempo; each artist's merch is counted apart. |
+| 💼 Manager | Backline · Bookings · Insurance · Merch · Money · People · Roster · Venues | A show opens with the deal and the advance checklist; new people start as industry contacts; each act's merch is counted apart. |
+| 🥁 Band | Backline · Bands · Bookings · Merch · Money · People · Songs · Tools · Venues | A show opens with the running order and setlist; Songs opens on your setlists. |
+| 🎤 Solo artist | Bookings · Merch · Money · My act · People · Songs · Tools · Venues | A show opens with the deal and setlist; private gigs (weddings, parties) are shows too. |
+| 🔭 Scout | Acts · Merch · People · Shows · Venues | Acts sorted by your latest score; after a show Tourbook asks if you saw them and takes your score; no fees or settlements. |
+| 🎧 Audiophile | Bands · Gigs · Tools · Venues | Bands you've seen, most recent first; after a gig Tourbook asks if you saw them and takes your score; Tools opens on the sound meter; no fees. A gig keeps your tickets: take a photo of a paper ticket or add the e-ticket (a picture or a PDF), and show it full screen at the door. Free, for personal use, not for work. |
 
 **Every role starts with its first booking.** The first time Tourbook opens on a phone or computer with nothing in it
 yet, it walks you through three things for the role you pick, each with its own form, then a short tour of the app:

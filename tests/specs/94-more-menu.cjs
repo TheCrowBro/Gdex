@@ -66,7 +66,7 @@ const openMore = async (page, scope = '#page') => { await page.click(`${scope} .
   /* ---------------- Backline ---------------- */
   await go(page, 'backline');
   ok('Backline: title · More · + Add', await page.evaluate(() => { const k = [...document.querySelectorAll('#page .bl-head .more-btn, #page .bl-head #bl-add')]; return k.length === 2 && k[0].classList.contains('more-btn'); }));
-  ok('Backline’s More is named "More backline tools" and holds Gear care, Inventory and CSV', (await page.getAttribute('#page .more-btn', 'aria-label')) === 'More backline tools' && (await moreNames(page)).join() === 'Gear care,Inventory,CSV');
+  ok('Backline’s More is named "More backline tools" and holds CSV, Gear care and Inventory, in alphabetical order', (await page.getAttribute('#page .more-btn', 'aria-label')) === 'More backline tools' && (await moreNames(page)).join() === 'CSV,Gear care,Inventory');
   ok('the old row of Inventory and CSV buttons is gone', (await page.locator('#page .bl-docs').count()) === 0);
   await moreTool(page, 'Inventory');
   await page.waitForSelector('.sheet[aria-label="Backline inventory"]');
@@ -89,7 +89,8 @@ const openMore = async (page, scope = '#page') => { await page.click(`${scope} .
 
   /* ---------------- People ---------------- */
   await go(page, 'people');
-  ok('People: title · More · + Add, More named "More people tools"', (await page.getAttribute('#page .page-head .more-btn', 'aria-label')) === 'More people tools' && (await moreNames(page)).at(-1) === 'Save everyone as contacts');
+  const ppMore = await moreNames(page);
+  ok('People: title · More · + Add, More named "More people tools", its tools in alphabetical order', (await page.getAttribute('#page .page-head .more-btn', 'aria-label')) === 'More people tools' && ppMore.join() === 'Import contacts,Save everyone as contacts,Who’s away', ppMore.join());
   ok('the old Save as contacts button at the foot is gone', (await page.locator('#page .pp-foot').count()) === 0);
 
   /* ---------------- flipped above, and a narrow phone with extra-large text ---------------- */

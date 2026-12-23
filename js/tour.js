@@ -42,7 +42,7 @@ export const STOP_TEXT = {
   insurance: 'Your policies and what they cover, next to the backline they insure.',
   card: 'Your contact card as a big QR code: someone scans it with their phone camera to save your number and email. Share it, save it as a file or show it big.',
 };
-const MAX_STOPS = 5; // the tour stays about a minute: the first sections on the menu
+const MAX_STOPS = 5; // the tour stays about a minute: the role's first sections, as js/roles.js lists them
 // Which section menu is in use (Menu → Text size, theme & section menu). js/a11y.js imports this module, so it is read from what a11y.js
 // leaves on the page (data-menu: the choice in use, also when storage could not keep it), else from storage.
 const menuKind = () => {
@@ -58,7 +58,8 @@ const listWords = list => (list.length < 2 ? list.join('') : `${list.slice(0, -1
 export function welcomeSteps({ skip = [] } = {}) {
   const r = role(), menu = menuSections(r), stopsOn = menu.filter(id => id !== 'settings');
   const own = new Map((r.tour || []).filter(s => stopsOn.includes(s.id)).map(s => [s.id, s.text]));
-  const stops = (own.size ? [...own.keys()] : stopsOn).filter(id => !skip.includes(id)).slice(0, MAX_STOPS);
+  // The stops go by what matters most to the role (its sections as listed in js/roles.js), not by name as the menu does.
+  const stops = (own.size ? [...own.keys()] : r.sections.filter(id => stopsOn.includes(id))).filter(id => !skip.includes(id)).slice(0, MAX_STOPS);
   const bonus = offMenu(r).map(id => sectionName(id, NAMES[id]));
   const sideA = Math.ceil(menu.length / 2);
   return [

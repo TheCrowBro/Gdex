@@ -89,7 +89,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     await page.evaluate(() => import('./js/roles.js').then(r => r.setRole('producer'))); await sleep(200);
     await go(page, 'settings'); await sleep(300);
     const set = await page.evaluate(() => ({ parts: [...document.querySelectorAll('.se-sec')].map(d => d.id).join(','), about: document.querySelector('#se-about .twirl-name').textContent, sub: document.querySelector('#se-about .se-sub').textContent, role: document.querySelector('#se-role .se-sub').textContent }));
-    ok('Settings shows About and its nine parts', set.about === 'About' && set.parts === 'se-role,se-profile,se-billing,se-backups,se-display,se-help,se-sample,se-about,se-erase', JSON.stringify(set));
+    ok('Settings shows About and its nine parts, in alphabetical order', set.about === 'About' && set.parts === 'se-about,se-backups,se-display,se-erase,se-help,se-billing,se-sample,se-profile,se-role', JSON.stringify(set));
     ok('…About’s closed line is today’s, and Your role’s says nothing of a licence', /· your data stays on this device$/.test(set.sub) && !/free|licen|read-only/i.test(set.role), JSON.stringify(set));
     await page.evaluate(() => { const d = document.getElementById('se-about'); d.open = true; }); await sleep(300);
     const about = await page.evaluate(() => ({ panel: document.querySelectorAll('.licence-panel').length, where: document.querySelector('#se-about .se-where').textContent, terms: document.querySelectorAll('#se-about a[href="terms.html"]').length }));

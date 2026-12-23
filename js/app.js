@@ -33,8 +33,8 @@ document.getElementById('searchBtn')?.addEventListener('click', () => openSearch
 // ☰ opens the menu (js/menu.js, fetched on the first tap): a panel from the side whose rows are in index.html and keep
 // the ids the top bar's buttons had (#helpBtn, #installBtn, #displayBtn, #cloudBtn: wired here and below as they were),
 // then Settings. The menu closes itself before a row does its work.
-// Rows other features add: list them here, { id, ico, name, sub, run }, in the order they go between Backups and
-// Settings; run() is called once the menu has closed. For example
+// Rows other features add: list them here, { id, ico, name, sub, run }, and js/menu.js puts them in
+// their places by name; run() is called once the menu has closed. For example
 //   { id: 'feedbackBtn', ico: '✉', name: 'Send feedback', sub: 'Report a problem or suggest something', run: () => import('./feedback.js').then(m => m.openFeedback()) },
 //   { id: 'whatsNewBtn', ico: '✨', name: 'What’s new', sub: 'The latest changes', run: () => import('./whats-new.js').then(m => m.showWhatsNew()) },
 // Rows after the built-in ones (js/menu.js setExtraRows): feedback and the release notes, each fetched on the first tap.
@@ -72,7 +72,7 @@ const ALL_TABS = [
   section('merch', 'Merch', '👕', () => import('./pages/merch.js').then(m => m.merch), many('merch', 'item', 'items')),
   section('tools', 'Tools', '🎚️', () => import('./pages/tools.js').then(m => m.tools), () => ({ n: 5, one: 'tool', many: 'tools' })),
   section('insurance', 'Insurance', '🛡️', () => import('./pages/insurance.js').then(m => m.insurance), many('insurance', 'policy', 'policies')),
-  section('card', 'My card', '🪪', () => import('./pages/card.js').then(m => m.card)), // the contact card as a big QR code, on every menu just before Settings
+  section('card', 'My card', '🪪', () => import('./pages/card.js').then(m => m.card)), // the contact card as a big QR code, on every menu
   section('settings', 'Settings', '⚙️', () => import('./pages/settings.js').then(m => m.settings)),
 ];
 const BASE = new Map(ALL_TABS.map(t => [t.id, t.label])); // each section's own name; a role may call it something else
