@@ -42,7 +42,7 @@ export const PLUS = [
   { n: 45, place: 'backline', id: 'px-cases', ico: '🧳', label: 'Case list', sub: 'What’s in each case, and what it weighs', roles: WORK, when: () => db.gear.length > 0, file: './cases.js', fn: 'openCases', ready: false },
   { n: 46, place: 'backline', id: 'px-loans', ico: '🤝', label: 'Loan log', sub: 'Who has your gear, and when it’s due', roles: null, when: () => db.gear.length > 0, file: './loans.js', fn: 'openLoans', ready: false },
   { n: 49, place: 'money', id: 'px-commission', ico: '🤵', label: 'Commission', sub: 'What a manager or agent is owed', roles: WORK, file: './commission.js', fn: 'openCommission', ready: false },
-  { n: 50, place: 'money', id: 'px-tax', ico: '🗂️', label: 'Tax pack', sub: 'The year’s records in one download', roles: WORK, file: './tax-pack.js', fn: 'openTaxPack', ready: false },
+  { n: 50, place: 'money', id: 'px-tax', ico: '🗂️', label: 'Tax pack', sub: 'The year’s records in one download', roles: WORK, file: './tax-pack.js', fn: 'openTaxPack', ready: true },
   { n: 56, place: 'card', id: 'px-tip', ico: '💸', label: 'Tip jar', sub: 'A QR code for the stage or merch table', roles: WORK, file: './tip-jar.js', fn: 'openTipJar', ready: false },
   { n: 58, place: 'acts', id: 'px-scouting', ico: '🔭', label: 'Scouting board', sub: 'Acts side by side, from watching to signed', roles: ['all', 'scout', 'producer', 'manager'], when: () => db.acts.length > 0, file: './scouting.js', fn: 'openScouting', ready: false },
   { n: 59, place: 'acts', id: 'px-buddies', ico: '🍻', label: 'Gig buddies', sub: 'Who you went with, and who owes what', roles: FANS, file: './buddies.js', fn: 'openBuddies', ready: false },

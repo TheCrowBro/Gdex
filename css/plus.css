@@ -471,6 +471,8 @@ body.sv-open { overflow: hidden; }
 /* end b19 */
 
 /* b20 tax pack */
+.tp .twirl { margin: 0; } .tp .twirl > summary { grid-template-columns: minmax(0, 1fr) auto; }
+.tp-missing h3 { margin-bottom: 6px; } .tp-missing .due-line { margin-bottom: 0; } .tp-missing p { padding-top: 8px; }
 
 /* end b20 */
 

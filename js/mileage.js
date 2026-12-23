@@ -174,13 +174,17 @@ function openRate() {
 
 /* ------------------------------- for the accountant ------------------------------- */
 const tx = v => { const s = text(v); return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; }; // text a spreadsheet must not run as a formula
-async function exportTrips(year, list) {
+// The spreadsheet's rows, one a trip in the list's order, the headings first (also for the tax pack).
+export function tripSheet(list) {
   const rows = [['Date', 'From', 'To', 'There and back', 'Purpose', 'Booking', 'Act', 'Distance', 'Unit', 'Distance is', 'Rate', 'Value', 'Currency']];
-  for (const t of list.slice().reverse()) {
+  for (const t of list) {
     const b = store.byId('bookings', t.bookingId), c = docCur(t);
     rows.push([dayOf(t), tx(t.from), tx(t.to), t.back === true ? 'yes' : 'no', tx(t.purpose), tx(b ? bookingTitle(b) : ''), tx(actName(t.actId)), Math.round(tripDistance(t) * 10) / 10, unitOf(t), t.about === true ? 'estimated' : 'entered', num(t.rate) || '', num(t.rate) ? tripValue(t).toFixed(2) : '', tx(c.code || c.sym)]);
   }
-  if (await saveFile('\ufeff' + csv(rows), `tourbook-mileage-${year}.csv`, 'text/csv')) toast(`${plural(list.length, 'trip')} exported`);
+  return rows;
+}
+async function exportTrips(year, list) {
+  if (await saveFile('\ufeff' + csv(tripSheet(list.slice().reverse())), `tourbook-mileage-${year}.csv`, 'text/csv')) toast(`${plural(list.length, 'trip')} exported`);
 }
 
 /* ------------------------------- the sheet ------------------------------- */
