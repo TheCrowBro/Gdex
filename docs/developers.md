@@ -2405,6 +2405,18 @@ Their lines in `js/plus.js` are numbered 31 to 60. New lists: `docs` (when docum
 <!-- end b17 -->
 
 <!-- b18 compare offers -->
+### Compare offers (`js/compare.js`, `openCompare()`, Bookings → ⋯ More)
+
+Nothing is stored. Two or three shows ahead, holds and offers first (the second pick is the same act's when it has one). Left for you =
+`dealPays` at the tickets typed (never more than the room: the deal's capacity, else the booking's, else the venue's) − `settle(b).costs`,
+so it is what the settlement would say with no merch. So:
+
+* The deal decides while the show has one, unless its invoice or quote is in another currency: that amount is then what is offered, flat.
+* A show with no deal, or a door deal with no ticket price, stops the comparison and says what to add.
+* Money in more than one currency is shown per show, and never subtracted.
+* Who is ahead is counted ticket by ticket from none to the largest room (500 when a room's size is not known).
+* How far is `legLine` from the act's agreed show just before, else from Mileage's starting place: `leg` takes `{ geo }` for that.
+* `tests/specs/y18-compare.cjs`.
 
 <!-- end b18 -->
 

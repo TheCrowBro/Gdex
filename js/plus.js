@@ -29,7 +29,7 @@ export const PLUS = [
   { n: 29, place: 'acts', id: 'px-year', ico: '🎆', label: 'Your year in gigs', sub: 'Bands, venues and top scores, to share', roles: FANS, when: () => db.acts.some(a => a && Array.isArray(a.seen) && a.seen.length > 0), file: './year.js', fn: 'openYear', ready: true },
   // The next thirty (docs/developers.md).
   { n: 35, place: 'calendar', id: 'px-rehearse', ico: '🎯', label: 'Rehearsal planner', sub: 'What to run next time, and for how long', roles: WORK, file: './rehearsal-plan.js', fn: 'openRehearsalPlan', ready: false },
-  { n: 48, place: 'calendar', id: 'px-compare', ico: '⚖️', label: 'Compare offers', sub: 'Two deals side by side', roles: WORK, file: './compare.js', fn: 'openCompare', ready: false },
+  { n: 48, place: 'calendar', id: 'px-compare', ico: '⚖️', label: 'Compare offers', sub: 'Two deals side by side, and which leaves you more', roles: WORK, file: './compare.js', fn: 'openCompare', ready: true },
   { n: 55, place: 'calendar', id: 'px-next', ico: '📣', label: 'Next shows text', sub: 'Your dates, ready to paste anywhere', roles: WORK, file: './next-shows.js', fn: 'openNextShows', ready: false },
   { n: 39, place: 'booking', id: 'px-calls', ico: '🪪', label: 'Call sheets', sub: 'Each person’s own times, to send them', roles: WORK, when: b => (b.people || []).length > 0 && b.status !== 'cancelled', file: './call-sheets.js', fn: 'openCallSheets', ready: false },
   { n: 54, place: 'booking', id: 'px-poster', ico: '🖼️', label: 'Show poster', sub: 'A picture of this show to share', roles: WORK, when: b => b.kind === 'show' && !!b.date && b.status !== 'cancelled', file: './poster.js', fn: 'openPoster', ready: false },
