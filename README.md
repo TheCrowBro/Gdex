@@ -321,7 +321,7 @@ says where it stands in one line, and a reminder shows only when something is du
 ## Keep your things safe
 
 - **Deleted something by mistake?** Settings → Backups → **Recently deleted** brings it back, for 30 days, on the device you deleted
-  it on.
+  it on. A cost, a guest or an invoice you take off a booking is not kept there.
 - **Everything stays on this device.** Nothing leaves it except what you turn on or use: a venue's map and address
   search (OpenStreetMap); Google, from the moment you tap Connect Google Drive… (once connected, Drive syncs by itself);
   and, once licences are switched on, a working role's licence checks. The [privacy page](privacy.html) says in plain

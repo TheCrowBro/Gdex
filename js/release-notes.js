@@ -41,6 +41,7 @@ export const NOTES = [
       'Loan log: see who has your gear, and when it’s due back.',
       'Scouting board: follow acts from Watching to Signed.',
       'Gig buddies: note who came, and split the ticket cost.',
+      'Recently deleted is under Settings → Backups. It doesn’t keep a cost, guest or invoice you take off a booking.',
       'The terms and the privacy policy now cover the new tools.',
     ],
   },
