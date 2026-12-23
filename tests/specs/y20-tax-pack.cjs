@@ -69,13 +69,15 @@ const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
   ok('the tax year before', (await page.locator(S + ' .mn-year-now').innerText()) === '2025/26' && /1 cost has no receipt/.test(await text()));
   await page.keyboard.press('Escape'); await sleep(200);
 
-  // The commission, when js/commission.js has rows (a stand-in here): both calendar years' rows that fall in the tax year.
-  await page.route('**/js/commission.js*', r => r.fulfill({ contentType: 'text/javascript', body: 'export function openCommission() {} export const commissionRows = y => globalThis.noCommission ? [] : [["Date", "Who", "Amount"], [`${y}-01-10`, "=x", "-5.00"], [`${y}-05-10`, "Sam", "50.00"]];' }));
+  // The commission (js/commission.js): both calendar years' rows that fall in the tax year, and none from before it.
+  await page.clock.setFixedTime(new Date('2027-02-01T12:00:00')); await licenceAt(page);
+  await page.evaluate(() => import('./js/store.js').then(s => s.update(d => { d.billing = { ...d.billing, commission: { name: '=x', rate: 10, on: 'gross' } };
+    d.bookings.push({ id: 'b-jan', kind: 'show', status: 'done', date: '2027-01-10', title: 'January', updatedAt: 1, deal: { type: 'guarantee', fee: 200 } }); })));
   await page.reload(); await page.waitForSelector('#deck .dk-next'); await go(page, 'money'); await moreTool(page, 'Tax pack'); await page.waitForSelector(S + ' .tp-in'); await sleep(300);
   const [d2] = await Promise.all([page.waitForEvent('download'), page.click('#tp-make')]), com = fs.readFileSync(await d2.path(), 'latin1');
-  ok('the commission goes in, for the tax year, text guarded and amounts as they are', /commission\.csv/.test(com) && /2026-05-10,Sam,50\.00\n2027-01-10,'=x,-5\.00/.test(com) && !/2026-01-10/.test(com));
+  ok('the commission goes in, for the tax year, text guarded and amounts as they are', /commission\.csv/.test(com) && /2026-05-02,[^\n]*,'=x,10,[^\n]*,50\.00,GBP/.test(com) && /2027-01-10,January,[^\n]*,'=x,10,[^\n]*,20\.00,GBP/.test(com) && !/2026-03-20,Before April,[^\n]*,'=x/.test(com), (com.match(/Date,Show,Act,Who[\s\S]{0,500}/) || [''])[0]);
   await page.keyboard.press('Escape'); await sleep(200);
-  await page.evaluate(() => import('./js/store.js').then(s => { globalThis.noCommission = true; s.update(d => { d.bookings.length = 0; d.trips.length = 0; d.merchlog.length = 0; }); return import('./js/tax-pack.js').then(m => m.openTaxPack({ year: 2026 })); }));
+  await page.evaluate(() => import('./js/store.js').then(s => { s.update(d => { d.bookings.length = 0; d.trips.length = 0; d.merchlog.length = 0; }); return import('./js/tax-pack.js').then(m => m.openTaxPack({ year: 2026 })); }));
   await page.waitForSelector(S);
   ok('with nothing yet: one sentence, one button', (await page.locator(S + ' .empty').count()) === 1 && (await page.locator(S + ' .btn.primary').count()) === 1 && !(await page.locator('#tp-make').count()));
   ok('no errors in the console', !errors.length, errors.join(' | '));

@@ -19,7 +19,8 @@ const openMore = async (page, scope = '#page') => { await page.click(`${scope} .
   ok('More: aria-haspopup=menu, aria-expanded=false, named "More calendar tools"', (await page.getAttribute(btn, 'aria-haspopup')) === 'menu' && (await page.getAttribute(btn, 'aria-expanded')) === 'false' && (await page.getAttribute(btn, 'aria-label')) === 'More calendar tools');
   await openMore(page);
   ok('the menu opens: role=menu with the button’s name, aria-expanded=true', (await page.getAttribute('.more-menu', 'role')) === 'menu' && (await page.getAttribute('.more-menu', 'aria-label')) === 'More calendar tools' && (await page.getAttribute(btn, 'aria-expanded')) === 'true');
-  const item = await page.$eval('.more-menu [role=menuitem]', el => ({ name: document.getElementById(el.getAttribute('aria-labelledby')).textContent, sub: document.getElementById(el.getAttribute('aria-describedby'))?.textContent || '', ico: el.querySelector('.more-ico').textContent, h: el.getBoundingClientRect().height, focused: document.activeElement === el }));
+  const items = await page.$$eval('.more-menu [role=menuitem]', els => els.map(el => ({ name: document.getElementById(el.getAttribute('aria-labelledby')).textContent, sub: document.getElementById(el.getAttribute('aria-describedby'))?.textContent || '', ico: el.querySelector('.more-ico').textContent, h: el.getBoundingClientRect().height, focused: document.activeElement === el })));
+  const item = { ...items.find(x => x.name === 'Export calendar'), focused: items[0].focused };
   ok('its row: 📆 Export calendar, named by its name alone, a line under it', item.name === 'Export calendar' && item.ico === '📆' && /calendar file/.test(item.sub), JSON.stringify(item));
   ok('rows are at least 52 px tall', item.h >= 52, String(item.h));
   ok('the focus is on the first item', item.focused);
