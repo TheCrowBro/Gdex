@@ -50,7 +50,7 @@ const role = (page, id) => page.evaluate(x => import('./js/roles.js').then(m => 
   await sh.locator('#cp-slide').fill('100'); await sleep(80);
   ok('the slider and the box are one number', (await sh.locator('#cp-sold').inputValue()) === '100' && (await answer()) === 'At 100 sold, The Fox leaves you $200 more', await answer());
   await sold(450);
-  ok('no more than the room holds, and it says so', (await line(0, 'Fee')) === '$2,100' && /Full at 300/.test(await flat(card(0))), await flat(card(0)));
+  ok('no more than the room holds, and it says so', (await line(0, 'Fee')) === '$2,100 Full at 300', await flat(card(0)));
   await sold(''); ok('an empty box is none sold', /^With none sold, The Fox leaves you \$600 more$/.test(await answer()), await answer());
   await sold(200); await page.keyboard.press('Tab');
 
@@ -72,7 +72,7 @@ const role = (page, id) => page.evaluate(x => import('./js/roles.js').then(m => 
   ok('three: the best against the next best', (await answer()) === 'At 90 sold, The Gate leaves you $640 more than The Fox, the next best', await answer());
   ok('…and who is ahead at each crowd', /^The Fox is ahead up to 49 sold, level at 50, The Gate from 51 to 242, The Anchor from 243\.$/.test(await even()), await even());
   await sh.locator('#cp-third').click(); await sleep(150); ok('back to two', (await sh.locator('.cp-card').count()) === 2);
-  await card(0).locator('select').selectOption('oG'); await sleep(150);
+  await card(0).locator('select').focus(); await card(0).locator('select').selectOption('oG'); await sleep(150);
   ok('another show is picked in its place, and the focus stays', /^At 90 sold, The Gate/.test(await answer()) && await card(0).locator('select').evaluate(e => e === document.activeElement), await answer());
   ok('a show is never against itself', await card(1).locator('option[value=oG]').isDisabled());
 
