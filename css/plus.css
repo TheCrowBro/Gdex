@@ -524,6 +524,9 @@ body.sv-open { overflow: hidden; }
 /* end b14 */
 
 /* b15 case list */
+.cl-sum, .cl .note, .cl .due-line, .cl .twirl, .cl .twirl p { margin: 0; } .cl-sum { font-weight: 600; }
+.cl .twirl > summary { grid-template-columns: auto minmax(0, 1fr) auto; } .cl-row.card { width: 100%; margin: 0; } .cl-form fieldset, .cl-form .check span { min-width: 0; white-space: normal; overflow-wrap: anywhere; } .cl-form .check em { white-space: normal; } .cl p { overflow-wrap: anywhere; }
+.cs-paper .cl-doc tr.cl-case td { font-weight: 700; background: color-mix(in srgb, var(--paper-ink) 7%, transparent); }
 
 /* end b15 */
 

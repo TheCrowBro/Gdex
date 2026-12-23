@@ -22,7 +22,7 @@ const months = (day, n) => { const [y, m, d] = day.split('-').map(Number), last 
 
   // Nothing yet: nothing on the page or the item's sheet, one sentence and one button in the tool
   await go(page, 'backline');
-  ok('Backline’s More has Gear care', (await moreNames(page)).join() === 'CSV,Gear care,Inventory,Loan log', (await moreNames(page)).join());
+  ok('Backline’s More has Gear care', (await moreNames(page)).join() === 'Case list,CSV,Gear care,Inventory,Loan log', (await moreNames(page)).join());
   ok('no care: no line on the page', (await page.locator('.due-line').count()) === 0);
   await item();
   ok('no care: no line on the item’s sheet', !/\bCare\b/.test(await topSheet(page).locator('.bl-kv').innerText()));
