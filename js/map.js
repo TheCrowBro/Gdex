@@ -4,11 +4,11 @@ import { h, safeUrl } from './util.js';
 const ZOOM = 16;
 
 export const hasGeo = v => v && Number.isFinite(Number(v.lat)) && Number.isFinite(Number(v.lon)) && v.lat !== '' && v.lon !== '';
-export const dest = v => (hasGeo(v.geo) ? `${v.geo.lat},${v.geo.lon}` : (v.address || '').replace(/\n/g, ', '));
+export const dest = v => (hasGeo(v.geo) ? `${v.geo.lat},${v.geo.lon}` : String(v.address || '').replace(/\n/g, ', '));
 
 export const googleUrl = v => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dest(v))}`;
 export const directionsUrl = v => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest(v))}`;
-export const appleUrl = v => `https://maps.apple.com/?q=${encodeURIComponent(v.name || 'Venue')}&ll=${hasGeo(v.geo) ? v.geo.lat + ',' + v.geo.lon : ''}&address=${encodeURIComponent((v.address || '').replace(/\n/g, ', '))}`;
+export const appleUrl = v => `https://maps.apple.com/?q=${encodeURIComponent(v.name || 'Venue')}&ll=${hasGeo(v.geo) ? v.geo.lat + ',' + v.geo.lon : ''}&address=${encodeURIComponent(String(v.address || '').replace(/\n/g, ', '))}`;
 
 // Pull coordinates out of a pasted Google/Apple/OSM map link ("@51.5,-0.12", "q=51.5,-0.12", "!3d51.5!4d-0.12").
 export function parseMapLink(url) {
