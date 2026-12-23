@@ -2666,6 +2666,15 @@ still to come (`model.comingUp`), as text to paste. Holds, offers, cancelled sho
 
 <!-- b29 gig buddies -->
 
+#### Gig buddies (`js/buddies.js`)
+
+Acts → ⋯ More for the roles that go to gigs (`FANS`), and one line in the Audiophile's Tickets box (`buddyLine`).
+`booking.buddies` is `[{ id, personId, name, owes, paid, currency, code, country }]`; `buddiesOf(b)` reads whatever is stored
+and every write goes through it. `owes` stays once `paid` is ticked; its currency is the one it was split in (`docCur`: none
+stored is yours), and sums are kept per currency. The even split counts you as one of the group. A person deleted from People
+leaves the name behind (js/store.js); a duplicated booking has no buddies. "Seen n gigs with" counts a day at a place once, up to
+today. `seenWith(a, s)` names who a time seen was with, never what they owe. `tests/specs/y29-buddies.cjs`.
+
 <!-- end b29 -->
 
 <!-- b30 recently deleted -->

@@ -5,6 +5,7 @@
 import { h } from '../util.js';
 import { ticketsOf, ticketUrl, addTickets, deleteTicket, LIMITS } from '../tickets.js';
 import { openTicket } from '../ticket-view.js';
+import { buddyLine } from '../buddies.js';
 
 const count = n => (n ? (n === 1 ? '1 ticket' : `${n} tickets`) : 'No ticket yet');
 
@@ -42,9 +43,11 @@ export default {
           h('button', { type: 'button', class: 'btn', id: 'tk-photo-btn', onclick: () => photo.click() }, '📷 Take a photo'),
           h('button', { type: 'button', class: 'btn', id: 'tk-file-btn', onclick: () => file.click() }, '🖼️ Add a file')),
       photo, file, busy,
+      buddyLine(b), // who you went with, and who owes you for a ticket
       h('p', { class: 'small muted tk-note' }, 'Photos are made smaller to save room; a PDF can be up to 3 MB. Your tickets stay on this device and go into your backups, and into Google Drive when it’s connected.'));
   },
   tutorial: [
     { title: 'Tickets', text: 'Keep your ticket with the gig: take a photo of a paper ticket, or add the e-ticket as a picture or a PDF. Tap one to show it full screen at the door.', target: ['#tk-photo-btn', '#blk-tickets .tk-list', '#blk-tickets'] },
+    { title: 'Who’s with you', text: 'Add who’s coming, and split what the tickets cost.', target: ['#bd-line'] },
   ],
 };

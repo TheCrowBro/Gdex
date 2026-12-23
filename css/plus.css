@@ -586,6 +586,15 @@ body.sv-open { overflow: hidden; }
 /* end b28 */
 
 /* b29 gig buddies */
+.bd-line { margin: 0; }
+.bd-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; }
+.bd-list { list-style: none; margin: 0; padding: 0; }
+.bd-list li { display: flex; align-items: center; gap: 0 6px; border-bottom: 1px solid var(--line); min-height: var(--hit); }
+.bd-who { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.bd .twirl { margin: 0; } .bd .twirl > summary { grid-template-columns: minmax(0, 1fr) auto auto; } .bd summary b { text-align: end; } .bd .mn-cur-line { display: block; }
+.bd .aw-head > div { flex: 1 1 10rem; }
+.bd .actions[hidden] { display: none; }
+.bd-amounts, #bd-each { grid-column: 1 / -1; margin: 0; } .bd-amounts > summary { grid-template-columns: minmax(0, 1fr) auto; }
 
 /* end b29 */
 
