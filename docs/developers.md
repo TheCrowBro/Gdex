@@ -2661,6 +2661,18 @@ still to come (`model.comingUp`), as text to paste. Holds, offers, cancelled sho
 
 <!-- b26 tip jar QR code -->
 
+#### Tip jar (`js/tip-jar.js`, `openTipJar()`; My card and Merch → ⋯ More)
+
+A QR code of the person's own payment link, to show on a phone, print or save. Tourbook takes no part in the payment and sends nothing.
+
+* Kept in `db.billing.tip`: `{ url, line, from }`. `from` is the id of one of the Pay buttons' links (`payButtons`, `js/money-pay.js`), and
+  the address is then read from the payment details each time, so a corrected PayPal name is never left behind on the code; without `from`,
+  `url` is the link as typed. With nothing chosen, the first Pay button is used. A payment page with `{amount}` in it is no choice: a tip has none.
+* `linkOf(typed)` → `{ url, site }` or null: https only, no name or password in it, 300 characters at most. `site` goes under every code.
+* The full screen is My card's (`openBig` in `js/pages/card.js`: wake lock, Back, Escape), but a stray tap does not close it.
+* Print: a card of A5 or A6, or four to an A4 or Letter page, each with a dashed edge to cut. The picture is a 1080 × 1350 canvas, always white.
+* `tests/specs/y26-tip-jar.cjs` reads the code back from the pixels on the screen, on the printed card and in the picture.
+
 <!-- end b26 -->
 
 <!-- b27 album board -->

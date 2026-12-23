@@ -575,6 +575,19 @@ body.sv-open { overflow: hidden; }
 /* end b25 */
 
 /* b26 tip jar QR code */
+.tj-card { display: grid; gap: 10px; justify-items: center; text-align: center; }
+.tj-card > * { max-width: 100%; margin: 0; overflow-wrap: anywhere; }
+.tj-name { font-size: 1.2rem; line-height: 1.25; }
+.tj-name, .tj-site, .cd-big-still p { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.tj-card .qr { width: min(240px, 100%); }
+/* on the big screen: only its button closes it, and the code takes what the words under it leave */
+.cd-big-still { cursor: default; grid-template: minmax(8rem, calc(100vw - 32px)) auto / minmax(0, 1fr); }
+.cd-big-still .cd-big-code { width: 100%; height: 100%; aspect-ratio: auto; container-type: size; }
+.cd-big-still .cd-big-svg { width: min(100%, 50vh); width: min(100cqw, 100cqh); }
+.cd-big-still p { max-width: 100%; overflow-wrap: anywhere; }
+.cd-big-still .cd-big-name { font-size: 1.5rem; }
+.cd-big-still .cd-big-help:first-child { color: #111; font-size: 1.1rem; }
+@media (orientation: landscape) and (max-height: 540px) { .cd-big-still { grid-template: minmax(0, 1fr) / minmax(0, calc(100vh - 32px)) minmax(0, 14rem); } }
 
 /* end b26 */
 

@@ -13,7 +13,7 @@ const shot = (page, n) => (process.env.SHOTS ? page.screenshot({ path: `${proces
   const seg = async id => { await sh.locator('#mr-' + id).click(); await sleep(150); };
 
   /* ---------------- where it is ---------------- */
-  for (const r of ['all', 'producer', 'manager', 'band', 'solo', 'scout']) { await role(page, r); await go(page, 'merch'); ok(`${r}: Merch report is under Merch’s More, once`, (await moreNames(page)).join() === 'Merch report'); }
+  for (const r of ['all', 'producer', 'manager', 'band', 'solo', 'scout']) { await role(page, r); await go(page, 'merch'); ok(`${r}: Merch report is under Merch’s More, once`, (await moreNames(page)).join() === (r === 'scout' ? 'Merch report' : 'Merch report,Tip jar')); }
   await role(page, 'all'); await go(page, 'merch');
 
   /* ---------------- nothing sold yet ---------------- */
