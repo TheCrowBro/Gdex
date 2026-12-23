@@ -8,6 +8,7 @@ import * as model from '../model.js';
 import { openForm } from '../form.js';
 import { sheetTutorial } from '../tour.js';
 import { awayOn, awayText, awaySummary } from '../away.js';
+import { plusItems, runPlus } from '../plus.js';
 import { editPerson, openPerson } from '../pages/people.js';
 import { editGear, editKit } from '../pages/backline.js';
 
@@ -181,7 +182,9 @@ export default {
     const cats = new Map();
     [...gear].sort((x, y) => catIndex(x.category) - catIndex(y.category) || byName(x, y)).forEach(g => { const c = g.category || 'Other'; if (!cats.has(c)) cats.set(c, []); cats.get(c).push(g); });
     return h('div', { class: 'bk-lineup' },
-      clashes.length > 0 && h('div', { class: 'warn bk-clashes', role: 'note' }, many || (clashes.length === 1 ? '⚠ ' + clashes[0] : [h('strong', null, `⚠ ${plural(clashes.length, 'thing', 'things')} to sort out`), h('ul', null, clashes.map(c => h('li', null, c)))])),
+      clashes.length > 0 && h('div', { class: 'warn bk-clashes', role: 'note' }, many || (clashes.length === 1 ? '⚠ ' + clashes[0] : [h('strong', null, `⚠ ${plural(clashes.length, 'thing', 'things')} to sort out`), h('ul', null, clashes.map(c => h('li', null, c)))]),
+        // Someone away: the stand-in list for this booking (js/stand-ins.js), in a role that has the tool.
+        awaySummary(b) && plusItems('people').some(i => i.id === 'px-standins') && h('button', { type: 'button', class: 'btn ghost small', onclick: () => runPlus('px-standins', { bookingId: b.id }) }, 'Find a stand-in')),
       h('section', { class: 'bk-people', 'aria-label': 'People' },
         h('h4', null, `People (${people.length})`),
         people.length ? h('div', { class: 'bk-rows' }, people.map(p => personRow(b, p))) : h('p', { class: 'muted small' }, act ? 'Nobody on this booking yet.' : 'Nobody on this booking yet. Pick band members, session players and crew from People.'),

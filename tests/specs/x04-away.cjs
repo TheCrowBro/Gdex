@@ -78,7 +78,7 @@ const iso = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.ge
   ok('the closed line-up says Jonah is away', /^⚠ Jonah is away · 5 people/.test((await b.locator('summary').innerText()).split('\n').find(l => l.includes('⚠')) || ''), await b.locator('summary').innerText());
   await shot('booking-closed');
   await b.locator('summary').first().click(); await sleep(300);
-  ok('open: one warning, with the dates, and his row marked', (await b.locator('.bk-clashes').innerText()) === `⚠ Jonah is away ${await span(iso(4), iso(6))}` && (await b.locator('.bk-person[data-person=s-jonah]').getAttribute('class')).includes('clash') && !/Holiday/.test(await b.innerText()));
+  ok('open: one warning, with the dates, and his row marked', (await b.locator('.bk-clashes').innerText()).replace(/\n+/g, ' | ') === `⚠ Jonah is away ${await span(iso(4), iso(6))} | Find a stand-in` && (await b.locator('.bk-person[data-person=s-jonah]').getAttribute('class')).includes('clash') && !/Holiday/.test(await b.innerText()));
   await b.locator('.bk-clashes').scrollIntoViewIfNeeded(); await shot('lineup');
   await b.getByRole('button', { name: '☑ Pick people' }).click(); await sleep(300);
   ok('Pick people says who is away then', /Jonah Reyes .*away then/.test(await topSheet(page).innerText()));

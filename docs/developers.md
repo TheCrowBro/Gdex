@@ -2386,6 +2386,19 @@ Their lines in `js/plus.js` are numbered 31 to 60. New lists: `docs` (when docum
 
 <!-- b13 stand-in list -->
 
+**Stand-in list** (`js/stand-ins.js`, People → More; working roles). `openStandIns({ bookingId })`: who can cover, searched by what they
+play (or a name) and by an act or a booking still to come. `bookingId` opens it for that booking, with what the one person away plays
+already typed: the line-up's away warning has **Find a stand-in** (`js/blocks/lineup.js`, through `runPlus('px-standins', …)`), only
+while someone on it is away.
+
+* Kept on the person: `person.standin = { on, plays, songIds, note }`. Taken off the list is `on: false`, so their songs are there when
+  they are put back. `+ Stand-in` with a new name also makes the person (Session players).
+* The songs to know are the booking's setlist's (else its act's), each counted once; one deleted from Songs still counts.
+* Free means not away (`awayOn`), on no other live booking (`personClash`) and not on this line-up. Free ones come first, then the most
+  songs known, then the name.
+* Adding someone ticks the songs Song readiness says they know (`song.ready[personId] === 2`), once.
+* `tests/specs/y13-stand-ins.cjs`.
+
 <!-- end b13 -->
 
 <!-- b14 sunset time -->

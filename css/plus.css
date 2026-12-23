@@ -443,6 +443,10 @@ body.sv-open { overflow: hidden; }
 /* end b12 */
 
 /* b13 stand-in list */
+.si-need { display: grid; gap: 8px; } .si-need > * { width: 100%; min-width: 0; margin: 0; }
+.si-row { align-items: center; gap: 0; } .si-row > .icon-btn { flex: none; text-decoration: none; } .si-who { grid-column: 1 / -1; margin: 0; overflow-wrap: anywhere; }
+#si-all, #si-every { justify-self: center; }
+.bk-clashes > .btn { display: flex; width: fit-content; margin-top: 8px; }
 
 /* end b13 */
 
