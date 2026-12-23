@@ -143,7 +143,7 @@ function openTrip(trip, { bookingId = '', saved } = {}) {
       if (!trip) Object.assign(rec, mineFields());
       if (store.upsert('trips', rec)) { toast(trip ? 'Trip saved' : 'Trip added'); saved?.(rec); }
     },
-    confirmDelete: 'Delete this trip? This can’t be undone.',
+    confirmDelete: 'Delete this trip?',
     onDelete: trip ? () => { if (store.remove('trips', trip.id) !== false) toast('Trip deleted'); } : null,
   });
 }

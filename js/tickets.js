@@ -93,9 +93,10 @@ const forget = id => { const u = URLS.get(id); if (u) { URLS.delete(id); setTime
 
 /* ------------------------------- a ticket's file goes with its ticket ------------------------------- */
 const pending = new Set(); // files written here whose ticket is not in the database yet
-let known = ticketIds();
+const kept = () => new Set([...ticketIds(), ...store.binFiles()]); // a deleted one's file waits with it in Recently deleted
+let known = kept();
 store.subscribe(() => {
-  const now = ticketIds();
+  const now = kept();
   for (const id of known) if (!now.has(id) && !pending.has(id)) { dropFile(id); forget(id); }
   known = now;
 });
@@ -104,7 +105,7 @@ store.subscribe(() => {
 async function sweep() {
   try {
     const keys = await kv('readonly', s => s.getAllKeys());
-    const ids = ticketIds();
+    const ids = kept();
     for (const k of keys || []) {
       const id = String(k).startsWith(PREFIX) ? String(k).slice(PREFIX.length) : null;
       if (id === null || ids.has(id) || pending.has(id)) continue;
@@ -190,7 +191,6 @@ export async function storeFile(rec, blob, write) {
     return true;
   } finally { pending.delete(rec.id); }
 }
-export const dropStored = id => { forget(id); return dropFile(id); };
 // Files picked for a booking (a photo, or files: pictures and PDFs), one by one, until one does not fit. Resolves how
 // many came in.
 export async function addTickets(bookingId, files) {
@@ -207,20 +207,14 @@ export async function addTickets(bookingId, files) {
 }
 
 /* ------------------------------- deleting ------------------------------- */
-// A ticket off its booking, with a tombstone so it stays deleted on every device (its file goes with it: above).
+// A ticket off its booking, with a tombstone so it stays deleted on every device (its file goes once it is out of Recently
+// deleted too: above).
 export function deleteTicket(bookingId, ticketId, { ask = true } = {}) {
   const b = store.byId('bookings', bookingId);
   const t = ticketsOf(b).find(x => x.id === ticketId);
   if (!t) return false;
-  if (ask && !confirm(`Delete the ticket “${t.name}”? It goes from this gig and from your backups and Google Drive from now on. This can’t be undone.`)) return false;
-  const done = store.update(d => {
-    const x = d.bookings.find(r => r.id === bookingId);
-    if (!x) return;
-    const now = Date.now();
-    x.tickets = ticketsOf(x).filter(r => r.id !== ticketId); x.updatedAt = now;
-    d.deleted[ticketId] = now;
-  });
-  if (done === false) return false;
+  if (ask && !confirm(`Delete the ticket “${t.name}”? It goes from this gig and from your backups and Google Drive from now on. ${store.KEPT}`)) return false;
+  if (store.removeEntry('bookings', bookingId, 'tickets', ticketId) === false) return false;
   say('Ticket deleted');
   return true;
 }

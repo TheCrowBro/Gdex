@@ -4,7 +4,7 @@
 // for a booking (a text or email with the when and where, never the money); and their contact card as a QR code or a
 // .vcf file. Act membership lives on the act (act.members); the form here can change it too.
 import { h, nodes, empty, toast, sheet, telUrl, fmtShort, parseISO, todayISO } from '../util.js';
-import { db, upsert, update, remove, byId, subscribe, personBookings, personClash, activeBookings, lastDay, upcoming, totalValue } from '../store.js';
+import { db, upsert, update, remove, byId, subscribe, KEPT, personBookings, personClash, activeBookings, lastDay, upcoming, totalValue } from '../store.js';
 import { PEOPLE_GROUPS, ROLES, PERSON_RATE_UNITS, kindIcon, bookingTitle, actName, venueOf, statusLabel, statusTone, fmtMoney, fmtMin, byDayPlay, byDayPlayDesc } from '../model.js';
 import { earlierNames, formerlyNote } from '../model.js'; // an act's earlier names: the search finds its people by them too; a booking from before a change says "formerly …"
 import { openForm } from '../form.js';
@@ -169,10 +169,10 @@ function deleteMessage(p) {
   return [`Delete ${nameOf(p)}?`,
     on.length ? `They are ${on.join(' and ')}. Deleting takes them off ${bks.length + acts.length === 1 ? 'it' : 'all of them'}${past ? ', and a past show’s payouts are then shared among the rest' : ''}.` : '',
     gear.length ? `${plural(gear.length, 'backline item')} they own will stay, with no owner.` : '',
-    'This can’t be undone.'].filter(Boolean).join(' ');
+    KEPT].filter(Boolean).join(' ');
 }
 const isReferenced = p => db.bookings.some(b => (b.people || []).includes(p.id)) || actsOf(p.id).length > 0 || db.gear.some(g => g.owner === p.id);
-// asked: the edit form has already asked "Delete this permanently?"; ask again only to say what else it changes.
+// asked: the edit form has already asked "Delete this?"; ask again only to say what else it changes.
 function deletePerson(id, { asked = false } = {}) {
   const p = byId('people', id);
   if (!p) return false;

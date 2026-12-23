@@ -405,7 +405,7 @@ function editGearNow(g = {}, onSaved) {
       toast(!cur.id ? `${name} added` : short ? `Saved, but ${plural(short, 'booking')} coming up ${short === 1 ? 'needs' : 'need'} more than you own now.` : 'Saved');
       onSaved && onSaved(stored);
     },
-    confirmDelete: cur.id && photosOf(cur.id).length ? 'Delete this item and its photos? This can’t be undone.' : undefined,
+    confirmDelete: cur.id && photosOf(cur.id).length ? 'Delete this item and its photos?' : undefined,
     onDelete: cur.id ? () => { remove('gear', cur.id); toast(`${itemName(cur)} deleted`); } : null,
   });
 }

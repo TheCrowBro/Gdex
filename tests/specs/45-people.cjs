@@ -203,7 +203,7 @@ const sheetFor = (page, title) => page.locator(`.sheet[aria-label="${title}"]`);
   await page.click('[aria-label="Edit Nina Park"]');
   await sheetFor(page, 'Edit person').waitFor();
   await page.click('.sheet[aria-label="Edit person"] .form-actions .btn.danger'); await sleep(300);
-  ok('the form asks, then says what else changes', dialogs.length === 2 && /permanently/.test(dialogs[0]) && /1 act \(The Night Owls\)/.test(dialogs[1]), dialogs.join(' || '));
+  ok('the form asks, then says what else changes', dialogs.length === 2 && /^Delete this\?$/.test(dialogs[0]) && /1 act \(The Night Owls\)/.test(dialogs[1]), dialogs.join(' || '));
   ok('the person is deleted and out of the act', await store(page, (s, id) => !s.byId('people', id) && !s.byId('acts', 's-owls').members.includes(id), nina.id));
 
   /* ---------- a contact, and a booking with no date ---------- */

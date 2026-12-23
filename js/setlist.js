@@ -544,9 +544,7 @@ function deleteSetlist(id, ctx) {
   const n = db.bookings.filter(b => b.setlistId === id).length;
   if (!confirm(`Delete the setlist “${list.name || 'Untitled'}”?${n ? ` It comes off ${plural(n, 'booking')} too.` : ''} Your songs stay in the library.`)) return;
   ctx.close();
-  // The shows it was on have no setlist now, so "Setlist ready" comes off them (as when it is taken off one show).
-  db.bookings.filter(b => b.kind === 'show' && b.setlistId === id).map(b => b.id).forEach(bid => markCheck(bid, 'show-setlist', false));
-  remove('setlists', id);
+  remove('setlists', id); // "Setlist ready" comes off its shows with it, and back with it (js/store.js)
   toast('Setlist deleted');
 }
 

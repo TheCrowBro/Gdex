@@ -9,7 +9,7 @@
 // keep an act's page to its Overview, with the log at the top. The role's names never reach the press kit or the rider:
 // those go to other people.
 import { h, empty, backBtn, telUrl, toast, sheet, fmtShort, daysUntil, todayISO, parseISO, uid } from '../util.js';
-import { db, byId, upsert, update, remove, upcoming, redraw } from '../store.js';
+import { db, byId, upsert, update, remove, removeEntry, upcoming, redraw } from '../store.js';
 import { venueOf, kindIcon, kindLabel, statusLabel, statusTone, playTime, playLabel, PEOPLE_GROUPS, setlistLength, fmtDur, seenOf, seenStats, seenWhere, ratingOf, actUpcoming, isLive, coversDay, seenEntryFor, actShowsOn, onlyShowOn, byDayPlayDesc } from '../model.js';
 import { openForm } from '../form.js';
 import { sheetTutorial } from '../tour.js';
@@ -458,7 +458,7 @@ export function logSighting(a, s = {}) { // shared: bookings.js offers it as Sco
       toast(editing ? 'Saved' : `Logged: ${rating}/100`);
       refocus(a.id);
     },
-    onDelete: editing ? () => { update(d => { const x = d.acts.find(r => r.id === a.id); if (!x) return; x.seen = (Array.isArray(x.seen) ? x.seen : []).filter(e => e && e.id !== s.id); d.deleted[s.id] = Date.now(); x.updatedAt = Date.now(); }); toast('Removed from the log'); refocus(a.id); } : null,
+    onDelete: editing ? () => { if (removeEntry('acts', a.id, 'seen', s.id) === false) return; toast('Removed from the log'); refocus(a.id); } : null,
     confirmDelete: `Remove the time you saw ${a.name || 'them'} on ${s.date ? seenDate(s.date) : 'this date'}?`,
   });
 }

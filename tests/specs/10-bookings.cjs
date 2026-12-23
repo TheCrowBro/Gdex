@@ -285,7 +285,7 @@ const unfold = t => t.replace(/\r\n /g, '');
   await page.evaluate(id => import('./js/pages/bookings.js').then(m => m.openBooking(id)), copy.id); await sleep(300);
   await moreTool(page, 'Delete…', HEAD);
   await sheetNamed(page, 'Delete this booking?').waitFor();
-  ok('Delete asks first and says what goes with it', /cannot be undone/.test(await page.locator('.sheet').innerText()) && (await page.locator('.sheet button', { hasText: 'Keep it' }).count()) === 1);
+  ok('Delete asks first and says what goes with it', /put it back for up to 30 days/.test(await page.locator('.sheet').innerText()) && (await page.locator('.sheet button', { hasText: 'Keep it' }).count()) === 1);
   await page.locator('.sheet button', { hasText: 'Delete booking' }).click(); await sleep(400);
   ok('Delete booking removes it and lands on its day', !(await rec(page, copy.id)) && (await page.locator('.bk-dayview').count()) === 1 && (await page.locator('.bk-dayview .bk-ev', { hasText: 'Moth Club' }).count()) === 1);
   await toMonth(page); await page.waitForSelector('.bk-monthview');

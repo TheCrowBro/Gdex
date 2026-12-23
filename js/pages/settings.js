@@ -9,6 +9,7 @@
 import { h, toast, announce, safeUrl, telUrl, nodes, byName } from '../util.js';
 import * as store from '../store.js';
 import { db, update } from '../store.js';
+import { trashRow } from '../trash.js';
 import { fmtMoney } from '../model.js';
 import { mine, curLabel, currencySelect, picked, applyMine } from '../money-currency.js';
 import { openForm } from '../form.js';
@@ -311,7 +312,7 @@ export function removeSample() {
   const order = ['bookings', 'logs', 'shifts', 'setlists', 'songs', 'kits', 'gear', 'insurance', 'acts', 'people', 'venues'];
   const lists = [...order.filter(c => store.COLLECTIONS.includes(c)), ...store.COLLECTIONS.filter(c => !order.includes(c))];
   const before = sampleCount();
-  for (const list of lists) for (const r of store.db[list].filter(x => x && x.sample)) if (store.byId(list, r.id)) store.remove(list, r.id);
+  for (const list of lists) for (const r of store.db[list].filter(x => x && x.sample)) if (store.byId(list, r.id)) store.remove(list, r.id, { keep: false });
   const n = before - sampleCount(); // some go with others (a booking's clock shifts), so count what is gone
   // The sample's stand-in name, if it is still the one loadSample filled in.
   const p = store.db.profile;
@@ -489,7 +490,7 @@ export const settings = {
       role: section('role', '🎭', 'Your role', roleSummary(), [rolePanel(), askPref()]), // askPref: the “Did you see them?” question, on or off
       profile: section('profile', '🪪', 'Your details', profileSummary(), profile.body),
       billing: moneyShown() ? section('billing', '🧾', 'Quotes & invoices', billingSummary(), billingBody()) : null,
-      backups: section('backups', '☁️', 'Backups', backupLine(), backupPanel()),
+      backups: section('backups', '☁️', 'Backups', backupLine(), [backupPanel(), trashRow()]),
       display: section('display', '🔆', 'Display & accessibility', cap(prefsSummary()), display.el),
       help: section('help', '🧭', 'Help', 'Page tutorials and the welcome tour', [
         h('p', { class: 'small muted' }, 'Every page has a short walkthrough: tap ? at the top of any page, or pick one here. The welcome tour shows the whole app in about a minute.'),

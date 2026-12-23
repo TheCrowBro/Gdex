@@ -220,7 +220,7 @@ function undo({ ids, filled }) {
     for (const f of filled) { const p = x.people.find(q => q.id === f.id); if (!p) continue; for (const [k, v] of Object.entries(f.put)) if (p[k] === v) { if (f.was[k] === undefined) delete p[k]; else p[k] = f.was[k]; } p.updatedAt = now; }
   });
   if (!done) return;
-  for (const id of gone) if (used.has(id)) store.remove('people', id); // put on a booking or in an act since: taken off it as any delete does
+  for (const id of gone) if (used.has(id)) store.remove('people', id, { keep: false }); // put on a booking or in an act since: taken off it as any delete does
   toast('Undone');
 }
 // A message with Undo, as Repeat's: ten seconds, longer while it is pointed at or focused.

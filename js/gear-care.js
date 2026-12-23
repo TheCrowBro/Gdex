@@ -137,7 +137,7 @@ function editCare(start) {
       const rec = { ...v, nextDue: due, cost: paid, ...(paid && !(stored && cost(start.cost)) ? mineFields() : {}) };
       if (upsert('care', rec)) toast(due ? `Saved. Next due ${fmtSpan(due)}` : 'Saved');
     },
-    confirmDelete: 'Delete this care note? This can’t be undone.',
+    confirmDelete: 'Delete this care note?',
     onDelete: stored ? () => { if (remove('care', start.id) !== false) toast('Deleted'); } : null,
   });
 }

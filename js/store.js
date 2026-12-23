@@ -2,7 +2,7 @@
 // nowhere by itself: a backup file (js/backup.js) moves it between devices, and Google Drive (js/sync.js) keeps it the
 // same on every device the person links. Every change goes through update(), which asks the licence's gate, stamps the
 // time, saves, and tells the page to redraw.
-import { uid, ymd } from './util.js';
+import { uid, ymd, offerUndo } from './util.js';
 
 const KEY = 'tourbook-db-v1';
 // Every list of records, in the order the backup file shows them.
@@ -59,6 +59,7 @@ export let db = load();
 // Nothing is written or sent from here: the other tab has already saved it.
 try {
   addEventListener('storage', e => {
+    if (e.key === BIN || e.key === KEY || e.key === null) bin = null; // what it deleted, read again when next asked for
     if (e.key !== KEY && e.key !== null) return;
     db = load();
     emit('sync');
@@ -75,6 +76,7 @@ export const redraw = () => emit();
 
 // The optional app lock (js/lock.js) can hold writes while the app is locked; they are written when it opens.
 let sealed = false, dirty = false;
+let bin = null, binDirty = false; // Recently deleted, once read (below)
 export const isSealed = () => sealed;
 export function setSealed(on) { if (on && writeQueued) writeNow(); sealed = !!on; if (!on && dirty) { dirty = false; persist(); } }
 
@@ -82,7 +84,12 @@ let writeQueued = false;
 function writeNow() {
   writeQueued = false;
   if (sealed) { dirty = true; return; }
-  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { console.warn('Could not save (storage full?)', e); }
+  const put = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); return null; } catch (e) { return e || new Error('full'); } };
+  let failed = put();
+  // Storage full: what was deleted makes room for what is kept, the oldest first.
+  for (let n = failed ? binList().length : 0; failed && n > 0;) { n = writeBin(n >> 1); failed = put(); }
+  if (failed) console.warn('Could not save (storage full?)', failed);
+  if (binDirty) writeBin();
 }
 function persist() { rev++; if (sealed) { dirty = true; return; } if (!writeQueued) { writeQueued = true; queueMicrotask(writeNow); } }
 export function flush() { rev++; writeNow(); }
@@ -136,12 +143,36 @@ export function patch(list, id, fields) {
 }
 
 const without = (arr, id) => (Array.isArray(arr) ? arr.filter(x => x !== id) : []);
-// Delete a record, and every reference to it elsewhere, so nothing points at a record that is gone.
-export function remove(list, id) {
-  const gone = byId(list, id);
-  return update(d => {
+// Delete a record, and every reference to it elsewhere, so nothing points at a record that is gone. What went, and the
+// links it cleared, are kept in Recently deleted (below); { keep: false } for a change taken back (an Undo, the sample).
+export function remove(list, id, { keep = true } = {}) {
+  let kept = null;
+  const done = update(d => {
+    const gone = byId(list, id), before = keep ? shot(d) : null;
     d[list] = d[list].filter(x => x.id !== id);
     d.deleted[id] = Date.now();
+    detach(d, list, id, gone);
+    if (before) kept = binWhat(before, d, { list, key: id });
+  });
+  if (done && kept) offerUndo(() => restore(kept));
+  return done;
+}
+// Delete one entry inside a record: a booking's ticket, a time an act was seen, a log's take. Its tombstone keeps a merge
+// from bringing it back; it is kept in Recently deleted as a record is.
+export function removeEntry(list, id, field, entryId) {
+  let kept = null;
+  const done = update(d => {
+    const r = byId(list, id); if (!r) return;
+    const own = Array.isArray(r[field]) ? r[field] : [], item = own.find(x => x && x.id === entryId), before = shot(d), now = Date.now();
+    r[field] = own.filter(x => x && x.id !== entryId); r.updatedAt = now;
+    d.deleted[entryId] = now;
+    if (item) kept = binWhat(before, d, { list: field, key: entryId, of: [list, id], item: JSON.parse(JSON.stringify(item)) });
+  });
+  if (done && kept) offerUndo(() => restore(kept));
+  return done;
+}
+// Every reference to the record `id` of `list` taken out of d, and what only means something with it dropped.
+function detach(d, list, id, gone) {
     const now = Date.now();
     const touch = r => { r.updatedAt = now; };
     if (list === 'people') {
@@ -224,8 +255,149 @@ export function remove(list, id) {
       // Its tickets go with it, each with a tombstone, so their files go everywhere too (js/tickets.js, js/sync.js).
       (gone && Array.isArray(gone.tickets) ? gone.tickets : []).forEach(t => { if (t && t.id) d.deleted[t.id] = now; });
     }
-  });
 }
+
+/* ------------------------------- recently deleted ------------------------------- */
+// What remove() and removeEntry() took out, kept on this device only (localStorage `tourbook-trash`): never in a backup file
+// or Google Drive. Newest first, 30 days, 100 entries, about 1 MB, and 40 MB of files (their bytes stay in IndexedDB while
+// their entry is here: js/tickets.js asks binFiles()). js/trash.js lists it. An entry:
+//   { id, at, list, key,             what was deleted: its list (or 'tickets', 'seen', 'takes') and its id
+//     recs: [[list, record, place]], the record first, then what went with it
+//     links: [[list, id, was, is]],  each other record it was cleared from: the fields that changed, before and after
+//     dead: [id],                    tombstones of entries inside the records
+//     of: [list, id], item }         an entry inside a record: the record it was in, and the entry
+export const KEPT_DAYS = 30;
+const BIN = 'tourbook-trash', BIN_DAYS = KEPT_DAYS, BIN_MOST = 100, BIN_SIZE = 1e6, BIN_FILES = 40 * 1024 * 1024;
+export const KEPT = 'You can put it back for up to 30 days: Settings, Backups, Recently deleted.'; // said where a deletion asks
+const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const inTime = e => Math.abs(Date.now() - e.at) < BIN_DAYS * 864e5;
+const goodEntry = e => isObj(e) && !!e.id && !!e.key && typeof e.list === 'string' && Number(e.at) > 0
+  && (Array.isArray(e.of) ? COLLECTIONS.includes(e.of[0]) && !!e.of[1] && isObj(e.item) : COLLECTIONS.includes(e.list) && Array.isArray(e.recs) && e.recs.length > 0);
+const goodParts = e => ({ ...e, recs: (Array.isArray(e.recs) ? e.recs : []).filter(x => Array.isArray(x) && COLLECTIONS.includes(x[0]) && isObj(x[1]) && x[1].id),
+  links: (Array.isArray(e.links) ? e.links : []).filter(x => Array.isArray(x) && COLLECTIONS.includes(x[0]) && isObj(x[2]) && isObj(x[3])), dead: Array.isArray(e.dead) ? e.dead : [] });
+function binList() {
+  if (!bin) {
+    let raw = null; try { raw = JSON.parse(localStorage.getItem(BIN)); } catch { /* unreadable: nothing kept */ }
+    const all = Array.isArray(raw) ? raw.filter(goodEntry).map(goodParts).filter(e => e.of || (e.recs[0] && e.recs[0][1].id === e.key)) : [];
+    bin = all.filter(inTime);
+    if (bin.length !== all.length && !sealed) writeBin(); // over 30 days: gone from the device too
+  } else if (!bin.every(inTime)) { bin = bin.filter(inTime); binDirty = true; if (!sealed) writeBin(); }
+  return bin;
+}
+// The newest n written; fewer when storage is full (all of it stays in memory, so Undo still works). Returns how many.
+function writeBin(n = bin.length) {
+  binDirty = false;
+  for (;;) {
+    try { if (n > 0) localStorage.setItem(BIN, JSON.stringify(bin.slice(0, n))); else localStorage.removeItem(BIN); return n; } catch { if (n <= 0) return 0; n >>= 1; }
+  }
+}
+// The files an entry holds: [[id, bytes]].
+const filesIn = e => [...(e.list === 'tickets' && e.of ? [e.item] : []), ...e.recs.flatMap(([c, r]) => (c === 'files' ? [r] : c === 'bookings' && Array.isArray(r.tickets) ? r.tickets : []))].filter(f => f && f.id).map(f => [f.id, Number(f.size) || 0]);
+export const binFiles = () => new Set(binList().flatMap(filesIn).map(f => f[0]));
+// Every record as text, to see afterwards what a deletion changed.
+const shot = d => ({ dead: { ...d.deleted }, rows: COLLECTIONS.flatMap(c => d[c].map((r, i) => [c, r.id, i, JSON.stringify(r)])) });
+// The fields of a record that differ: [before, after], or null. A field one of them lacks is left out of it.
+function changed(was, is) {
+  const a = {}, b = {};
+  for (const k of new Set([...Object.keys(was), ...Object.keys(is)])) if (k !== 'updatedAt' && JSON.stringify(was[k]) !== JSON.stringify(is[k])) { if (was[k] !== undefined) a[k] = was[k]; if (is[k] !== undefined) b[k] = is[k]; }
+  return Object.keys(a).length || Object.keys(b).length ? [a, b] : null;
+}
+// What went between the shot and now, put in the bin. Returns its id there, or null when nothing went (or it is too big to keep).
+function binWhat(before, d, what) {
+  const now = new Map(COLLECTIONS.map(c => [c, new Map(d[c].map(r => [r.id, r]))])), recs = [], links = [];
+  const rows = [], gone = new Set([what.key]);
+  for (const row of before.rows) if (now.get(row[0]).has(row[1])) rows.push(row); else { gone.add(row[1]); recs.push([row[0], JSON.parse(row[3]), row[2]]); }
+  for (const [c, id, , text] of rows) {
+    if (![...gone].some(g => text.includes(JSON.stringify(g)))) continue;
+    const diff = changed(JSON.parse(text), JSON.parse(JSON.stringify(now.get(c).get(id)))); if (diff) links.push([c, id, ...diff]);
+  }
+  if (!recs.length && !what.item) return null;
+  recs.sort((x, y) => (y[1].id === what.key && y[0] === what.list) - (x[1].id === what.key && x[0] === what.list));
+  const e = { id: uid(), at: Date.now(), ...what, recs, links, dead: Object.keys(d.deleted).filter(id => d.deleted[id] !== before.dead[id] && !recs.some(x => x[1].id === id)) };
+  bin = [e, ...binList().filter(x => x.key !== e.key || x.list !== e.list)].slice(0, BIN_MOST);
+  let size = 0, files = 0, first = true;
+  bin = bin.filter(x => {
+    size += JSON.stringify(x).length; if (size > BIN_SIZE) return false;
+    const own = filesIn(x).reduce((n, f) => n + f[1], 0), fits = first || !own || files + own <= BIN_FILES;
+    first = false; if (fits) files += own; return fits;
+  });
+  binDirty = true;
+  return bin.includes(e) ? e.id : null;
+}
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+// One change taken back in a value that may have changed since: where it is still as the deletion left it, it goes back to
+// what it was; a list gets back what it lost, at its old place; anything the person has changed since stays theirs.
+function takeBack(was, is, cur) {
+  if (same(was, is)) return cur;
+  if (same(cur, is)) return was;
+  if (Array.isArray(was) && Array.isArray(is) && Array.isArray(cur)) {
+    const key = x => (isObj(x) ? x.id : x), find = (l, k) => (k === undefined ? undefined : l.find(x => key(x) === k));
+    const out = cur.map(x => { const k = key(x), w = isObj(x) ? find(was, k) : undefined, i = w && find(is, k); return w && i ? takeBack(w, i, x) : x; });
+    was.forEach((x, n) => { const k = key(x); if (k !== undefined && find(is, k) === undefined && find(out, k) === undefined) out.splice(Math.min(n, out.length), 0, x); });
+    return out;
+  }
+  if (isObj(was) && isObj(is) && isObj(cur)) return takeBackFields(was, is, cur);
+  return cur;
+}
+// "Didn’t go" is an answer about its act, and "Setlist ready" about its setlist: neither comes back once that is another one.
+const WITH = { went: 'actId', checks: 'setlistId' };
+function takeBackFields(was, is, cur) {
+  const out = { ...cur };
+  for (const k of new Set([...Object.keys(was), ...Object.keys(is)])) {
+    const w = WITH[k]; if (w && w in was && !same(cur[w], is[w])) continue;
+    const v = takeBack(was[k], is[k], cur[k]); if (v === undefined) delete out[k]; else out[k] = v;
+  }
+  return out;
+}
+const costIds = d => d.bookings.flatMap(b => (Array.isArray(b.budget) ? b.budget : []).map(x => x && x.id));
+const isBack = e => (e.of ? (() => { const r = byId(...e.of); return !!r && Array.isArray(r[e.list]) && r[e.list].some(x => x && x.id === e.key); })() : !!byId(e.list, e.key));
+// The entries, newest first; not one that is back already (a backup brought in, a sync).
+export const deletedList = () => binList().filter(e => !isBack(e));
+// The records of an entry as they can go back now. What they name may have been deleted since: those links are cleared as
+// its deletion would have, and noted for when it comes back itself (late). recs is null when the record itself only means
+// something with one that is gone (a shift without its booking, a file without its record).
+function ready(e) {
+  const mini = { ...Object.fromEntries(COLLECTIONS.map(c => [c, []])), deleted: {} }, late = [], places = new Map();
+  for (const [c, r, i] of e.recs) if (!byId(c, r.id)) { mini[c].push(JSON.parse(JSON.stringify(r))); places.set(r, i); }
+  const live = new Set([...COLLECTIONS.flatMap(c => db[c].map(r => r.id)), ...costIds(db)]), named = new Set();
+  (function walk(v, k) { if (typeof v === 'string') { if (k === 'id') live.add(v); else named.add(v); } else if (Array.isArray(v)) v.forEach(x => walk(x)); else if (isObj(v)) for (const [n, x] of Object.entries(v)) { named.add(n); walk(x, n); } })(COLLECTIONS.map(c => mini[c]));
+  for (const id of named) {
+    const home = binList().find(x => x !== e && x.recs.some(y => y[1].id === id)), rec = home && home.recs.find(y => y[1].id === id)[1];
+    if (live.has(id) || !(home || Object.hasOwn(db.deleted, id) || /^(?=.*\d)[a-z0-9]{9,14}$/.test(id))) continue; // the last: an id as uid() makes them
+    const before = COLLECTIONS.flatMap(c => mini[c].map(r => [c, r, JSON.stringify(r)]));
+    for (const c of COLLECTIONS) detach(mini, c, id, rec);
+    if (home) for (const [c, r, text] of before) if (mini[c].includes(r)) { const diff = changed(JSON.parse(text), JSON.parse(JSON.stringify(r))); if (diff) late.push([home, [c, r.id, ...diff]]); }
+  }
+  // A note on a deliverable that has gone from its booking.
+  const jobs = b => (b && Array.isArray(b.deliverables) ? b.deliverables : []);
+  mini.mixnotes = mini.mixnotes.filter(n => !n.itemId || jobs(byId('bookings', n.bookingId) || mini.bookings.find(b => b.id === n.bookingId)).some(x => x && x.id === n.itemId));
+  const recs = e.recs.map(([c, r, i]) => [c, mini[c].find(x => x.id === r.id), i]).filter(x => x[1]);
+  return { recs: recs.length && recs[0][1].id === e.key ? recs : null, late };
+}
+// Put back what was deleted, with its links and everything that went with it. The tombstones go and every record touched is
+// stamped now (after its deletion, whatever the clock did), so a sync and a merge keep it. Returns 'ok'; 'owner' when
+// what it was part of is gone (nothing changed); 'gone' when it is not in the bin any more, or is back; null when the
+// licence refused.
+export function restore(binId) {
+  const e = deletedList().find(x => x.id === binId);
+  if (!e) return 'gone';
+  const { recs, late } = e.of ? { recs: byId(...e.of) ? [] : null, late: [] } : ready(e);
+  if (!recs) return 'owner';
+  const done = update(d => {
+    const ids = [...recs.map(x => x[1].id), ...e.dead], now = Math.max(Date.now(), ...ids.map(id => (Number(d.deleted[id]) || 0) + 1));
+    for (const id of ids) delete d.deleted[id];
+    for (const [c, r, i] of recs) d[c].splice(Math.min(Number.isInteger(i) && i >= 0 ? i : d[c].length, d[c].length), 0, { ...r, updatedAt: now });
+    for (const [c, id, was, is] of e.links) {
+      const i = d[c].findIndex(r => r.id === id);
+      if (i >= 0) d[c][i] = { ...takeBackFields(was, is, d[c][i]), updatedAt: now };
+      else for (const x of binList()) for (const y of x.recs) if (y[0] === c && y[1].id === id) y[1] = takeBackFields(was, is, y[1]); // deleted since: linked for when it comes back
+    }
+    for (const [home, link] of late) home.links.push(link);
+    bin = binList().filter(x => x !== e); binDirty = true;
+  });
+  return done ? 'ok' : null;
+}
+export function emptyBin() { bin = []; writeBin(); emit(); }
 
 export const byId = (list, id) => (id && Array.isArray(db[list]) ? db[list].find(x => x.id === id) : undefined) || null;
 
@@ -423,6 +595,7 @@ export function adopt(data) { db = normalise(data); persist(); emit('sync'); }
 export function eraseAll() {
   db = blank(); db.updatedAt = Date.now();
   sealed = false; dirty = false;
+  bin = []; binDirty = false; // Recently deleted goes too (its key below), and its files with it (js/tickets.js)
   flush(); emit();
   // Display preferences (the theme, the calendar's view), and the licence's own: the free-day count and the website
   // sign-in (tourbook-licence), and the terms agreed (tourbook-terms). IndexedDB is not touched, so its licence-days copy stays.

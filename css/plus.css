@@ -663,5 +663,8 @@ body.sv-open { overflow: hidden; }
 /* end b29 */
 
 /* b30 recently deleted */
+body .toast.rp-toast.un-toast { pointer-events: none; } .un-toast button { pointer-events: auto; flex: none; } /* a tap beside Undo goes through, as on any message */
+.un-list { display: grid; } .un-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: var(--hit); padding: 8px 0; border-bottom: 1px solid var(--line); }
+.un-row > div { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; } .un-row .btn { width: auto; } #se-trash { flex: 1; }
 
 /* end b30 */
