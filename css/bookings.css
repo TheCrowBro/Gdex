@@ -264,6 +264,7 @@ html[data-contrast=high] .bk-block, html[data-contrast=high] .bk-ev-any { border
 .blk-title { font-weight: 700; overflow-wrap: anywhere; }
 .blk-sum { color: var(--muted); font-size: .82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html[data-text=xlarge] .blk-sum { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } /* the largest text: two lines, so a box still says where it stands */
+#blk-deal .blk-sum { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } /* the deal, the contract and the tickets sold do not fit one line on a phone */
 .blk-body { padding: 10px 12px 12px; display: grid; gap: 8px; min-width: 0; }
 .blk-body > .warn { margin: 0; }
 .bk-more { margin-top: 8px; border: 1px dashed var(--line); border-radius: var(--radius); scroll-margin-top: 12px; min-width: 0; }
