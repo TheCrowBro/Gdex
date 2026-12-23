@@ -16,6 +16,7 @@ import { sectionName, pageOpt, roleId } from '../roles.js';
 // The songs list's folds (an act, then its albums): a song's album is read only through the model.
 import { albumOf, albumKey, NO_ALBUM } from '../model.js';
 import { actWord } from '../roles.js';
+import { knownBy } from '../readiness.js'; // how many of its act know a song
 import { chordFold } from '../chords.js'; // Lyrics & chords in another key, or with a capo
 import { gateWork } from '../licence-state.js'; // the working boxes and paid records a free role reaches (the build spec [S-3])
 
@@ -317,8 +318,8 @@ function songView(s, ctx) {
   const where = l => { const songsOnly = (l.items || []).filter(it => it && !it.isBreak), at = songsOnly.findIndex(it => it.songId === s.id); return `No. ${at + 1} of ${songsOnly.length} · ${fmtDur(setlistLength(l).sec)}`; };
   return [
     h('div', { class: 'sg-hero' }, h('h2', null, s.title || 'Untitled'), h('div', { class: 'sg-hero-sub' }, h('span', null, actName(s.actId) || 'No act'), statusPill(s.status))),
-    (s.key || s.bpm || s.duration || s.tuning || s.isrc || regCount(s) || albumOf(s))
-      ? h('div', { class: 'sg-facts' }, fact('Key', s.key), fact('Tempo', s.bpm ? `${s.bpm} BPM` : ''), fact('Length', s.duration ? fmtDur(s.duration) : ''), fact('Tuning', str(s.tuning)), fact('ISRC', str(s.isrc)), fact('Registered', regCount(s) ? `In ${regCount(s)} of ${REG.length}` : ''), fact('Album', albumOf(s), 'sg-fact-album'))
+    (s.key || s.bpm || s.duration || s.tuning || s.isrc || regCount(s) || knownBy(s) || albumOf(s))
+      ? h('div', { class: 'sg-facts' }, fact('Key', s.key), fact('Tempo', s.bpm ? `${s.bpm} BPM` : ''), fact('Length', s.duration ? fmtDur(s.duration) : ''), fact('Tuning', str(s.tuning)), fact('ISRC', str(s.isrc)), fact('Registered', regCount(s) ? `In ${regCount(s)} of ${REG.length}` : ''), fact('Known by', knownBy(s)), fact('Album', albumOf(s), 'sg-fact-album'))
       : h('p', { class: 'small muted' }, 'No key, tempo or length yet. Add them so setlists add up and the band knows what is coming.'),
     h('div', { class: 'actions sg-song-actions' },
       h('button', { class: 'btn primary', type: 'button', 'data-fk': 'sg-edit', onclick: () => editSong(byId('songs', s.id) || s) }, '✎ Edit'),

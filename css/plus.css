@@ -432,6 +432,9 @@ body.sv-open { overflow: hidden; }
 /* end b05 */
 
 /* b06 song readiness */
+.rd-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .rd-pick select { flex: 1 1 9rem; width: auto; min-width: 0; } .rd-pick .chip { flex: 0 1 auto; }
+.rd-song { display: grid; gap: 2px; overflow-wrap: anywhere; } .rd-song > * { min-width: 0; }
+.rd-one { display: grid; gap: 14px; } .rd-one > * { min-width: 0; } .rd-title { margin: 0; font-size: 1.45rem; overflow-wrap: anywhere; } .rd-title:focus { outline: none; }
 
 /* end b06 */
 
