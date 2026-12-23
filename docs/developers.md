@@ -2377,6 +2377,13 @@ Their lines in `js/plus.js` are numbered 31 to 60. New lists: `docs` (when docum
 <!-- end b10 -->
 
 <!-- b11 care details -->
+**11 Care details** (`js/care-details.js`). `person.care { diet, allergies, access, contactName, contactPhone, notes }`, all text,
+read through `careOf(p)`. `js/pages/people.js` puts `careFields()` in its form (keys `care_*`, moved into one closed fold by
+`foldCare`, taken off again by `readCare`) and `careLine(p)` on the person's sheet, only once something is noted. The Line-up
+box's People part has a ⋯ More with Care details: `openCareDetails(bookingId)`, allergies first, then diets counted, emergency
+contacts, and `cateringText(b, names)`, which names nobody unless `names`. It is health information: nothing but this file and the
+whole-database backups may read `person.care`. Never add it to a day sheet, call sheet, contact card, share link, message, search
+or CSV; `tests/specs/y11-care.cjs` fills it in and looks for it in each.
 
 <!-- end b11 -->
 

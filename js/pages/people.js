@@ -14,6 +14,7 @@ import { sheetTutorial } from '../tour.js';
 import { plusItems, plusSteps } from '../plus.js';
 import { moreButton } from '../more-menu.js';
 import { awayLine, awayText } from '../away.js'; // "Away 3–10 Jan", now or in the next 60 days
+import { careFields, careValues, foldCare, readCare, careLine } from '../care-details.js'; // diet, allergies, emergency contact: shown here, never in vcard() or a message
 import { playField, playLabel, playTime } from '../model.js'; // the time a show is sorted by, printed on its row
 import { sectionName, pageOpt, actWord, moneyShown } from '../roles.js';
 import { gateWork } from '../licence-state.js'; // the working boxes and paid records a free role reaches (the build spec [S-3])
@@ -107,7 +108,7 @@ function setMemberships(id, chosen) {
 function edit(p = {}, onSaved, { actIds = null } = {}) {
   const stored = !!(p.id && byId('people', p.id));
   const acts = [...db.acts].sort(byName);
-  const values = { ...p, group: groupOf(p) || 'band', rateUnit: PERSON_RATE_UNITS.some(u => u[0] === p.rateUnit) ? p.rateUnit : 'day', acts: actIds || (p.id ? actsOf(p.id).map(a => a.id) : []) };
+  const values = { ...p, ...careValues(p), group: groupOf(p) || 'band', rateUnit: PERSON_RATE_UNITS.some(u => u[0] === p.rateUnit) ? p.rateUnit : 'day', acts: actIds || (p.id ? actsOf(p.id).map(a => a.id) : []) };
   openForm({
     title: formTitle(p),
     values,
@@ -122,11 +123,13 @@ function edit(p = {}, onSaved, { actIds = null } = {}) {
       { key: 'rate', label: 'Usual rate', type: 'number', min: 0, step: 'any', placeholder: 'e.g. 180', hint: 'What they charge you. Only you see it: never in a message, day sheet or contact card.' },
       { key: 'rateUnit', label: 'Per', type: 'select', options: PERSON_RATE_UNITS },
       acts.length > 0 && { key: 'acts', label: 'Member of', type: 'checks', options: acts.map(a => ({ value: a.id, label: a.name, hint: a.genre || '' })), hint: 'The acts they play in. Each act’s page shows the same line-up.' },
-      { key: 'notes', label: 'Notes', type: 'textarea', placeholder: 'Their mic, dietary needs, who they dep for…' },
+      { key: 'notes', label: 'Notes', type: 'textarea', placeholder: 'Their mic, who they dep for…' },
+      ...careFields(),
     ].filter(Boolean),
     saveLabel: stored ? 'Save' : 'Add',
     onSave: v => {
-      const { acts: chosen, ...rest } = v;
+      const { acts: chosen, ...rest } = v, care = readCare(rest, p.care);
+      if (care) rest.care = care;
       const rec = { ...rest, name: String(rest.name || '').trim(), group: GROUP_IDS.includes(rest.group) ? rest.group : 'band' };
       if (!rec.name) { toast('Add a name to save this person.'); return edit(rec, onSaved, { actIds: chosen }); }
       if (rec.rate !== '' && rec.rate != null) rec.rate = Math.max(0, Number(rec.rate) || 0);
@@ -137,7 +140,7 @@ function edit(p = {}, onSaved, { actIds = null } = {}) {
       if (onSaved) onSaved(saved);
     },
     onDelete: stored ? () => deletePerson(p.id, { asked: true }) : null,
-    onReady: askHint,
+    onReady: form => { askHint(form); foldCare(form, p); },
   });
 }
 // Under Group, while Industry contacts is picked: the people Ask if they're free is for (their sheet has no Ask button).
@@ -187,6 +190,7 @@ const personSteps = () => [
   { title: bookingsWord(), text: 'Their upcoming shows, sessions and rehearsals, with a warning when two land on the same day. Tap one to open it.', target: ['.pp-upcoming'] },
   moneyShown() ? { title: 'Details and rate', text: 'Their usual rate is for you only: it never goes into a message or their contact card.', target: ['.pp-details'] }
     : { title: 'Details', text: 'Their group, role, company, phone and email.', target: ['.pp-details'] },
+  { title: 'Care details', text: 'Their diet, allergies and emergency contact, once noted. Never on their contact card.', target: ['.pp-sheet .cd-line'] },
   { title: 'Edit', text: moneyShown() ? 'Change their details, group, rate and acts. Delete is at the bottom.' : 'Change their details, group and acts. Delete is at the bottom.', target: ['#pp-edit'] },
 ];
 const sec = (title, cls, ...kids) => h('section', { class: 'pp-sec ' + (cls || '') }, h('h3', null, title), ...kids);
@@ -238,6 +242,7 @@ function personView(p, close) {
       tel && kv('Phone', h('a', { href: 'tel:' + tel }, p.phone)),
       mail && kv('Email', h('a', { href: 'mailto:' + mail }, mail)),
       moneyShown() && kv('Usual rate', rateText(p) || 'Not set'))),
+    careLine(p),
     gear.length > 0 && sec('Their gear', 'pp-gear', h('ul', { class: 'pp-gearlist' }, gear.map(g => h('li', null, h('span', null, g.name || 'Item', Number(g.qty) > 1 ? ` ×${Math.floor(Number(g.qty))}` : ''), h('span', { class: 'muted' }, [g.make, g.model].filter(Boolean).join(' '))))),
       h('p', { class: 'muted small' }, `On your backline list, worth ${fmtMoney(gearValue)}.`)),
     p.notes && sec('Notes', 'pp-notes', h('p', { class: 'prewrap pp-notetext' }, p.notes)),
