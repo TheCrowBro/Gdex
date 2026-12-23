@@ -4,29 +4,29 @@
 const { open, ok, sleep, go } = require('../helpers.cjs');
 (async () => {
   const { browser, page, errors } = await open({ sample: true });
-  const st = (fn, arg) => page.evaluate(([f, a]) => import('./js/store.js').then(s => (0, eval)(`(${f})`)(s, a)), [fn.toString(), arg]);
+  const st = fn => page.evaluate(`import('./js/store.js').then(s => (${fn})(s))`); // as text: the page's own rules allow no eval
 
   // Every kind of record, one at a time: deleted and put back, the whole database is as it was (but for the times).
   const seeded = await st(s => {
     const t = Date.now() - 9e5, r = x => ({ createdAt: t, updatedAt: t, ...x });
     s.update(d => {
-      d.people.push(r({ id: 'p1', name: 'Ana' }), r({ id: 'p2', name: 'Bo', standin: { on: true, songIds: ['g1', 'g2'] } }));
+      d.people.push(r({ id: 'p1', name: 'Ana' }), r({ id: 'p2', name: 'Bo', standin: { on: true, songIds: ['sng1', 'sng2'] } }));
       d.acts.push(r({ id: 'a1', name: 'Moths', members: ['p1', 'p2'], seen: [{ id: 'e1', date: '2026-01-02', venueId: 'v1', where: '', bookingId: 'b1' }] }));
       d.venues.push(r({ id: 'v1', name: 'Club', address: '1 Road' }));
-      d.songs.push(r({ id: 'g1', title: 'One', duration: 200, actId: 'a1', ready: { p1: 2, p2: 1 } }), r({ id: 'g2', title: 'Two', actId: 'a1' }));
-      d.setlists.push(r({ id: 'l1', name: 'Set', actId: 'a1', items: [{ id: 'i1', songId: 'g1' }, { id: 'i2', songId: 'g2' }] }));
+      d.songs.push(r({ id: 'sng1', title: 'One', duration: 200, actId: 'a1', ready: { p1: 2, p2: 1 } }), r({ id: 'sng2', title: 'Two', actId: 'a1' }));
+      d.setlists.push(r({ id: 'l1', name: 'Set', actId: 'a1', items: [{ id: 'i1', songId: 'sng1' }, { id: 'i2', songId: 'sng2' }] }));
       d.gear.push(r({ id: 'k1', name: 'Amp', owner: 'p1', paidBy: 'p1', actId: 'a1' }), r({ id: 'k2', name: 'Bass' }));
       d.kits.push(r({ id: 'kt', name: 'Pack', items: ['k1', 'k2'], qty: { k1: 1 } }));
-      d.tours.push(r({ id: 't1', name: 'Tour', actId: 'a1' }));
-      d.bookings.push(r({ id: 'b1', kind: 'show', date: '2027-01-02', actId: 'a1', went: 'no', venueId: 'v1', tourId: 't1', setlistId: 'l1', checks: { 'show-setlist': true, x: true }, people: ['p1', 'p2'], gear: ['k1', 'k2'], gearQty: { k1: 2 }, kits: ['kt'], songIds: ['g1', 'g2'],
+      d.tours.push(r({ id: 'tour1', name: 'Tour', actId: 'a1' }));
+      d.bookings.push(r({ id: 'b1', kind: 'show', date: '2027-01-02', actId: 'a1', went: 'no', venueId: 'v1', tourId: 'tour1', setlistId: 'l1', checks: { 'show-setlist': true, x: true }, people: ['p1', 'p2'], gear: ['k1', 'k2'], gearQty: { k1: 2 }, kits: ['kt'], songIds: ['sng1', 'sng2'],
         settlement: { shares: { p1: 3, p2: 1 }, paid: { p1: { at: '2027-01-03' } } }, budget: [{ id: 'c1', amount: 5 }], tickets: [{ id: 'tk', name: 'T', size: 9 }], deliverables: [{ id: 'dl', t: 'Mix' }],
-        calls: { p1: { at: '18:00' }, p2: { at: '19:00' } }, rooms: [{ id: 'rm', people: ['p1', 'p2'] }], buddies: [{ id: 'bu', personId: 'p1' }], plan: [{ id: 'pl', songId: 'g1' }], requests: [{ id: 'rq', songId: 'g1' }] }));
-      d.logs.push(r({ id: 'lg', bookingId: 'b1', songId: 'g1', takes: [{ id: 'tt', n: 1, songId: 'g1' }, { id: 'tu', n: 2, songId: 'g2' }] }));
+        calls: { p1: { at: '18:00' }, p2: { at: '19:00' } }, rooms: [{ id: 'rm', people: ['p1', 'p2'] }], buddies: [{ id: 'bu', personId: 'p1' }], plan: [{ id: 'pl', songId: 'sng1' }], requests: [{ id: 'rq', songId: 'sng1' }] }));
+      d.logs.push(r({ id: 'lg', bookingId: 'b1', songId: 'sng1', takes: [{ id: 'tt', n: 1, songId: 'sng1' }, { id: 'tu', n: 2, songId: 'sng2' }] }));
       d.shifts.push(r({ id: 'sh', bookingId: 'b1', breaks: [] })); d.insurance.push(r({ id: 'in', type: 'Van' }));
       d.merch.push(r({ id: 'm1', name: 'Shirt', actId: 'a1' })); d.merchlog.push(r({ id: 'ml', itemId: 'm1', kind: 'sale' }));
-      d.pitches.push(r({ id: 'pi', actId: 'a1', venueId: 'v1', bookingId: 'b1' })); d.trips.push(r({ id: 'tr', actId: 'a1', tourId: 't1', bookingId: 'b1' }));
-      d.away.push(r({ id: 'aw', personId: 'p1', from: '2027-02-01' })); d.releases.push(r({ id: 're', actId: 'a1', songIds: ['g1', 'g2'] }));
-      d.care.push(r({ id: 'ca', gearId: 'k1' })); d.recalls.push(r({ id: 'rc', bookingId: 'b1', songId: 'g1', source: 'Vox' })); d.mixnotes.push(r({ id: 'mx', bookingId: 'b1', itemId: 'dl' }));
+      d.pitches.push(r({ id: 'pi', actId: 'a1', venueId: 'v1', bookingId: 'b1' })); d.trips.push(r({ id: 'tr', actId: 'a1', tourId: 'tour1', bookingId: 'b1' }));
+      d.away.push(r({ id: 'aw', personId: 'p1', from: '2027-02-01' })); d.releases.push(r({ id: 're', actId: 'a1', songIds: ['sng1', 'sng2'] }));
+      d.care.push(r({ id: 'ca', gearId: 'k1' })); d.recalls.push(r({ id: 'rc', bookingId: 'b1', songId: 'sng1', source: 'Vox' })); d.mixnotes.push(r({ id: 'mx', bookingId: 'b1', itemId: 'dl' }));
       d.files.push(r({ id: 'f1', of: 'receipt', ownerId: 'c1', size: 9 }), r({ id: 'f2', of: 'recall', ownerId: 'rc', size: 9 }), r({ id: 'f3', of: 'gear', ownerId: 'k1', size: 9 }), r({ id: 'f4', of: 'booking', ownerId: 'b1', size: 9 }));
       d.docs.push(r({ id: 'd1', personId: 'p1' })); d.cases.push(r({ id: 'cs', gearIds: ['k1', 'k2'] })); d.loans.push(r({ id: 'ln', gearId: 'k1' }), r({ id: 'lo', gearId: 'k2', personId: 'p1' }));
     });
@@ -36,7 +36,7 @@ const { open, ok, sleep, go } = require('../helpers.cjs');
   ok('the fixture has a record in every list', !seeded.length, seeded.join());
   const each = await st(s => {
     const was = window.pic(), bad = [], lists = [];
-    const mine = { bookings: 'b1', acts: 'a1', people: 'p1', gear: 'k1', kits: 'kt', venues: 'v1', songs: 'g1', setlists: 'l1', logs: 'lg', shifts: 'sh', insurance: 'in', merch: 'm1', merchlog: 'ml', tours: 't1', pitches: 'pi', trips: 'tr', away: 'aw', releases: 're', care: 'ca', recalls: 'rc', mixnotes: 'mx', files: 'f1', docs: 'd1', cases: 'cs', loans: 'ln' };
+    const mine = { bookings: 'b1', acts: 'a1', people: 'p1', gear: 'k1', kits: 'kt', venues: 'v1', songs: 'sng1', setlists: 'l1', logs: 'lg', shifts: 'sh', insurance: 'in', merch: 'm1', merchlog: 'ml', tours: 'tour1', pitches: 'pi', trips: 'tr', away: 'aw', releases: 're', care: 'ca', recalls: 'rc', mixnotes: 'mx', files: 'f1', docs: 'd1', cases: 'cs', loans: 'ln' };
     for (const c of s.COLLECTIONS) {
       const id = mine[c]; s.remove(c, id); lists.push(c);
       const changed = JSON.stringify(window.pic()) !== JSON.stringify(was), got = s.restore(s.deletedList()[0].id), now = window.pic();
@@ -53,15 +53,15 @@ const { open, ok, sleep, go } = require('../helpers.cjs');
 
   // Two that point at each other, in both orders, both ways round.
   const pairs = await st(s => {
-    const was = JSON.stringify(window.pic()), bad = [], ids = { bookings: 'b1', people: 'p1', gear: 'k1', songs: 'g1', acts: 'a1', venues: 'v1', setlists: 'l1', tours: 't1' }, ks = Object.keys(ids);
+    const was = JSON.stringify(window.pic()), bad = [], ids = { bookings: 'b1', people: 'p1', gear: 'k1', songs: 'sng1', acts: 'a1', venues: 'v1', setlists: 'l1', tours: 'tour1' }, ks = Object.keys(ids);
     const back = c => s.restore(s.deletedList().find(e => e.key === ids[c]).id);
     const sorted = () => { const p = window.pic(); for (const c in p) p[c].sort((a, b) => (a.id < b.id ? -1 : 1)); return JSON.stringify(p, (k, v) => (Array.isArray(v) && v.every(x => typeof x === 'string') ? [...v].sort() : v)); };
     const want = sorted();
     for (const x of ks) for (const y of ks) if (x !== y) for (const order of [[x, y], [y, x]]) {
       s.remove(x, ids[x]); s.remove(y, ids[y]);
-      const first = back(order[0]); const dangling = order[0] !== order[1] && JSON.stringify(s.COLLECTIONS.map(c => s.db[c])).includes(`"${ids[order[1]]}"`);
+      const first = back(order[0]); const dangling = s.COLLECTIONS.flatMap(c => s.db[c]).map(r => JSON.stringify(r)).find(r => r.includes(`"${ids[order[1]]}"`));
       const second = back(order[1]);
-      if (first !== 'ok' || second !== 'ok' || dangling || sorted() !== want) bad.push(`${x},${y} back ${order.join()}: ${first} ${second}${dangling ? ' dangling' : ''}`);
+      if (first !== 'ok' || second !== 'ok' || dangling || sorted() !== want) bad.push(`${x},${y} back ${order.join()}: ${first} ${second}${dangling ? ' dangling in ' + dangling : ''}`);
     }
     return { bad, was: was.length };
   });
@@ -143,10 +143,10 @@ const { open, ok, sleep, go } = require('../helpers.cjs');
   ok('…and goes for good when the bin is emptied', still && !(await bytes()) && await page.evaluate(() => localStorage.getItem('tourbook-trash') === null));
 
   // On screen: Undo on the message.
-  await go(page, 'songs'); await page.evaluate(() => { document.querySelectorAll('.toast').forEach(t => t.remove()); return Promise.all([import('./js/store.js'), import('./js/util.js')]).then(([s, u]) => { s.remove('songs', 'g1'); u.toast('“One” deleted'); }); });
+  await go(page, 'songs'); await page.evaluate(() => { document.querySelectorAll('.toast').forEach(t => t.remove()); return Promise.all([import('./js/store.js'), import('./js/util.js')]).then(([s, u]) => { s.remove('songs', 'sng1'); u.toast('“One” deleted'); }); });
   ok('the message of a deletion has Undo', (await page.locator('.un-toast').innerText()).replace(/\s+/g, ' ') === '“One” deleted Undo');
   await page.click('#undo-btn'); await sleep(200);
-  ok('Undo puts it back, on its setlist too, and says so', await st(s => !!s.byId('songs', 'g1') && s.byId('setlists', 'l1').items[0].songId === 'g1') && /Put back/.test(await page.locator('.toast').last().innerText()) && !(await page.locator('.un-toast').count()));
+  ok('Undo puts it back, on its setlist too, and says so', await st(s => !!s.byId('songs', 'sng1') && s.byId('setlists', 'l1').items[0].songId === 'sng1') && /Put back/.test(await page.locator('.toast').last().innerText()) && !(await page.locator('.un-toast').count()));
   const none = await page.evaluate(() => Promise.all([import('./js/store.js'), import('./js/util.js')]).then(async ([s, u]) => { const id = s.upsert('trips', { from: 'a' }).id; s.remove('trips', id, { keep: false }); u.toast('Undone'); const a = document.querySelectorAll('.un-toast').length; s.remove('trips', 'tr'); await new Promise(r => setTimeout(r, 20)); u.toast('Later'); return [a, document.querySelectorAll('.un-toast').length, s.deletedList().length].join(); }));
   ok('a change taken back is not kept, and a later message has no Undo', none === '0,0,1', none);
   await st(s => { s.remove('bookings', 'b1'); s.remove('people', 'p2'); });
