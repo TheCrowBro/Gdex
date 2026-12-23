@@ -15,6 +15,7 @@
 //     songs: [{ t, key, bpm, len }],  due: [{ t, due, done }],  gear: [{ name, qty, who }],  provided,
 //     travel: [{ kind, from, to, date, depart, arrive, ref }], stays: [{ name, address, checkIn, checkOut, ref, phone, rooms }]
 //            (each only when there are any: a sheet without them stays exactly as it was before they existed),
+//     sun: { set, golden, n } | { stays: 'light'|'dark' } (outdoors only, and absent otherwise in the same way),
 //     hospitality, accommodation, guests: { count, cap, names: [{ name, plus }] }|null, notes }
 // Lengths travel already formatted ('3:34', '45m'), so this file needs no music maths. In a link the lists travel as
 // short rows without field names (toLink / fromLink), so a typical show's link fits in an email.
@@ -78,6 +79,8 @@ export function cleanDaySheet(raw) {
   const count = int(G.count, 9999), cap = int(G.cap, 9999);
   const travel = list(raw.travel, t => ({ kind: Object.prototype.hasOwnProperty.call(TRAVEL_WORDS, t.kind) ? t.kind : 'other', from: s(t.from, 200), to: s(t.to, 200), date: date(t.date), depart: time(t.depart), arrive: time(t.arrive), ref: s(t.ref, 100) }), 60);
   const stays = list(raw.stays, t => ({ name: s(t.name, 200), address: s(t.address, 600), checkIn: date(t.checkIn), checkOut: date(t.checkOut), ref: s(t.ref, 100), phone: s(t.phone, 60), rooms: s(t.rooms, 200) }), 30).filter(t => t.name || t.address);
+  const Q = o(raw.sun), set = time(Q.set), golden = time(Q.golden);
+  const sun = set ? { set, ...(golden && { golden }), ...(yes(Q.n) && { n: 1 }) } : ['light', 'dark'].includes(Q.stays) ? { stays: Q.stays } : null;
   return {
     v: 1, kind, ref: s(raw.ref, 80), made: int(raw.made, 9e15),
     title: s(raw.title, 300), act: s(raw.act, 200),
@@ -95,7 +98,7 @@ export function cleanDaySheet(raw) {
     provided: s(raw.provided, 2000), hospitality: s(raw.hospitality, 4000), accommodation: s(raw.accommodation, 4000),
     guests: count || cap || names.length ? { count: Math.max(count, names.reduce((t, g) => t + 1 + g.plus, 0)), cap, names } : null,
     notes: s(raw.notes, 8000),
-    ...(travel.length && { travel }), ...(stays.length && { stays }), // absent when none: a sheet sent before still reads as sent
+    ...(travel.length && { travel }), ...(stays.length && { stays }), ...(sun && { sun }), // absent when none: a sheet sent before still reads as sent
   };
 }
 
@@ -146,6 +149,8 @@ export const routeOf = t => (t.from && t.to ? `${t.from} → ${t.to}` : t.from ?
 export const timeSpan = t => (t.depart && t.arrive ? `${t.depart}–${t.arrive}` : t.depart || (t.arrive ? `arrives ${t.arrive}` : ''));
 const travelWhen = (d, t) => [t.date && (t.date !== d.date || d.endDate) ? fmtShort(t.date) : '', timeSpan(t)].filter(Boolean).join(', ');
 const stayWhen = t => (t.checkIn && t.checkOut ? `${fmtShort(t.checkIn)} – ${fmtShort(t.checkOut)}` : t.checkIn ? `from ${fmtShort(t.checkIn)}` : t.checkOut ? `until ${fmtShort(t.checkOut)}` : '');
+// "Sunset 20:41 · golden hour from 19:58".
+export const sunWords = x => (x.stays ? (x.stays === 'dark' ? 'No sunrise: it stays dark' : 'No sunset: it stays light') : `Sunset ${x.set}${x.n ? ' (after midnight)' : ''}${x.golden ? ` · golden hour from ${x.golden}` : ''}`);
 const madeLine = d => (d.made ? new Date(d.made).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '');
 
 /* ------------------------------- the document ------------------------------- */
@@ -221,7 +226,7 @@ export function renderDaySheet(d) {
       h('div', { class: 'cs-when' }, h('b', null, d.date ? dayLabel(d, fmtShort) : 'Date TBC'), h('div', null, typeLabel(d)))),
     h('h2', null, d.title || typeLabel(d)),
     h('div', { class: 'cs-sub' }, sub),
-    times, place, travel, running, lineup, contacts, setlist, songs, due, backline, hosp, guests, notes,
+    times, d.sun ? h('p', { class: 'cs-sub ds-sun' }, sunWords(d.sun)) : null, place, travel, running, lineup, contacts, setlist, songs, due, backline, hosp, guests, notes,
     h('footer', { class: 'cs-foot' }, [who ? `Day sheet from ${who}.` : 'Day sheet.', d.made ? ` Made ${madeLine(d)}.` : '', ' If plans change, you’ll get a new one. Made with Tourbook.'].join('')));
 }
 
@@ -231,7 +236,7 @@ export function daySheetTextFrom(d) {
   const kind = KINDS.includes(d.kind) ? d.kind : 'other', P = d.place, L = [];
   const block = (title, lines) => { const ls = lines.flat().filter(x => x != null && x !== false && x !== ''); if (ls.length) L.push('', title, ...ls); };
   L.push(`DAY SHEET – ${d.title || typeLabel(d)}`, `${typeLabel(d)} · ${dayLabel(d)}`);
-  block('TIMES', d.times.length ? d.times.map(x => `${TIME_LABELS[x.k]} ${x.t}${x.n ? ' (after midnight)' : ''}`) : ['To be confirmed']);
+  block('TIMES', [...(d.times.length ? d.times.map(x => `${TIME_LABELS[x.k]} ${x.t}${x.n ? ' (after midnight)' : ''}`) : ['To be confirmed']), d.sun && sunWords(d.sun)]);
   block(PLACE[kind].toUpperCase(), [P.name, P.address && oneLine(P.address), (P.address || P.geo) && 'Map: ' + googleUrl(P), P.loadIn && 'Load-in: ' + oneLine(P.loadIn), P.parking && 'Parking: ' + oneLine(P.parking)]);
   block('TRAVEL & HOTELS', [...(d.travel || []).map(t => { const w = [routeOf(t), travelWhen(d, t), t.ref && 'ref ' + t.ref].filter(Boolean).join(', '); return TRAVEL_WORDS[t.kind] + (w ? ': ' + w : ''); }),
     ...(d.stays || []).map(t => 'Hotel: ' + [t.name, t.address && oneLine(t.address), stayWhen(t), t.rooms, t.phone, t.ref && 'ref ' + t.ref].filter(Boolean).join(', '))]);

@@ -12,6 +12,7 @@ import { sheetTutorial } from '../tour.js';
 import { sectionName, moneyShown, pageOpt } from '../roles.js';
 import { workMark } from '../licence-state.js';
 import { venueChip, rulesFull, rulesEditor } from '../venues-rules.js';
+import { outdoorTick } from '../sun.js'; // outdoors: its bookings say when the sun sets
 import { lastTimeHere } from '../blocks/report.js';
 import { formerlyNote } from '../model.js'; // "formerly The Night Owls": a booking from before its act changed its name
 
@@ -269,6 +270,7 @@ export function editVenue(v = {}, onSaved) {
   const had = rulesOf(cur);         // the rules as stored, cleaned: junk reads as nothing
   const editor = rulesEditor(cur);  // the House rules part: it keeps its own answers until Save reads them
   const noun = kindOf(cur) === 'studio' ? 'studio' : 'venue'; // a studio is called one, new (the producer's start, the Studio chip's + Add) or saved
+  let outdoor = () => cur.outdoor;
   openForm({
     title: cur.id ? `Edit ${noun}` : `Add ${noun}`,
     saveLabel: cur.id ? 'Save' : `Add ${noun}`,
@@ -298,14 +300,14 @@ export function editVenue(v = {}, onSaved) {
       { key: 'website', label: 'Website', type: 'url', placeholder: 'example.com' },
       { key: 'notes', label: 'Notes', type: 'textarea' },
     ],
-    onReady: form => { const note = form.querySelector('[data-key=rulesNote]'); if (note && editor.node) note.closest('.field').before(editor.node); },
+    onReady: form => { const note = form.querySelector('[data-key=rulesNote]'); if (note && editor.node) note.closest('.field').before(editor.node); outdoor = outdoorTick(form, cur); },
     onSave: val => {
       const nm = String(val.name || '').trim();
       if (!nm) return toast('Give the place a name first.');
       // All three house-rules fields are always stored (rules as an object, {} when nothing is known), so a venue saved
       // here is told apart from one that never had them (the sample adds its rules only to the latter). The form
       // replaces only the rules this build knows: answers to any other rule (from a newer Tourbook) are kept as stored.
-      const stored = upsert('venues', { ...val, name: nm, capacity: numOrBlank(val.capacity, true), noiseLimit: numOrBlank(val.noiseLimit), rate: numOrBlank(val.rate),
+      const stored = upsert('venues', { ...val, name: nm, outdoor: outdoor(), capacity: numOrBlank(val.capacity, true), noiseLimit: numOrBlank(val.noiseLimit), rate: numOrBlank(val.rate),
         website: String(val.website || '').trim(), email: String(val.email || '').trim(), phone: String(val.phone || '').trim(),
         rules: { ...unknownRules(byId('venues', cur.id) || cur), ...editor.read() }, rulesNote: String(val.rulesNote || '').trim(), rulesTone: RULE_TONES.some(t => t[0] === val.rulesTone) ? val.rulesTone : '' });
       if (!stored) return; // refused by the licence (read-only): nothing was stored, and the licence's sheet says so

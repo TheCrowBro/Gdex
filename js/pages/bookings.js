@@ -23,6 +23,7 @@ import { rulesFull, venueChip } from '../venues-rules.js';
 import { plusItems, plusSteps } from '../plus.js';
 import { tourLine } from '../tours.js'; // "Spring run · show 3 of 8" on a show that is on a tour
 import { moreButton } from '../more-menu.js'; // ⋯ More beside ✎ Edit: the page's less-used tools
+import { sunLine, outdoorField, outdoorValue, foldOutdoor, outdoorStored } from '../sun.js'; // the sunset, on a booking outdoors
 import { legWarning } from '../legs.js'; // the drive to or from the act’s next show, only when it is too tight
 import { holdLabel, holdLine, holdFields, holdsOrder } from '../holds.js'; // 1st, 2nd or 3rd hold, and the date to decide by
 import { loadoutLine } from '../loadout.js'; // the day after: gear not ticked back in
@@ -278,7 +279,7 @@ function fieldsFor(kind, cur = '') {
   ];
   if (kind === 'show') return [act(), status, date, endDate, ...venue('Venue', 'e.g. The Moth Club'),
     t('loadIn', 'Load-in'), t('soundcheck', 'Soundcheck'), t('doors', 'Doors'), t('setTime', 'On stage'),
-    { key: 'setLength', label: 'Set length (minutes)', type: 'number', min: 0, placeholder: 'e.g. 45' }, t('curfew', 'Curfew'), title, ...contact];
+    { key: 'setLength', label: 'Set length (minutes)', type: 'number', min: 0, placeholder: 'e.g. 45' }, t('curfew', 'Curfew'), title, ...contact, outdoorField];
   if (kind === 'session') return [act(), status, date, endDate,
     ...venue('Studio', 'e.g. Echo Chamber Studios'), t('start', 'Start'), t('end', 'Finish'),
     { key: 'rate', label: 'Rate', type: 'number', min: 0, step: 'any', placeholder: '0' }, { key: 'rateUnit', label: 'Per', type: 'select', options: model.RATE_UNITS }, title, ...contact];
@@ -286,7 +287,7 @@ function fieldsFor(kind, cur = '') {
   return [{ key: 'title', label: 'What', required: true, placeholder: 'e.g. Radio session, photo shoot, label meeting' }, status, date, endDate, t('start', 'Start'), t('end', 'Finish'),
     ...venue('Where', 'e.g. BBC Maida Vale'), act(`${capital(word)} (optional)`),
     // Nothing about money for a free Audiophile without the working roles (the owner's answer 1): its fee stays as it is.
-    !showsOnly() && { key: 'fee', label: 'Fee', type: 'number', min: 0, step: 'any', placeholder: '0' }].filter(Boolean);
+    !showsOnly() && { key: 'fee', label: 'Fee', type: 'number', min: 0, step: 'any', placeholder: '0' }, outdoorField].filter(Boolean);
 }
 
 // focus: the key of a field to put the cursor in (Score this show's "Pick the act" opens the form on the act); onSaved:
@@ -296,7 +297,7 @@ function editBookingNow(b, { focus = '', onSaved = null } = {}) {
   const isNew = !b.id;
   const kind = model.KINDS.some(k => k[0] === b.kind) ? b.kind : 'other';
   const c = b.contact || {};
-  const values = { ...b, kind, contactName: c.name || '', contactRole: c.role || '', contactPhone: c.phone || '', contactEmail: c.email || '' };
+  const values = { ...b, kind, contactName: c.name || '', contactRole: c.role || '', contactPhone: c.phone || '', contactEmail: c.email || '', outdoor: outdoorValue(b) };
   if (!model.statusesFor(kind).some(s => s[0] === values.status)) values.status = model.statusesFor(kind)[0][0];
   let adding = null, asking = false; // the answer to "Add to your lists?" while its save runs ({ act, venue }); a question up
   openForm({
@@ -333,7 +334,7 @@ function editBookingNow(b, { focus = '', onSaved = null } = {}) {
     onDelete: isNew ? null : () => { if (remove('bookings', b.id) !== false) { toast('Booking deleted'); haptic(30); } },
   });
   wireForm(kind);
-  { const forms = document.querySelectorAll('.sheet form.form'); wireAway(forms[forms.length - 1], b, { members: blockShown('lineup') }); }
+  { const forms = document.querySelectorAll('.sheet form.form'); foldOutdoor(forms[forms.length - 1], b); wireAway(forms[forms.length - 1], b, { members: blockShown('lineup') }); }
   if (focus) { const forms = document.querySelectorAll('.sheet form.form'), f = forms[forms.length - 1]; const el = f && f.querySelector(`[data-key="${focus}"], select[id$="-${focus}"]`); if (el) el.focus(); }
 }
 
@@ -348,6 +349,7 @@ function tidy(v, kind) {
   delete out.contactName; delete out.contactRole; delete out.contactPhone; delete out.contactEmail;
   out.contact = contact;
   out.title = str(v.title);
+  out.outdoor = outdoorStored(v.outdoor); if (out.outdoor === undefined) delete out.outdoor;
   if (!isoOk(out.endDate) || out.endDate <= out.date) out.endDate = '';
   // A saved venue brings its own name and address (and keeps them up to date); typed ones are for anywhere else.
   if (out.venueId && byId('venues', out.venueId)) { out.venueName = ''; out.address = ''; } else { out.venueId = ''; out.venueName = str(out.venueName); out.address = str(out.address); }
@@ -840,6 +842,7 @@ function hero(b) {
     tourLine(b),
     legWarning(b),
     timesStrip(b),
+    sunLine(b),
     (where.name || where.address) ? h('div', { class: 'bk-venue' },
       h('div', { class: 'bk-venue-line' },
         h('span', { 'aria-hidden': 'true' }, '📍 '),

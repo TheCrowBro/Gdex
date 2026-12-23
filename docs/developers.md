@@ -2390,6 +2390,21 @@ Their lines in `js/plus.js` are numbered 31 to 60. New lists: `docs` (when docum
 
 <!-- b14 sunset time -->
 
+#### Sunset time (`js/sun.js`)
+
+A booking outdoors with a venue on the map has one quiet line under its times, until its day is over: “Sunset 19:38 · golden hour
+from 18:54”. Nothing is stored but where it is: `venue.outdoor: true` (the venue form's tick) and `booking.outdoor: true | false`
+(a show's or diary entry's form), which wins. Both are under the form's closed More details.
+
+* `sunrise`, `sunset`, `goldenHour(date, lat, lon)`: a `Date` to the minute, or `null` when there is none that day. NOAA's equations,
+  offline, within two minutes. The evening is the day's own, even where the sun sets after midnight. The golden hour starts at 6 degrees.
+* `sunOf(booking)`: `{ set, golden, n }`, `{ stays: 'light' | 'dark' }`, or `null`. Times are on the device's clock; `yours: true` when the
+  venue's reads differently (`sameClock`: boxes on the map for Europe, North America and Australia, then the country the address
+  names, then the longitude), and the line then ends “(your time)”.
+* The day sheet has `sun` only outdoors and only on the venue's clock (`sheetSun`), absent otherwise, so older fingerprints hold.
+  `sigOf` counts being outdoors, not the times, which depend on the device's clock. `sunWords` (`js/daysheet-doc.js`) says it everywhere.
+* `tests/specs/y14-sun.cjs`.
+
 <!-- end b14 -->
 
 <!-- b15 case list -->
