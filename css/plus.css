@@ -444,6 +444,12 @@ body.sv-open { overflow: hidden; }
 /* end b08 */
 
 /* b09 personal call sheets */
+.cl-of { margin: 0; }
+.cl-send { margin: 0; }
+.cl-call { border: 2px solid currentColor; border-radius: 8px; padding: 8px 12px; margin: 12px 0; overflow-wrap: anywhere; }
+.cl-call span { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; opacity: .8; }
+.cl-call b { font-size: 1.4rem; }
+.cl-call p { margin: 2px 0; white-space: pre-wrap; }
 
 /* end b09 */
 
