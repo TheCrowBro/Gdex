@@ -24,7 +24,7 @@ const houseLike = s => /^\d+[a-z]?\s/i.test(s) && STREET.test(s);
 // The town in an address, or '' when it can't be told: never the street, a postcode or (at home) the country.
 export function townOf(address) {
   const all = String(typeof address === 'string' ? address : '').split(/[,\n]/).map(s => s.trim()).filter(Boolean);
-  const street = s => STREET.test(s) || /^\d{1,3}[a-z]?\s/i.test(s);
+  const street = s => STREET.test(s) || /^\d{1,3}[a-z]?\s|\s\d{1,3}[a-z]?$|stra(ß|ss)e\b/i.test(s); // “12 Elm Street”, “Elm Street”, “Hauptstraße 12”
   const parts = all.map((s, i) => (street(s) ? '' : { s: s.split(/\s+/).filter(w => !/\d/.test(w)).join(' '), i })).filter(p => p && p.s && !COUNTRY.test(p.s));
   const last = parts.pop(); if (!last || (last.i === 0 && all.length === 1)) return '';
   if (!/^[A-Z]{2,3}$/.test(last.s)) return last.s;          // a state or a province goes with its town
